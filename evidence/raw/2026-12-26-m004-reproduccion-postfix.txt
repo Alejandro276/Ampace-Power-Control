@@ -1,0 +1,66 @@
+# M004 — Mismo script de reproducción CONTRA EL CÓDIGO CORREGIDO (post-fix, árbol de trabajo)
+# Ejecutado el 2026-12-26 inmediatamente después de la corrección. Salida SIN recortar.
+# Conclusión por caso:
+#   B1-R1..R5 -> rechazo explícito en prevuelo; DB destino intacta (0/0 o estado previo)
+#   B2-R1/R2  -> rechazo explícito 'group_id distinto del esperado'; DB intacta
+#   B3-R1     -> error 'verificación en transacción: conteos almacenados != esperados'; DB vacía intacta
+#   B3-R2     -> error 'verificación en transacción: huella lógica almacenada != esperada'; DB vacía intacta
+#   B3-R3     -> error y DB previa divergente CONSERVADA (huella y conteos previos True)
+
+========================================================================
+B1-R1: manifiesto SIN sección 'files'
+========================================================================
+verify_export -> {"ok": false, "schema": null, "checks": [{"check": "manifiesto_legible", "status": "OK"}, {"check": "esquema", "status": "OK", "schema": "ampace-knowledge/2"}, {"check": "estructura", "status": "FAIL", "detalle": "manifiesto incompleto: faltan claves obligatorias ['files']"}], "error": "manifiesto incompleto: faltan claves obligatorias ['files']"}
+restore (DB vacía) -> {"status": "error", "ok": false, "counts_after": null, "error": "manifiesto incompleto: faltan claves obligatorias ['files']"}
+
+========================================================================
+B1-R2: 'bytes' declarado INCORRECTO (sha256 correcto)
+========================================================================
+verify_export -> {"ok": false, "schema": null, "checks": [{"check": "manifiesto_legible", "status": "OK"}, {"check": "esquema", "status": "OK", "schema": "ampace-knowledge/2"}, {"check": "grupo_manifiesto", "status": "OK", "group_id": "ampace"}, {"check": "versiones", "status": "OK"}, {"check": "tama\u00f1o", "status": "FAIL", "detalle": "integridad de exportaciones: tama\u00f1o declarado de entities.jsonl (999999) != tama\u00f1o real (729)"}], "error": "integridad de exportaciones: tama\u00f1o declarado de entities.jsonl (999999) != tama\u00f1o real (729)"}
+
+========================================================================
+B1-R3: logical_fingerprint ALTERADO
+========================================================================
+verify_export -> {"ok": false, "schema": null, "checks": [{"check": "manifiesto_legible", "status": "OK"}, {"check": "esquema", "status": "OK", "schema": "ampace-knowledge/2"}, {"check": "grupo_manifiesto", "status": "OK", "group_id": "ampace"}, {"check": "versiones", "status": "OK"}, {"check": "tama\u00f1o", "status": "FAIL", "detalle": "integridad de exportaciones: tama\u00f1o declarado de entities.jsonl (999999) != tama\u00f1o real (729)"}], "error": "integridad de exportaciones: tama\u00f1o declarado de entities.jsonl (999999) != tama\u00f1o real (729)"}
+restore (DB vacía) -> {"status": "error", "ok": false, "counts_after": null, "error": "integridad de exportaciones: tama\u00f1o declarado de entities.jsonl (999999) != tama\u00f1o real (729)"}
+
+========================================================================
+B1-R4: ruta que escapa del directorio de exportación
+========================================================================
+verify_export -> {"ok": false, "schema": null, "checks": [{"check": "manifiesto_legible", "status": "OK"}, {"check": "esquema", "status": "OK", "schema": "ampace-knowledge/2"}, {"check": "grupo_manifiesto", "status": "OK", "group_id": "ampace"}, {"check": "versiones", "status": "OK"}, {"check": "files", "status": "FAIL", "detalle": "rutas de archivo inesperadas en el manifiesto: ['../exports/entities.jsonl']"}], "error": "rutas de archivo inesperadas en el manifiesto: ['../exports/entities.jsonl']"}
+
+========================================================================
+B1-R5: 'files' sin edges.jsonl (archivo obligatorio ausente del manifiesto)
+========================================================================
+verify_export -> {"ok": false, "schema": null, "checks": [{"check": "manifiesto_legible", "status": "OK"}, {"check": "esquema", "status": "OK", "schema": "ampace-knowledge/2"}, {"check": "grupo_manifiesto", "status": "OK", "group_id": "ampace"}, {"check": "versiones", "status": "OK"}, {"check": "files", "status": "FAIL", "detalle": "rutas de archivo inesperadas en el manifiesto: ['../exports/entities.jsonl']"}], "error": "rutas de archivo inesperadas en el manifiesto: ['../exports/entities.jsonl']"}
+
+========================================================================
+B2-R1: entidad con group_id ajeno (manifiesto y hashes coherentes)
+========================================================================
+restore -> {"status": "error", "ok": false, "counts_after": null, "counts_expected": null, "error": "registros con group_id distinto del esperado ('ampace'): 1 entidades, 0 relaciones; ejemplos: [('ea4d337b-4a4d-4f1f-8efc-552eaa3a3d20', 'otro-proyecto')] []"}
+counts por grupo ampace -> {'entities': 0, 'edges': 0}
+
+========================================================================
+B2-R2: relación con group_id ajeno
+========================================================================
+restore -> {"status": "error", "ok": false, "counts_after": null, "counts_expected": null, "error": "registros con group_id distinto del esperado ('ampace'): 0 entidades, 1 relaciones; ejemplos: [] [('d405ca85-e7a4-4be2-bfc6-7973c33ebd5e', 'otro-proyecto')]"}
+counts por grupo ampace -> {'entities': 0, 'edges': 0}
+
+========================================================================
+B3-R1: importador que OMITE un registro sin excepción (DB vacía)
+========================================================================
+restore -> {"status": "error", "ok": false, "counts_after": null, "counts_expected": {"entities": 3, "edges": 2}, "error": "importaci\u00f3n fall\u00f3 y se revirti\u00f3 por transacci\u00f3n: verificaci\u00f3n en transacci\u00f3n: conteos almacenados (entities=2, edges=1) != esperados (entities=3, edges=2)"}
+DB tras la operación -> {'entities': 0, 'edges': 0}
+
+========================================================================
+B3-R2: importador que ALTERA un registro sin excepción (mismos conteos)
+========================================================================
+restore -> {"status": "error", "ok": false, "counts_after": null, "counts_expected": {"entities": 3, "edges": 2}, "fingerprint_after": null, "fingerprint_expected": null}
+DB tras la operación -> {'entities': 0, 'edges': 0} nombres: []
+
+========================================================================
+B3-R3: discrepancia tras reemplazo --force (DB previa divergente)
+========================================================================
+restore -> {"status": "error", "ok": false, "counts_after": null, "counts_expected": null, "fingerprint_after": null, "fingerprint_expected": null, "backup": "/tmp/m004-repro-jblrpzuj/backups/restore-backup-20261226T233133Z.json"}
+DB tras la operación -> {'entities': 1, 'edges': 0} nombres: ['Dato valioso solo en DB']
+fingerprint previo conservado -> True | conteos previos -> True

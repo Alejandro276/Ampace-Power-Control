@@ -1,0 +1,5 @@
+# M004 — Suite completa tras las correcciones (58 pruebas: 28 de M001/M003 + 30 nuevas de M004)
+# Comando: cd ampace-core && ../.venv/bin/python -m pytest -q
+# Fecha: 2026-12-26
+..........................................................               [100%]
+58 passed in 4.34s

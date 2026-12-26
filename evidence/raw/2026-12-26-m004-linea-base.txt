@@ -1,0 +1,30 @@
+# M004 — Línea base (ejecutada antes de modificar código)
+# Fecha: 2026-12-26 (America/Havana) | Repositorio: Alejandro276/Ampace-Power-Control
+# Commit de partida: 0f82c3ba82c91b665c378d5c589c403a90e85d4d (rama main, verificado en remoto)
+
+$ git status --porcelain | wc -l
+81
+$ git diff --stat | tail -1
+81 files changed, 0 insertions(+), 0 deletions(-)
+# (los 81 "cambios" son SOLO bits de modo 100644->100755 del sandbox; 0 inserciones/deleciones;
+#  verificado con `git diff`: todas las cabeceras son "old mode/new mode")
+
+$ git rev-parse HEAD origin/main
+0f82c3ba82c91b665c378d5c589c403a90e85d4d
+0f82c3ba82c91b665c378d5c589c403a90e85d4d
+
+$ cd ampace-core && ../.venv/bin/python -m pytest -q
+............................ [100%]
+28 passed in 3.09s
+
+# Entorno:
+$ ../.venv/bin/python --version
+Python 3.12.16
+$ ../.venv/bin/python -c "import importlib.metadata as m; print(m.version('graphiti-core'), m.version('relate-db'), m.version('pytest'), m.version('pydantic'))"
+1.0.1 1.0.1 9.2.0 2.14.4
+$ uname -srm
+Linux 5.10.134-013.16.2.kangaroo.al8.x86_64
+
+# Estado de la memoria viva al iniciar (sin cambios durante M004):
+entities=44 edges=61 group_id=ampace (todos) huella=9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439
+manifiesto vigente: M003-CP01, esquema ampace-knowledge/1, logical_fingerprint presente y correcto

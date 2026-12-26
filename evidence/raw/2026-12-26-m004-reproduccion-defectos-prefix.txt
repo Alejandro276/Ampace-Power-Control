@@ -1,0 +1,73 @@
+# M004 — Reproducción de los defectos B1/B2/B3 CONTRA EL CÓDIGO DE PARTIDA (pre-fix)
+# Método: git worktree efímero y de solo lectura en HEAD (0f82c3b) + script de
+# reproducción (scripts/m004_repro_defectos.py fuera del repo, con AMPACE_SRC
+# apuntando al worktree). Ejecutado el 2026-12-26. Salida SIN recortar.
+# Conclusión por caso:
+#   B1-R1 manifiesto SIN 'files'      -> verify ok:true + restore 'restaurado'  (defecto B1)
+#   B1-R2 bytes declarado incorrecto  -> verify ok:true                        (defecto B1)
+#   B1-R3 huella lógica alterada       -> verify ok:true + 'restaurado'         (defecto B1)
+#   B1-R4 ruta ../exports/...          -> verify ok:true                       (defecto B1)
+#   B1-R5 edges.jsonl fuera del files  -> verify ok:true                        (defecto B1)
+#   B2-R1 entidad group_id ajeno       -> importa el registro en otro grupo     (defecto B2)
+#   B2-R2 relación group_id ajeno     -> importa el registro en otro grupo     (defecto B2)
+#   B3-R1 importador omite un registro -> 'discrepancia' y DB queda PARCIAL    (defecto B3)
+#   B3-R2 importador altera un registro -> 'restaurado' ok:true (FALSO éxito)   (defecto B3)
+#   B3-R3 discrepancia tras --force     -> DB previa divergente NO se conserva   (defecto B3)
+
+========================================================================
+B1-R1: manifiesto SIN sección 'files'
+========================================================================
+verify_export -> {"ok": true, "schema": "ampace-knowledge/1", "checks": [{"file": "entities.jsonl", "check": "conteo_lineas", "status": "OK"}, {"file": "edges.jsonl", "check": "conteo_lineas", "status": "OK"}]}
+restore (DB vacía) -> {"status": "restaurado", "ok": true, "counts_after": {"entities": 3, "edges": 2}, "error": null}
+
+========================================================================
+B1-R2: 'bytes' declarado INCORRECTO (sha256 correcto)
+========================================================================
+verify_export -> {"ok": true, "schema": "ampace-knowledge/1", "checks": [{"file": "entities.jsonl", "check": "sha256", "status": "OK"}, {"file": "edges.jsonl", "check": "sha256", "status": "OK"}, {"file": "entities.jsonl", "check": "conteo_lineas", "status": "OK"}, {"file": "edges.jsonl", "check": "conteo_lineas", "status": "OK"}]}
+
+========================================================================
+B1-R3: logical_fingerprint ALTERADO
+========================================================================
+verify_export -> {"ok": true, "schema": "ampace-knowledge/1", "checks": [{"file": "entities.jsonl", "check": "sha256", "status": "OK"}, {"file": "edges.jsonl", "check": "sha256", "status": "OK"}, {"file": "entities.jsonl", "check": "conteo_lineas", "status": "OK"}, {"file": "edges.jsonl", "check": "conteo_lineas", "status": "OK"}]}
+restore (DB vacía) -> {"status": "restaurado", "ok": true, "counts_after": {"entities": 3, "edges": 2}, "error": null}
+
+========================================================================
+B1-R4: ruta que escapa del directorio de exportación
+========================================================================
+verify_export -> {"ok": true, "schema": "ampace-knowledge/1", "checks": [{"file": "edges.jsonl", "check": "sha256", "status": "OK"}, {"file": "../exports/entities.jsonl", "check": "sha256", "status": "OK"}, {"file": "entities.jsonl", "check": "conteo_lineas", "status": "OK"}, {"file": "edges.jsonl", "check": "conteo_lineas", "status": "OK"}]}
+
+========================================================================
+B1-R5: 'files' sin edges.jsonl (archivo obligatorio ausente del manifiesto)
+========================================================================
+verify_export -> {"ok": true, "schema": "ampace-knowledge/1", "checks": [{"file": "../exports/entities.jsonl", "check": "sha256", "status": "OK"}, {"file": "entities.jsonl", "check": "conteo_lineas", "status": "OK"}, {"file": "edges.jsonl", "check": "conteo_lineas", "status": "OK"}]}
+
+========================================================================
+B2-R1: entidad con group_id ajeno (manifiesto y hashes coherentes)
+========================================================================
+restore -> {"status": "discrepancia", "ok": false, "counts_after": {"entities": 2, "edges": 2}, "counts_expected": {"entities": 3, "edges": 2}, "error": null}
+counts por grupo ampace -> {'entities': 2, 'edges': 2}
+
+========================================================================
+B2-R2: relación con group_id ajeno
+========================================================================
+restore -> {"status": "discrepancia", "ok": false, "counts_after": {"entities": 3, "edges": 1}, "counts_expected": {"entities": 3, "edges": 2}, "error": null}
+counts por grupo ampace -> {'entities': 3, 'edges': 1}
+
+========================================================================
+B3-R1: importador que OMITE un registro sin excepción (DB vacía)
+========================================================================
+restore -> {"status": "discrepancia", "ok": false, "counts_after": {"entities": 2, "edges": 1}, "counts_expected": {"entities": 3, "edges": 2}, "error": null}
+DB tras la operación -> {'entities': 2, 'edges': 1}
+
+========================================================================
+B3-R2: importador que ALTERA un registro sin excepción (mismos conteos)
+========================================================================
+restore -> {"status": "restaurado", "ok": true, "counts_after": {"entities": 3, "edges": 2}, "counts_expected": {"entities": 3, "edges": 2}, "fingerprint_after": null, "fingerprint_expected": null}
+DB tras la operación -> {'entities': 3, 'edges': 2} nombres: ['Andes 300', 'Laboratorio', 'NOMBRE ALTERADO']
+
+========================================================================
+B3-R3: discrepancia tras reemplazo --force (DB previa divergente)
+========================================================================
+restore -> {"status": "discrepancia", "ok": false, "counts_after": {"entities": 3, "edges": 2}, "counts_expected": {"entities": 3, "edges": 2}, "fingerprint_after": "11111583d903450817d9cfd9cc4d88e1f71cea40924aa4760df1065d73528196", "fingerprint_expected": "dd91e7b9f584bef0ed6801e315dcb6be0780ff32198366b1a87fc8446a21871e", "backup": "/tmp/m004-repro-q31hqtoe/backups/restore-backup-20261226T233101Z.json"}
+DB tras la operación -> {'entities': 3, 'edges': 2} nombres: ['Andes 300', 'Laboratorio', 'NOMBRE ALTERADO']
+fingerprint previo conservado -> False | conteos previos -> False
