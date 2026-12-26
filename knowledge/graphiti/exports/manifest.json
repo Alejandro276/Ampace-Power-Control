@@ -1,11 +1,11 @@
 {
-  "schema": "ampace-knowledge/1",
+  "schema": "ampace-knowledge/2",
   "backend": "relate-embedded",
   "graphiti_core_version": "1.0.1",
   "relate_db_version": "1.0.1",
   "group_id": "ampace",
-  "exported_at": "2026-12-26T18:49:49.734442+00:00",
-  "checkpoint_id": "M003-CP01",
+  "exported_at": "2026-12-26T23:35:54.331204+00:00",
+  "checkpoint_id": "M004-CP01",
   "counts": {
     "entities": 44,
     "edges": 61

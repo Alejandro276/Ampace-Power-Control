@@ -26,6 +26,9 @@
 | 2026-12-26 14:05* | **Prueba final de entorno limpio SUPERADA**: bootstrap Caso A descargado por API de contents desde GitHub; clon nuevo (HEAD == remoto `1c54a76`), venv/herramientas de cero (hash verificado), memoria restaurada 44/61 con huella idéntica al manifiesto M003-CP01, validación 11 OK / 1 WARN (APK ausente) / 0 FAIL, pytest 28/28 en el clon recuperado, restore 2ª vez omitido. Evidencia: `evidence/raw/2026-12-26-m003-recuperacion-entorno-limpio.txt` | OK |
 | 2026-12-26 14:10* | Registro posterior: commit de cierre de M003 (informe final) = `1b3a15c1937255b59fed7505629b47b7fa52e166`, verificado en remoto (SHA local == SHA remoto vía API tras push); CI `ci-lab` run #10 sobre `1c54a76` completado con **success** | OK — M003 CERRADA (a la espera de revisión del propietario) |
 
+| 2026-12-27 00:05* | **Recuperación de sesión para M004**: fetch + verificación (HEAD local == remoto `0f82c3b`, sin divergencia, cambios locales solo de modo de archivo); suite ejecutada 28/28; DB 44/61 con huella `9f51a49b…` == manifiesto M003-CP01; línea base registrada | OK — evidence/raw/2026-12-26-m004-linea-base.txt |
+| 2026-12-27 00:10* | **Cierre de M004 (M004-CP01)**: defectos B1/B2/B3 reproducidos contra `0f82c3b` (worktree efímero de solo lectura) y corregidos: manifiesto integral con huella reconstruida, group_id por registro, verificación de conteos y huella DENTRO de la transacción, verificación posterior y rollback compensatorio; 30 pruebas nuevas, suite 58/58 (también en venv limpio de cero); exportación M004-CP01 = primer manifiesto `/2` con contenido 44/61 sin cambios (huella idéntica); ADR-010; informe `analysis/reports/MISSION-004-RESTORE-INTEGRITY-REPORT.md` | OK — SHA del cierre consignado en el registro posterior |
+
 \* Reloj del sandbox tras el reciclaje de sesión (UTC 18:xx); la continuidad exacta
 con las marcas de la sesión anterior no está garantizada.
 

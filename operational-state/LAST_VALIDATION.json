@@ -1,9 +1,9 @@
 {
   "schema": "ampace-validation/1",
-  "generado": "2026-12-26T18:50:04.703419+00:00",
+  "generado": "2026-12-26T23:30:00.739903+00:00",
   "zona_horaria_referencia": "America/Havana",
-  "perfil": "full",
-  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "perfil": "core",
+  "host": "c-6b302967-1463cd94-7440436cb394",
   "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
   "python": "3.12.16",
   "checks": [
@@ -54,46 +54,11 @@
       "esperado": "hashes y conteos del manifiesto OK",
       "actual": "ok=True",
       "estado": "OK",
-      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
-    },
-    {
-      "nombre": "java",
-      "esperado": ">= 17",
-      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
-      "estado": "OK",
-      "nota": ""
-    },
-    {
-      "nombre": "jadx",
-      "esperado": "1.5.7",
-      "actual": "1.5.7",
-      "estado": "OK",
-      "nota": ""
-    },
-    {
-      "nombre": "apktool",
-      "esperado": "3.0.3",
-      "actual": "3.0.3",
-      "estado": "OK",
-      "nota": ""
-    },
-    {
-      "nombre": "apk-oficial",
-      "esperado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
-      "actual": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
-      "estado": "OK",
-      "nota": "discrepancia DETIENE el análisis (ver APK-METADATA.md)"
-    },
-    {
-      "nombre": "red-github",
-      "esperado": "HTTP 200/403 (403 anónimo es normal)",
-      "actual": "403",
-      "estado": "OK",
-      "nota": ""
+      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/1\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
     }
   ],
   "resumen": {
-    "ok": 12,
+    "ok": 7,
     "warn": 0,
     "fail": 0
   }

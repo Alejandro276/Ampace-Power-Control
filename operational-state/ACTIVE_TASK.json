@@ -1,7 +1,7 @@
 {
-  "id": "M003",
-  "titulo": "Auditoría técnica correctiva independiente H1/H2",
-  "fase_activa": "auditoria-m003",
+  "id": "M004",
+  "titulo": "Integridad de la restauracion de Graphiti (defectos B1/B2/B3)",
+  "fase_activa": "m004-restore-integrity",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -10,23 +10,25 @@
     "N3": false
   },
   "restricciones_activas": [
-    "Sin conexión BLE real",
-    "Sin envío de comandos al dispositivo",
-    "Sin comenzar H3",
-    "Sin reescribir informes históricos ni historial remoto",
-    "La APK oficial no se publica en GitHub"
+    "Sin conexion BLE real",
+    "Sin envio de comandos al dispositivo",
+    "Sin comenzar H3 ni analizar libapp.so",
+    "Sin reescribir informes historicos (M003 incluido) ni historial remoto",
+    "Sin modificar exportaciones historicas validas",
+    "La APK oficial no se publica en GitHub",
+    "Alcance cerrado: solo B1/B2/B3"
   ],
   "pendiente_propietario": [
-    "Revisión y aprobación explícita de la auditoría M003 (informe: analysis/reports/MISSION-003-AUDIT-REPORT.md)",
-    "Exportación de los splits completos de la app instalada (base + ABI + densidad) para el análisis Blutter de libapp.so (H3-pre, nivel N0)",
-    "Autorización explícita N2 para H3 (protocolo BLE con dispositivo real); N3 por operación individual si procede"
+    "Revision y aprobacion explicita de M004 (informe: analysis/reports/MISSION-004-RESTORE-INTEGRITY-REPORT.md)",
+    "Decision humana independiente para la siguiente etapa: (1) exportar splits completos -> H3-pre (Blutter, N0); (2) autorizacion N2 -> H3 con dispositivo"
   ],
-  "proxima_accion": "ESPERAR la revisión del propietario. Tras aprobación de M003: splits -> H3-pre (Blutter, N0); autorización N2 -> H3 con dispositivo.",
+  "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia M005 ni H3.",
   "misiones_completadas": [
     "M001 (H0+H1) — checkpoint H1-CP02",
     "M002 (H2) — checkpoint H2-CP01",
-    "M003 (auditoría H1/H2) — checkpoint M003-CP01"
+    "M003 (auditoria H1/H2) — checkpoint M003-CP01",
+    "M004 (integridad de la restauracion) — checkpoint M004-CP01"
   ],
-  "actualizado": "2026-12-26T13:55:00-05:00",
+  "actualizado": "2026-12-27T00:05:00-05:00",
   "zona_horaria": "America/Havana"
 }

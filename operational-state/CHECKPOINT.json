@@ -1,24 +1,24 @@
 {
-  "id": "M003-CP01",
-  "fecha": "2026-12-26",
+  "id": "M004-CP01",
+  "fecha": "2026-12-27",
   "zona_horaria": "America/Havana",
   "rama": "main",
-  "commit": "1b3a15c1937255b59fed7505629b47b7fa52e166",
-  "nota_commit": "Patron H1-CP02/H2-CP01: el commit de cierre (informe final M003) contiene el estado previo al registro posterior; el SHA verificado contra la API tras el push se consigna en este registro posterior inmediato (RECOVERY_LOG).",
-  "sha_remoto_verificado": true,
-  "fase": "Auditoria M003 (correctiva H1/H2)",
-  "descripcion": "Auditoria correctiva independiente H1/H2 completada: bootstrap con sincronizacion real y paradas de seguridad (matriz A 6/6), restauracion Graphiti transaccional verificada con prevuelo y rollback real (14 pruebas del pliego B), semillas deterministas e idempotentes (defecto 48->63 reproducido y corregido), documentacion coherente con ADR-007/ADR-008 (nuevo ADR-009, re-graduacion H-H2-02/03/04), inventario reproducible versionado, higiene de secretos limpia (arbol + historial). Conocimiento: 44 entidades / 61 relaciones exportado y verificado (composicion: M001 24/33 + H2 12/15 = 36/48 canonico + M003 8/13).",
-  "archivos_modificados": "ampace-core/src/ampace_knowledge/{store,cli,seed,seed_h2,seed_m003}.py; ampace-core/tests/{test_restore_seguro,test_seeds_idempotencia}.py; bootstrap/{bootstrap.sh,bootstrap.ps1}; docs/{recovery-protocol,architecture}.md; knowledge/decisions/ADR-003 (nota estado) + ADR-009 (nuevo); knowledge/hypotheses/H3-hipotesis-desde-H2.md (re-graduacion); AGENTS.md (fila H1); analysis/inventory/{h2_inventory.py (nuevo, versionado),inventario-apk.md}; .gitignore (backups/); knowledge/graphiti/exports/* (M003-CP01); evidence/raw/* (linea base, correccion de hallazgos, matriz A, seguridad F); operational-state/*",
+  "commit": "(se consigna tras el push; ver registro posterior en operational-state/RECOVERY_LOG.md)",
+  "nota_commit": "Patron H1-CP02/H2-CP01/M003-CP01: el commit de cierre contiene este CHECKPOINT; el SHA verificado contra la API de GitHub (local == remoto) se consigna en un registro posterior inmediato (RECOVERY_LOG + actualizacion de este campo).",
+  "sha_remoto_verificado": false,
+  "fase": "M004 — Integridad de la restauracion (defectos B1/B2/B3 de la revision independiente de M003)",
+  "descripcion": "Correccion tecnica limitada de los tres defectos de integridad de la restauracion: B1 validacion integral del manifiesto (estructura, esquemas /1 y /2, files exacto, rutas seguras, bytes, SHA-256, conteos, parseo, integridad referencial y huella logica reconstruida vs declarada), B2 validacion individual del group_id de cada entidad y relacion, y B3 verificacion de conteos y huella DENTRO de la transaccion antes del commit + verificacion posterior + rollback compensatorio verificado que conserva el estado previo exacto. Defectos reproducidos contra 0f82c3b (worktree de solo lectura) y cubiertos por 30 pruebas nuevas (B1 x10, B2 x6, B3 casos A-I, compatibilidad historica); suite 58/58 (28 previas intactas) tambien en venv limpio. Manifiesto M003-CP01 (/1) verificado compatible; exportacion M004-CP01 = primer manifiesto /2 con contenido 44/61 sin cambios (huella 9f51a49b identica). ADR-010. Informe: analysis/reports/MISSION-004-RESTORE-INTEGRITY-REPORT.md.",
+  "archivos_modificados": "ampace-core/src/ampace_knowledge/store.py (fix B1+B2+B3); ampace-core/tests/test_restore_integridad_m004.py (nuevo, 30 pruebas); docs/{architecture (v1.3),recovery-protocol}.md; knowledge/graphiti/README.md; bootstrap/bootstrap.sh (comentario paso 7); knowledge/decisions/ADR-010-integridad-restauracion-m004.md (nuevo); evidence/raw/2026-12-26-m004-{linea-base,reproduccion-defectos-prefix,reproduccion-postfix,suite}.txt (nuevos); knowledge/graphiti/exports/* (M004-CP01, esquema /2); operational-state/*",
   "pruebas": {
-    "pytest": "28/28 OK (5 originales H1 intactas + 14 pliego B + 9 pliego C)",
-    "matriz_bootstrap": "6/6 escenarios, 20/20 verificaciones (A1-A6 contra origen bare)",
-    "prevuelo_restauracion": "7 casos de rechazo con DB intacta (hash, ausente, JSONL x2, modelo, esquema, grupo, huerfanas)",
-    "transaccionalidad": "rollback real de Relate verificado empiricamente; interrupciones a mitad no dejan base parcial",
-    "idempotencia_semillas": "2a ejecucion = estado logico identico (huella canonica estable); en vivo: relaciones_nuevas=0, actualizadas=15",
-    "conteos": "M001+H2 = 36/48 exactos (canonico H2-CP01 preservado); total con M003 = 44/61",
-    "regresion": "environment-check full 12 OK / 0 WARN / 0 FAIL; inventario byte-a-byte IDENTICO; CI local (venv nuevo) 28/28 + restore + verify OK; YAML de workflows valido",
-    "higiene_secretos": "0 hallazgos en arbol e historial Git completo (patrones + valor exacto del token activo)"
+    "pytest": "58/58 OK (28 previas M001/M003 intactas + 30 nuevas M004)",
+    "venv_limpio": "58/58 OK + status/restore/verify correctos desde venv creado de cero (uv, mismas versiones fijadas)",
+    "prevuelo": "10 casos B1 + 6 casos B2 rechazados con DB destino intacta (conteos y huella previos conservados en cada prueba)",
+    "verificacion_en_transaccion": "omision y alteracion silenciosas del importador detectadas ANTES del commit (conteos y huella); rollback total; DB en estado previo exacto (casos E/F/G)",
+    "rollback_compensatorio": "discrepancia tras commit -> reimportacion del estado previo verificada por conteos y huella",
+    "compatibilidad_historica": "manifiesto /1 sin huella (formato H1/H2) recuperable; /1 con huella (M003) validado; /2 exige huella; M003-CP01 real verificado 11/11 antes de la exportacion",
+    "integridad_viva": "44/61 conservados; huella 9f51a49b... identica a M003-CP01 (el contenido no cambio); UUID unicos; todo en group ampace; restore re-ejecutado -> omitido (idempotente)",
+    "no_ejecutable": "caso H (fallo del commit del backend): INDETERMINADO por diseno del driver (envenena la transaccion/store); reproducirlo dejaria el almacen inutilizable; documentado como NO VERIFICADO (ADR-010)"
   },
-  "resultado": "COMPLETADO — M003 cierra con los criterios del pliego (analysis/reports/MISSION-003-AUDIT-REPORT.md); prueba de recuperacion en entorno limpio SUPERADA desde GitHub (sobre 1c54a76) y CI ci-lab run #10 success; a la espera de la revision del propietario",
-  "proxima_accion_autorizada": "ESPERAR revision del propietario. Pendiente del propietario (sin cambio): (1) exportacion de splits completos -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual."
+  "resultado": "COMPLETADO — los tres defectos corregidos con pruebas negativas; sin perdida ni duplicacion de registros; exportaciones historicas validas intactas y recuperables; a la espera de la revision del propietario",
+  "proxima_accion_autorizada": "ESPERAR revision del propietario. La siguiente etapa (splits -> H3-pre en N0, o autorizacion N2 -> H3) requiere decision humana independiente."
 }
