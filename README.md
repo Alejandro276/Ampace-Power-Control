@@ -23,11 +23,13 @@ una alternativa fiable y verificable.
 # Entorno con clon local:
 bash bootstrap/bootstrap.sh
 
-# Entorno nuevo (sin clon): el bootstrap se descarga y él mismo clona el repo:
+# Entorno nuevo (sin clon): el bootstrap se descarga (vía API de contents; el CDN
+# de raw puede servir copias obsoletas) y él mismo clona el repo:
 export GH_TOKEN=<token del propietario>   # NUNCA se persiste en archivos
 curl -sSf -H "Authorization: Bearer $GH_TOKEN" \
-  https://raw.githubusercontent.com/Alejandro276/Ampace-Power-Control/main/bootstrap/bootstrap.sh \
-  -o bootstrap.sh
+  "https://api.github.com/repos/Alejandro276/Ampace-Power-Control/contents/bootstrap/bootstrap.sh?ref=main" \
+  | python3 -c "import json,sys,base64; sys.stdout.write(base64.b64decode(json.load(sys.stdin)['content']).decode())" \
+  > bootstrap.sh
 AMPACE_REPO_URL=https://github.com/Alejandro276/Ampace-Power-Control.git bash bootstrap.sh
 ```
 

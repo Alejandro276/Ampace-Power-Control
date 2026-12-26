@@ -1,0 +1,13 @@
+[bootstrap] Paso 1: ejecutando desde el clon existente: /home/z/my-project
+[bootstrap] ADVERTENCIA: no se pudo hacer git fetch (¿red? ¿GH_TOKEN?)
+[bootstrap] Paso 2: rama=main sha_local=dbf750248ca6643fd7f2e2f2f0f698ed4f566dd2 sha_remoto=(sin acceso al remoto)
+[bootstrap] ADVERTENCIA: cambios locales detectados (NO se sincronizará destructivamente):
+?? ampace-control-center/
+?? recovery-simulation/
+?? scripts/
+?? upload/
+[bootstrap] Paso 5: creando venv (.venv)...
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+error: File not found: requirements.txt
