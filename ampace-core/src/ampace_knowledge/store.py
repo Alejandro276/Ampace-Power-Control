@@ -1,27 +1,48 @@
 """Almacén de conocimiento de Ampace Control Center sobre Graphiti + Relate.
 
-Diseño de la misión 001 (H1), modo sin LLM; endurecido en M003 (auditoría B):
+Diseño de la misión 001 (H1), endurecido en M003 (auditoría B) y en M004
+(integridad de la restauración, defectos B1/B2/B3):
 
 - Escrituras: ``nodes.entity.save_bulk`` / ``edges.entity.save_bulk``
   (NO generan embeddings ni invocan ningún LLM).
 - Consultas: ``get_by_names`` / ``get_by_group_ids`` / ``get_by_node_uuid``.
 - Exportación: ``entities.jsonl`` + ``edges.jsonl`` + ``manifest.json``
-  (conteos y SHA-256 por archivo). Es la representación recuperable.
-- Restauración (M003): **transaccional y verificada**.
-  1. Pre-vuelo ANTES de tocar la DB: esquema del manifiesto, hashes SHA-256,
-     parseo y validación de modelo de TODOS los registros, conteos contra el
-     manifiesto, integridad referencial (edges sin nodos huérfanos) y
-     correspondencia de grupo.
-  2. Comparación del estado lógico de la DB viva frente al de las
-     exportaciones (huella canónica de entidades y relaciones).
-  3. DB vacía -> importación ATÓMICA en una transacción real de Relate
-     (capacidad verificada empíricamente: rollback + commit probados).
-     DB idéntica -> omitido (idempotente). DB divergente -> se REHUSA sin
-     ``force``; con ``force`` se hace copia de seguridad de la DB viva en
-     ``knowledge/graphiti/backups/`` y reemplazo atómico.
-  4. Cualquier fallo a mitad de la restauración revierte TODO (rollback real),
-     por lo que una restauración fallida NO deja una base parcialmente
-     modificada.
+  (conteos, SHA-256, tamaños y huella lógica). Es la representación
+  recuperable.
+- Validación de exportaciones (M004, B1): ``verify_export()`` y el prevuelo
+  de ``restore()`` comparten ``_validate_export()``, que rechaza manifiestos
+  ausentes/vacíos/corruptos, estructura incorrecta, sección ``files`` ausente
+  o incompleta, rutas inesperadas o fuera del directorio, archivos ausentes,
+  SHA-256 o tamaños declarados incorrectos, conteos incoherentes, esquemas o
+  versiones no soportadas y ``logical_fingerprint`` incorrecto. La huella se
+  RECONSTRUYE desde los registros y se compara con la declarada; no se acepta
+  el valor del manifiesto sin comprobarlo.
+- Integridad de grupo (M004, B2): el prevuelo valida INDIVIDUALMENTE el
+  ``group_id`` de cada entidad y cada relación, la consistencia con el grupo
+  del manifiesto y las referencias entre registros. Nunca reasigna ni
+  corrige grupos en silencio: rechaza la exportación completa.
+- Restauración (M003/M004, B3): **transaccional y verificada**.
+  1. Prevuelo ANTES de tocar la DB (``_validate_export``).
+  2. Importación dentro de UNA transacción real de Relate, con verificación
+     de conteos DENTRO de la transacción (si el importador omite registros,
+     la transacción se revierte antes del commit).
+  3. Verificación posterior al commit: conteos, huella lógica y auditoría de
+     grupo. Ante cualquier discrepancia se ejecuta un rollback compensatorio
+     (reimportación del estado previo capturado antes de la operación) y se
+     comprueba que la DB volvió EXACTAMENTE al estado anterior.
+  4. La DB divergente nunca se reemplaza sin ``force``; con ``force`` se
+     escribe una copia de seguridad previa en ``knowledge/graphiti/backups/``.
+  5. Resultado explícito y verificable en todos los casos.
+
+Compatibilidad de manifiestos (M004):
+
+- ``ampace-knowledge/2`` (actual, exportado desde M004): ``logical_fingerprint``
+  OBLIGATORIO y validado contra los registros reconstruidos.
+- ``ampace-knowledge/1`` (histórico H1/H2/M003): se acepta solo lectura;
+  ``logical_fingerprint`` es opcional (los manifiestos anteriores a M003 no
+  lo declaraban). Si está presente se valida igualmente. Todos los demás
+  controles (hashes, tamaños, conteos, estructura, grupo, referencias) se
+  aplican sin relajación. Los manifiestos históricos válidos NO se reescriben.
 
 Identificadores deterministas: ``add_entity`` y ``add_relation`` admiten
 ``uuid`` explícito; el backend hace ``MERGE ... {uuid}``, de modo que fijar
@@ -37,6 +58,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from importlib.metadata import version as pkg_version
 from pathlib import Path
@@ -45,6 +67,10 @@ from typing import Any
 from graphiti_core import Graphiti
 from graphiti_core.cross_encoder.openai_reranker_client import OpenAIRerankerClient
 from graphiti_core.driver.relate_driver import RelateDriver
+from graphiti_core.driver.record_parsers import (
+    entity_edge_from_record,
+    entity_node_from_record,
+)
 from graphiti_core.edges import EntityEdge
 from graphiti_core.embedder import OpenAIEmbedder
 from graphiti_core.embedder.openai import OpenAIEmbedderConfig
@@ -53,7 +79,13 @@ from graphiti_core.llm_client.config import LLMConfig
 from graphiti_core.nodes import EntityNode
 from pydantic import ValidationError
 
-EXPORT_SCHEMA = "ampace-knowledge/1"
+# Esquemas de manifiesto soportados. El /1 es histórico (H1/H2/M003) y se
+# acepta solo lectura; el /2 es el actual desde M004.
+EXPORT_SCHEMA_V1 = "ampace-knowledge/1"
+EXPORT_SCHEMA_V2 = "ampace-knowledge/2"
+EXPORT_SCHEMA = EXPORT_SCHEMA_V2
+SUPPORTED_EXPORT_SCHEMAS = (EXPORT_SCHEMA_V1, EXPORT_SCHEMA_V2)
+
 DEFAULT_GROUP_ID = "ampace"
 INERT_LLM_KEY = "ampace-inert-no-llm"
 INERT_MODEL = "gpt-6-luna"
@@ -62,6 +94,10 @@ ENTITIES_FILE = "entities.jsonl"
 EDGES_FILE = "edges.jsonl"
 MANIFEST_FILE = "manifest.json"
 
+REQUIRED_FILES = (ENTITIES_FILE, EDGES_FILE)
+REQUIRED_MANIFEST_KEYS = ("schema", "group_id", "counts", "files")
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _BATCH = 100
 
 
@@ -101,6 +137,8 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
 # Huella canónica del estado LÓGICO (M003): compara DB viva vs exportaciones.
 # Excluye deliberadamente los metadatos temporales (created_at/valid_at):
 # dos estados con el mismo contenido lógico producen la misma huella.
+# El algoritmo es ESTABLE: no cambia en M004 para no invalidar las huellas
+# de las exportaciones históricas válidas.
 # ---------------------------------------------------------------------------
 
 
@@ -147,6 +185,14 @@ def fingerprint_records(
         h.update(rec.encode("utf-8"))
         h.update(b"\x00")
     return h.hexdigest()
+
+
+def _empty_fingerprint() -> str:
+    return fingerprint_records([], [])
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 class KnowledgeStore:
@@ -311,128 +357,218 @@ class KnowledgeStore:
         if not manifest_path.exists():
             raise FileNotFoundError(f"Manifiesto ausente: {manifest_path}")
         try:
-            return json.loads(manifest_path.read_text(encoding="utf-8"))
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise ValueError(f"Manifiesto corrupto: {exc}") from exc
+        if not isinstance(data, dict):
+            raise ValueError(
+                f"Manifiesto inválido: se esperaba un objeto JSON, se obtuvo {type(data).__name__}"
+            )
+        return data
 
-    def verify_export(self) -> dict[str, Any]:
-        """Verifica hashes y conteos de las exportaciones contra el manifiesto."""
+    # ---------- validación integral de exportaciones (M004, B1) ----------
+
+    def _validate_export(self) -> dict[str, Any]:
+        """Validación COMPLETA de la exportación, compartida por verify y restore.
+
+        Orden de los controles (los primeros fallos cortan la validación):
+
+        1. Manifiesto legible y con estructura de objeto.
+        2. Esquema soportado (``ampace-knowledge/1`` histórico o ``/2`` actual).
+        3. Claves obligatorias y ``group_id`` válido y coincidente.
+        4. Versiones declaradas compatibles con las instaladas.
+        5. Sección ``files`` exacta (ni ausente ni con rutas inesperadas),
+           rutas seguras dentro del directorio de exportación, archivos
+           existentes, tamaños y SHA-256 correctos.
+        6. Conteos declarados válidos y coherentes con el contenido real.
+        7. Parseo JSONL y validación de modelo de TODOS los registros.
+        8. Integridad referencial (relaciones sin nodos huérfanos).
+        9. Integridad de grupo individual (B2).
+        10. Huella lógica reconstruida y comparada con la declarada.
+
+        Devuelve ``ok=True`` con ``manifest``, ``nodes``, ``edges`` y
+        ``fingerprint``; o ``ok=False`` con ``error`` y ``checks``.
+        """
         checks: list[dict[str, Any]] = []
-        ok = True
+
+        def fail(check: str, error: str) -> dict[str, Any]:
+            checks.append({"check": check, "status": "FAIL", "detalle": error})
+            return {"ok": False, "error": error, "checks": checks}
+
+        def ok(check: str, **extra: Any) -> None:
+            checks.append({"check": check, "status": "OK", **extra})
+
+        # 1. manifiesto
         try:
             manifest = self.read_manifest()
         except (FileNotFoundError, ValueError) as exc:
-            return {"ok": False, "error": str(exc)}
+            return fail("manifiesto", str(exc))
+        ok("manifiesto_legible")
 
-        for fname, expected in manifest.get("files", {}).items():
-            path = self.export_dir / fname
-            if not path.exists():
-                checks.append({"file": fname, "check": "existe", "status": "FAIL"})
-                ok = False
-                continue
-            digest = _sha256_file(path)
-            if digest != expected.get("sha256"):
-                checks.append(
-                    {
-                        "file": fname,
-                        "check": "sha256",
-                        "esperado": expected.get("sha256"),
-                        "actual": digest,
-                        "status": "FAIL",
-                    }
-                )
-                ok = False
-            else:
-                checks.append({"file": fname, "check": "sha256", "status": "OK"})
-
-        for fname, expected_key in ((ENTITIES_FILE, "entities"), (EDGES_FILE, "edges")):
-            path = self.export_dir / fname
-            if not path.exists():
-                continue
-            lines = sum(1 for _ in path.open("r", encoding="utf-8"))
-            expected = manifest.get("counts", {}).get(expected_key)
-            if expected is None or lines != expected:
-                checks.append(
-                    {
-                        "file": fname,
-                        "check": "conteo_lineas",
-                        "esperado": expected,
-                        "actual": lines,
-                        "status": "FAIL",
-                    }
-                )
-                ok = False
-            else:
-                checks.append({"file": fname, "check": "conteo_lineas", "status": "OK"})
-
-        return {"ok": ok, "schema": manifest.get("schema"), "checks": checks}
-
-    # ---------- restauración transaccional (M003) ----------
-
-    def _preflight(self) -> dict[str, Any]:
-        """Verificación COMPLETA de las exportaciones antes de tocar la DB.
-
-        Cualquier fallo devuelve ``ok=False`` con ``etapa=prevuelo`` y un
-        mensaje explícito; la DB viva permanece intacta.
-        """
-        fail: dict[str, Any] = {"ok": False, "etapa": "prevuelo"}
-
-        try:
-            manifest = self.read_manifest()
-        except FileNotFoundError as exc:
-            return {**fail, "error": f"manifiesto ausente: {exc}"}
-        except ValueError as exc:
-            return {**fail, "error": str(exc)}
-
+        # 2. esquema
         schema = manifest.get("schema")
-        if schema != EXPORT_SCHEMA:
-            return {
-                **fail,
-                "error": f"esquema de manifiesto incompatible: {schema!r} != {EXPORT_SCHEMA!r}",
-            }
+        if schema not in SUPPORTED_EXPORT_SCHEMAS:
+            return fail(
+                "esquema",
+                f"esquema de manifiesto incompatible: {schema!r}; soportados: "
+                f"{sorted(SUPPORTED_EXPORT_SCHEMAS)}",
+            )
+        ok("esquema", schema=schema)
 
+        # 3. estructura y grupo
+        missing = [k for k in REQUIRED_MANIFEST_KEYS if k not in manifest]
+        if missing:
+            return fail(
+                "estructura",
+                f"manifiesto incompleto: faltan claves obligatorias {missing}",
+            )
         m_group = manifest.get("group_id")
+        if not isinstance(m_group, str) or not m_group:
+            return fail("grupo", "group_id del manifiesto ausente o inválido")
         if m_group != self.group_id:
-            return {
-                **fail,
-                "error": f"grupo del manifiesto ({m_group!r}) != grupo del almacén ({self.group_id!r})",
-            }
+            return fail(
+                "grupo",
+                f"grupo del manifiesto ({m_group!r}) != grupo del almacén "
+                f"({self.group_id!r})",
+            )
+        ok("grupo_manifiesto", group_id=m_group)
 
-        integrity = self.verify_export()
-        if not integrity.get("ok"):
-            return {
-                **fail,
-                "error": "integridad de exportaciones fallida (hash SHA-256 o conteos)",
-                "detalle": integrity,
-            }
+        # 4. versiones
+        for key, installed in (
+            ("graphiti_core_version", pkg_version("graphiti-core")),
+            ("relate_db_version", pkg_version("relate-db")),
+        ):
+            declared = manifest.get(key)
+            if declared is not None and declared != installed:
+                return fail(
+                    "version",
+                    f"{key} no soportada: declarada {declared!r}, instalada {installed!r}",
+                )
+        ok("versiones")
 
+        # 5. sección files
+        files = manifest.get("files")
+        if not isinstance(files, dict) or not files:
+            return fail(
+                "files",
+                "sección 'files' ausente, vacía o inválida en el manifiesto",
+            )
+        extra = sorted(set(files) - set(REQUIRED_FILES))
+        if extra:
+            return fail(
+                "files",
+                f"rutas de archivo inesperadas en el manifiesto: {extra}",
+            )
+        missing_files = sorted(set(REQUIRED_FILES) - set(files))
+        if missing_files:
+            return fail(
+                "files",
+                f"archivos obligatorios ausentes del manifiesto: {missing_files}",
+            )
+        for fname in REQUIRED_FILES:
+            entry = files[fname]
+            if not isinstance(entry, dict):
+                return fail("files", f"entrada de archivo inválida: {fname!r}")
+            # ruta segura: nombre simple, sin separadores, absolutos ni '..'
+            candidate = Path(fname)
+            if (
+                candidate.is_absolute()
+                or len(candidate.parts) != 1
+                or candidate.name != fname
+                or fname in (".", "..")
+            ):
+                return fail(
+                    "ruta",
+                    f"integridad de exportaciones: ruta de archivo no permitida "
+                    f"en el manifiesto: {fname!r}",
+                )
+            path = self.export_dir / fname
+            try:
+                resolved = path.resolve()
+                if resolved.parent != self.export_dir.resolve():
+                    return fail(
+                        "ruta",
+                        f"integridad de exportaciones: la ruta {fname!r} escapa "
+                        f"del directorio de exportación",
+                    )
+            except OSError as exc:
+                return fail("ruta", f"integridad de exportaciones: ruta irresoluble: {exc}")
+            if path.is_symlink() or not path.is_file():
+                return fail(
+                    "archivo",
+                    f"integridad de exportaciones: archivo de exportación "
+                    f"ausente o inválido: {fname}",
+                )
+            size = entry.get("bytes")
+            if not _is_int(size) or size < 0:
+                return fail(
+                    "tamaño",
+                    f"integridad de exportaciones: tamaño declarado inválido "
+                    f"para {fname}: {size!r}",
+                )
+            actual_size = path.stat().st_size
+            if actual_size != size:
+                return fail(
+                    "tamaño",
+                    f"integridad de exportaciones: tamaño declarado de {fname} "
+                    f"({size}) != tamaño real ({actual_size})",
+                )
+            expected_sha = entry.get("sha256")
+            if not isinstance(expected_sha, str) or not _SHA256_RE.fullmatch(expected_sha):
+                return fail(
+                    "sha256",
+                    f"integridad de exportaciones: SHA-256 declarado inválido "
+                    f"para {fname}: {expected_sha!r}",
+                )
+            actual_sha = _sha256_file(path)
+            if actual_sha != expected_sha:
+                return fail(
+                    "sha256",
+                    f"integridad de exportaciones: SHA-256 de {fname} no coincide "
+                    f"(declarado {expected_sha}, real {actual_sha})",
+                )
+        ok("files", archivos=list(REQUIRED_FILES))
+
+        # 6. conteos declarados
+        counts = manifest.get("counts")
+        if not isinstance(counts, dict):
+            return fail("conteos", "sección 'counts' ausente o inválida")
+        for key in ("entities", "edges"):
+            value = counts.get(key)
+            if not _is_int(value) or value < 0:
+                return fail(
+                    "conteos",
+                    f"conteo declarado inválido para {key!r}: {value!r}",
+                )
+        ok("conteos_declarados", counts=dict(counts))
+
+        # 7. parseo y modelo
         try:
             raw_entities = _read_jsonl(self.export_dir / ENTITIES_FILE)
             raw_edges = _read_jsonl(self.export_dir / EDGES_FILE)
         except json.JSONDecodeError as exc:
-            return {**fail, "error": f"JSONL corrupto: {exc}"}
+            return fail("jsonl", f"JSONL corrupto: {exc}")
         except FileNotFoundError as exc:
-            return {**fail, "error": f"archivo de exportación ausente: {exc}"}
-
+            return fail("jsonl", f"archivo de exportación ausente: {exc}")
         try:
             nodes = [EntityNode.model_validate(d) for d in raw_entities]
             edges = [EntityEdge.model_validate(d) for d in raw_edges]
         except ValidationError as exc:
-            return {
-                **fail,
-                "error": f"registro inválido contra el modelo Graphiti: {exc.errors()[:3]}",
-            }
+            return fail(
+                "modelo",
+                f"registro inválido contra el modelo Graphiti: {exc.errors()[:3]}",
+            )
+        ok("registros_validos", entities=len(nodes), edges=len(edges))
 
-        expected = manifest.get("counts", {})
-        if len(nodes) != expected.get("entities") or len(edges) != expected.get("edges"):
-            return {
-                **fail,
-                "error": (
-                    f"conteos del manifiesto ({expected}) no coinciden con el "
-                    f"contenido real de los archivos (entities={len(nodes)}, edges={len(edges)})"
-                ),
-            }
+        if len(nodes) != counts.get("entities") or len(edges) != counts.get("edges"):
+            return fail(
+                "conteos",
+                f"conteos del manifiesto ({counts}) no coinciden con el contenido "
+                f"real de los archivos (entities={len(nodes)}, edges={len(edges)})",
+            )
+        ok("conteos_reales")
 
+        # 8. integridad referencial
         uuids = {n.uuid for n in nodes}
         orphan = [
             e.uuid
@@ -440,17 +576,113 @@ class KnowledgeStore:
             if e.source_node_uuid not in uuids or e.target_node_uuid not in uuids
         ]
         if orphan:
-            return {
-                **fail,
-                "error": f"{len(orphan)} relaciones refieren nodos ausentes (integridad referencial rota)",
-            }
+            return fail(
+                "referencial",
+                f"{len(orphan)} relaciones refieren nodos ausentes "
+                f"(integridad referencial rota): {orphan[:3]}",
+            )
+        ok("integridad_referencial")
+
+        # 9. integridad de grupo individual (B2)
+        bad_nodes = [
+            (n.uuid, n.group_id) for n in nodes if n.group_id != self.group_id
+        ]
+        bad_edges = [
+            (e.uuid, e.group_id) for e in edges if e.group_id != self.group_id
+        ]
+        if bad_nodes or bad_edges:
+            return fail(
+                "grupo_registros",
+                f"registros con group_id distinto del esperado ({self.group_id!r}): "
+                f"{len(bad_nodes)} entidades, {len(bad_edges)} relaciones; "
+                f"ejemplos: {bad_nodes[:3]} {bad_edges[:3]}",
+            )
+        ok("grupo_registros", entities=len(nodes), edges=len(edges))
+
+        # 10. huella lógica reconstruida
+        fingerprint = fingerprint_records(nodes, edges)
+        declared_fp = manifest.get("logical_fingerprint")
+        if declared_fp is None:
+            if schema == EXPORT_SCHEMA_V2:
+                return fail(
+                    "huella",
+                    "logical_fingerprint ausente en un manifiesto de esquema "
+                    f"{EXPORT_SCHEMA_V2} (obligatorio)",
+                )
+            # Compatibilidad histórica: el esquema /1 anterior a M003 no
+            # declaraba huella. Se acepta solo lectura y se registra.
+            ok("huella", declarada=None, reconstruida=fingerprint, modo="legacy_sin_huella")
+        else:
+            if not isinstance(declared_fp, str) or not _SHA256_RE.fullmatch(declared_fp):
+                return fail(
+                    "huella",
+                    f"logical_fingerprint malformado: {declared_fp!r}",
+                )
+            if declared_fp != fingerprint:
+                return fail(
+                    "huella",
+                    f"logical_fingerprint del manifiesto ({declared_fp}) != huella "
+                    f"reconstruida de los registros ({fingerprint})",
+                )
+            ok("huella", declarada=declared_fp, reconstruida=fingerprint)
 
         return {
             "ok": True,
             "manifest": manifest,
             "nodes": nodes,
             "edges": edges,
-            "fingerprint": fingerprint_records(nodes, edges),
+            "fingerprint": fingerprint,
+            "fingerprint_declarado": declared_fp,
+            "checks": checks,
+        }
+
+    def verify_export(self) -> dict[str, Any]:
+        """Verifica la integridad COMPLETA de las exportaciones (M004, B1).
+
+        Comprueba manifiesto, esquema, estructura, grupo, versiones, sección
+        ``files`` (rutas, existencia, tamaños y SHA-256), conteos, parseo,
+        modelo, integridad referencial, grupo de cada registro y huella
+        lógica reconstruida. No modifica nada.
+        """
+        validation = self._validate_export()
+        result: dict[str, Any] = {
+            "ok": bool(validation.get("ok")),
+            "schema": validation.get("manifest", {}).get("schema")
+            if isinstance(validation.get("manifest"), dict)
+            else None,
+            "checks": validation.get("checks", []),
+        }
+        if not validation.get("ok"):
+            result["error"] = validation.get("error")
+        else:
+            result["counts"] = dict(validation["manifest"]["counts"])
+            result["fingerprint"] = validation["fingerprint"]
+            result["fingerprint_declarado"] = validation.get("fingerprint_declarado")
+        return result
+
+    # ---------- restauración transaccional verificada (M003/M004) ----------
+
+    def _preflight(self) -> dict[str, Any]:
+        """Verificación COMPLETA de las exportaciones antes de tocar la DB.
+
+        Cualquier fallo devuelve ``ok=False`` con ``etapa=prevuelo`` y un
+        mensaje explícito; la DB viva permanece intacta.
+        """
+        validation = self._validate_export()
+        if not validation.get("ok"):
+            return {
+                "ok": False,
+                "etapa": "prevuelo",
+                "error": validation.get("error"),
+                "detalle": {"checks": validation.get("checks", [])},
+            }
+        return {
+            "ok": True,
+            "manifest": validation["manifest"],
+            "nodes": validation["nodes"],
+            "edges": validation["edges"],
+            "fingerprint": validation["fingerprint"],
+            "checks": validation.get("checks", []),
         }
 
     def _backup_path(self) -> Path:
@@ -459,17 +691,27 @@ class KnowledgeStore:
         backups.mkdir(parents=True, exist_ok=True)
         return backups / f"restore-backup-{ts}.json"
 
-    async def _backup_live(self) -> str:
-        """Copia de seguridad de la DB viva ANTES de un reemplazo destructivo."""
+    async def _snapshot(self) -> dict[str, Any]:
+        """Estado lógico completo de la DB viva (para verificación/rollback)."""
         nodes = await self.entities()
         edges = await self.edges()
+        return {
+            "nodes": nodes,
+            "edges": edges,
+            "counts": {"entities": len(nodes), "edges": len(edges)},
+            "fingerprint": fingerprint_records(nodes, edges),
+        }
+
+    async def _backup_live(self, snapshot: dict[str, Any] | None = None) -> str:
+        """Copia de seguridad de la DB viva ANTES de un reemplazo destructivo."""
+        snap = snapshot if snapshot is not None else await self._snapshot()
         payload = {
             "schema": EXPORT_SCHEMA,
             "backup_at": datetime.now(timezone.utc).isoformat(),
             "group_id": self.group_id,
-            "counts": {"entities": len(nodes), "edges": len(edges)},
-            "nodes": [n.model_dump(mode="json") for n in nodes],
-            "edges": [e.model_dump(mode="json") for e in edges],
+            "counts": snap["counts"],
+            "nodes": [n.model_dump(mode="json") for n in snap["nodes"]],
+            "edges": [e.model_dump(mode="json") for e in snap["edges"]],
         }
         path = self._backup_path()
         path.write_text(
@@ -478,15 +720,67 @@ class KnowledgeStore:
         )
         return str(path)
 
+    async def _counts_outside_group(self) -> dict[str, int]:
+        """Conteos de entidades/relaciones FUERA del grupo gestionado.
+
+        Una restauración nunca debe modificar otros grupos; se usa como
+        control de integridad adicional.
+        """
+        nodes = await self.driver.execute_query(
+            "MATCH (n:Entity) WHERE n.group_id <> $gid RETURN count(n) AS c",
+            gid=self.group_id,
+        )
+        edges = await self.driver.execute_query(
+            "MATCH (n:Entity)-[r]->(m:Entity) WHERE r.group_id <> $gid "
+            "RETURN count(r) AS c",
+            gid=self.group_id,
+        )
+        return {
+            "entities": int(nodes[0][0]["c"]),
+            "edges": int(edges[0][0]["c"]),
+        }
+
+    async def _fingerprint_in_tx(self, tx: Any) -> str:
+        """Huella lógica calculada DENTRO de la transacción, antes del commit.
+
+        Ejecuta las mismas consultas de retorno que usa la lectura normal y las
+        mismas funciones de parseo de Graphiti, de modo que la huella es
+        directamente comparable con la de la DB viva y con la de las
+        exportaciones. Así se detectan omisiones o alteraciones silenciosas del
+        importador ANTES de confirmar la transacción.
+        """
+        node_rows = await tx.run(
+            "MATCH (n:Entity) WHERE n.group_id = $gid "
+            "RETURN n.uuid AS uuid, n.name AS name, n.group_id AS group_id, "
+            "n.created_at AS created_at, n.summary AS summary, "
+            "labels(n) AS labels, properties(n) AS attributes",
+            gid=self.group_id,
+        )
+        edge_rows = await tx.run(
+            "MATCH (n:Entity)-[e:RELATES_TO]->(m:Entity) WHERE e.group_id = $gid "
+            "RETURN e.uuid AS uuid, startNode(e).uuid AS source_node_uuid, "
+            "endNode(e).uuid AS target_node_uuid, e.group_id AS group_id, "
+            "e.created_at AS created_at, e.name AS name, e.fact AS fact, "
+            "e.episodes AS episodes, e.expired_at AS expired_at, "
+            "e.valid_at AS valid_at, e.invalid_at AS invalid_at, "
+            "e.reference_time AS reference_time, properties(e) AS attributes",
+            gid=self.group_id,
+        )
+        nodes = [entity_node_from_record(r) for r in node_rows[0]]
+        edges = [entity_edge_from_record(r) for r in edge_rows[0]]
+        return fingerprint_records(nodes, edges)
+
     async def _atomic_import(
         self, nodes: list[EntityNode], edges: list[EntityEdge], wipe_group: bool
     ) -> None:
         """Importa dentro de UNA transacción real de Relate.
 
-        Capacidad verificada empíricamente (M003): si cualquier operación
-        falla, el contexto de transacción revierte TODO (incluidos los
-        DELETE), de modo que la DB nunca queda a medias.
+        Antes del commit se comprueban DENTRO de la transacción los conteos y
+        la huella lógica completa: si el importador omite o altera registros
+        (sin lanzar excepción), la verificación falla y la transacción se
+        revierte por completo, conservando el estado previo.
         """
+        expected_fp = fingerprint_records(nodes, edges)
         async with self.driver.transaction() as tx:
             if wipe_group:
                 await self.graphiti.edges.entity.delete_by_group_id(
@@ -503,63 +797,255 @@ class KnowledgeStore:
                 await self.graphiti.edges.entity.save_bulk(
                     edges[i : i + _BATCH], tx=tx
                 )
+            stored_nodes = await tx.run(
+                "MATCH (n:Entity) WHERE n.group_id = $gid RETURN count(n) AS c",
+                gid=self.group_id,
+            )
+            stored_edges = await tx.run(
+                "MATCH (n:Entity)-[r]->(m:Entity) WHERE r.group_id = $gid "
+                "RETURN count(r) AS c",
+                gid=self.group_id,
+            )
+            n_count = int(stored_nodes[0][0]["c"])
+            e_count = int(stored_edges[0][0]["c"])
+            if n_count != len(nodes) or e_count != len(edges):
+                raise RuntimeError(
+                    "verificación en transacción: conteos almacenados "
+                    f"(entities={n_count}, edges={e_count}) != esperados "
+                    f"(entities={len(nodes)}, edges={len(edges)})"
+                )
+            stored_fp = await self._fingerprint_in_tx(tx)
+            if stored_fp != expected_fp:
+                raise RuntimeError(
+                    "verificación en transacción: huella lógica almacenada "
+                    f"{stored_fp} != esperada {expected_fp}"
+                )
+
+    async def _verify_stored(
+        self, expected_counts: dict[str, int], expected_fingerprint: str
+    ) -> dict[str, Any]:
+        """Verificación posterior: contenido real de la DB vs exportación."""
+        snapshot = await self._snapshot()
+        outside = await self._counts_outside_group()
+        problems: list[str] = []
+        if snapshot["counts"] != expected_counts:
+            problems.append(
+                f"conteos almacenados {snapshot['counts']} != esperados {expected_counts}"
+            )
+        if snapshot["fingerprint"] != expected_fingerprint:
+            problems.append(
+                "huella lógica almacenada "
+                f"{snapshot['fingerprint']} != esperada {expected_fingerprint}"
+            )
+        bad_nodes = [n.uuid for n in snapshot["nodes"] if n.group_id != self.group_id]
+        bad_edges = [e.uuid for e in snapshot["edges"] if e.group_id != self.group_id]
+        if bad_nodes or bad_edges:
+            problems.append(
+                f"registros fuera del grupo esperado: {len(bad_nodes)} entidades, "
+                f"{len(bad_edges)} relaciones"
+            )
+        return {
+            "ok": not problems,
+            "problems": problems,
+            "counts": snapshot["counts"],
+            "fingerprint": snapshot["fingerprint"],
+            "outside_group": outside,
+        }
+
+    async def _rollback_to(self, previous: dict[str, Any] | None) -> dict[str, Any]:
+        """Rollback compensatorio: devuelve la DB EXACTAMENTE al estado previo.
+
+        ``previous=None`` significa que la DB estaba vacía antes de la
+        restauración; en ese caso se borra el grupo gestionado. Si el backend
+        no puede completar el rollback, se informa explícitamente (nunca se
+        declara éxito).
+        """
+        try:
+            async with self.driver.transaction() as tx:
+                await self.graphiti.edges.entity.delete_by_group_id(
+                    self.group_id, tx=tx
+                )
+                await self.graphiti.nodes.entity.delete_by_group_id(
+                    self.group_id, tx=tx
+                )
+                if previous is not None:
+                    for i in range(0, len(previous["nodes"]), _BATCH):
+                        await self.graphiti.nodes.entity.save_bulk(
+                            previous["nodes"][i : i + _BATCH], tx=tx
+                        )
+                    for i in range(0, len(previous["edges"]), _BATCH):
+                        await self.graphiti.edges.entity.save_bulk(
+                            previous["edges"][i : i + _BATCH], tx=tx
+                        )
+            after = await self._snapshot()
+            if previous is None:
+                ok = (
+                    after["counts"] == {"entities": 0, "edges": 0}
+                    and after["fingerprint"] == _empty_fingerprint()
+                )
+                expected = {"entities": 0, "edges": 0}
+            else:
+                ok = (
+                    after["counts"] == previous["counts"]
+                    and after["fingerprint"] == previous["fingerprint"]
+                )
+                expected = previous["counts"]
+            return {
+                "status": "rollback_ok" if ok else "rollback_discrepancia",
+                "counts_after_rollback": after["counts"],
+                "counts_expected": expected,
+                "fingerprint_after_rollback": after["fingerprint"],
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "status": "rollback_fallido",
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
+    async def _state_intact(self, previous: dict[str, Any] | None) -> bool:
+        """Comprueba que la DB coincide con el estado previo capturado."""
+        try:
+            after = await self._snapshot()
+        except Exception:  # noqa: BLE001
+            return False
+        if previous is None:
+            return (
+                after["counts"] == {"entities": 0, "edges": 0}
+                and after["fingerprint"] == _empty_fingerprint()
+            )
+        return (
+            after["counts"] == previous["counts"]
+            and after["fingerprint"] == previous["fingerprint"]
+        )
+
+    async def _import_verified(
+        self,
+        nodes: list[EntityNode],
+        edges: list[EntityEdge],
+        *,
+        wipe_group: bool,
+        expected_counts: dict[str, int],
+        expected_fingerprint: str,
+        previous: dict[str, Any] | None,
+        etapa: str,
+    ) -> dict[str, Any]:
+        """Importa, verifica y revierte ante cualquier discrepancia."""
+        outside_before = await self._counts_outside_group()
+        try:
+            await self._atomic_import(nodes, edges, wipe_group)
+        except Exception as exc:  # noqa: BLE001
+            intact = await self._state_intact(previous)
+            return {
+                "status": "error",
+                "etapa": etapa,
+                "error": f"importación falló y se revirtió por transacción: {exc}",
+                "rollback": {"status": "transaccional", "estado_previo_intacto": intact},
+                "estado_previo_intacto": intact,
+                "counts": await self.counts(),
+                "ok": False,
+            }
+
+        verification = await self._verify_stored(expected_counts, expected_fingerprint)
+        outside_after = await self._counts_outside_group()
+        if outside_after != outside_before:
+            verification["problems"].append(
+                f"registros fuera del grupo modificados: {outside_before} -> {outside_after}"
+            )
+            verification["ok"] = False
+
+        if not verification["ok"]:
+            rollback = await self._rollback_to(previous)
+            state = await self._snapshot()
+            return {
+                "status": "error",
+                "etapa": "verificacion_posterior",
+                "error": (
+                    "verificación posterior detectó discrepancias: "
+                    + "; ".join(verification["problems"])
+                ),
+                "discrepancias": verification["problems"],
+                "verificacion": {
+                    "counts": verification["counts"],
+                    "fingerprint": verification["fingerprint"],
+                    "counts_expected": expected_counts,
+                    "fingerprint_expected": expected_fingerprint,
+                    "outside_group": verification["outside_group"],
+                },
+                "rollback": rollback,
+                "estado_previo_intacto": rollback.get("status") == "rollback_ok",
+                "counts": state["counts"],
+                "fingerprint": state["fingerprint"],
+                "ok": False,
+            }
+
+        return {
+            "status": "restaurado",
+            "etapa": etapa,
+            "counts_before": previous["counts"] if previous is not None else {"entities": 0, "edges": 0},
+            "counts_after": verification["counts"],
+            "counts_expected": expected_counts,
+            "fingerprint_after": verification["fingerprint"],
+            "fingerprint_expected": expected_fingerprint,
+            "verificacion": {
+                "counts": verification["counts"],
+                "fingerprint": verification["fingerprint"],
+                "outside_group": verification["outside_group"],
+            },
+            "ok": True,
+        }
 
     async def restore(self, force: bool = False) -> dict[str, Any]:
-        """Restaura la memoria desde las exportaciones. Transaccional (M003).
+        """Restaura la memoria desde las exportaciones. Transaccional (M003/M004).
 
         - Prevuelo fallido -> error explícito, DB INTACTA (nunca se importa
-          nada con hashes, esquema, JSONL, conteos o integridad referencial
-          inválidos).
-        - DB vacía -> importación atómica.
+          nada con manifiesto, hashes, tamaños, conteos, esquema, JSONL,
+          integridad referencial, grupo o huella inválidos).
+        - DB vacía -> importación atómica con verificación posterior.
         - DB idéntica a las exportaciones -> ``omitido`` (idempotente).
         - DB divergente -> RECHAZO sin ``force`` (protección de datos válidos);
           con ``force`` -> copia de seguridad previa + reemplazo atómico.
+        - Cualquier discrepancia detectada después de importar (conteos,
+          huella lógica, grupo o registros fuera del grupo) revierte la
+          operación y comprueba que la DB volvió exactamente al estado previo.
         """
         pre = self._preflight()
         if not pre.get("ok"):
             return {
                 "status": "error",
-                "etapa": pre.get("etapa", "prevuelo"),
+                "etapa": "prevuelo",
                 "error": pre.get("error"),
                 "detalle": pre.get("detalle"),
                 "ok": False,
             }
 
         expected: dict[str, int] = pre["manifest"]["counts"]
+        expected_fp: str = pre["fingerprint"]
         checkpoint_id = pre["manifest"].get("checkpoint_id")
-        before = await self.counts()
+        before = await self._snapshot()
 
-        if before["entities"] == 0 and before["edges"] == 0:
-            try:
-                await self._atomic_import(pre["nodes"], pre["edges"], wipe_group=False)
-            except Exception as exc:  # noqa: BLE001
-                return {
-                    "status": "error",
-                    "etapa": "importacion_transaccional",
-                    "error": f"importación falló y se revirtió por transacción: {exc}",
-                    "counts": await self.counts(),
-                    "ok": False,
-                }
-            after = await self.counts()
-            ok = after == expected
-            return {
-                "status": "restaurado" if ok else "discrepancia",
-                "modo": "importacion_transaccional",
-                "checkpoint_id": checkpoint_id,
-                "counts_before": before,
-                "counts_after": after,
-                "counts_expected": expected,
-                "ok": ok,
-            }
+        if before["counts"] == {"entities": 0, "edges": 0}:
+            result = await self._import_verified(
+                pre["nodes"],
+                pre["edges"],
+                wipe_group=False,
+                expected_counts=expected,
+                expected_fingerprint=expected_fp,
+                previous=None,
+                etapa="importacion_transaccional",
+            )
+            result["modo"] = "importacion_transaccional"
+            result["checkpoint_id"] = checkpoint_id
+            result["counts_before"] = before["counts"]
+            result["counts_expected"] = expected
+            return result
 
-        live_fp = await self.live_fingerprint()
-        if live_fp == pre["fingerprint"]:
+        if before["fingerprint"] == expected_fp and before["counts"] == expected:
             return {
                 "status": "omitido",
                 "motivo": "db_ya_coincide_con_las_exportaciones",
                 "checkpoint_id": checkpoint_id,
-                "counts": before,
-                "fingerprint": live_fp,
+                "counts": before["counts"],
+                "fingerprint": before["fingerprint"],
                 "ok": True,
             }
 
@@ -573,41 +1059,27 @@ class KnowledgeStore:
                     "'restore --force' para reemplazar (se hará copia de seguridad previa)."
                 ),
                 "checkpoint_id": checkpoint_id,
-                "counts_db": before,
+                "counts_db": before["counts"],
                 "counts_exportaciones": expected,
-                "fingerprint_db": live_fp,
-                "fingerprint_exportaciones": pre["fingerprint"],
+                "fingerprint_db": before["fingerprint"],
+                "fingerprint_exportaciones": expected_fp,
                 "ok": False,
             }
 
-        backup = await self._backup_live()
-        try:
-            await self._atomic_import(pre["nodes"], pre["edges"], wipe_group=True)
-        except Exception as exc:  # noqa: BLE001
-            return {
-                "status": "error",
-                "etapa": "reemplazo_atomico",
-                "error": f"reemplazo falló y se revirtió por transacción: {exc}",
-                "backup": backup,
-                "counts": await self.counts(),
-                "ok": False,
-            }
-
-        after = await self.counts()
-        after_fp = await self.live_fingerprint()
-        ok = after == expected and after_fp == pre["fingerprint"]
-        return {
-            "status": "restaurado" if ok else "discrepancia",
-            "modo": "reemplazo_atomico_con_copia_de_seguridad",
-            "checkpoint_id": checkpoint_id,
-            "backup": backup,
-            "counts_before": before,
-            "counts_after": after,
-            "counts_expected": expected,
-            "fingerprint_after": after_fp,
-            "fingerprint_expected": pre["fingerprint"],
-            "ok": ok,
-        }
+        backup = await self._backup_live(before)
+        result = await self._import_verified(
+            pre["nodes"],
+            pre["edges"],
+            wipe_group=True,
+            expected_counts=expected,
+            expected_fingerprint=expected_fp,
+            previous=before,
+            etapa="reemplazo_atomico",
+        )
+        result["modo"] = "reemplazo_atomico_con_copia_de_seguridad"
+        result["backup"] = backup
+        result["checkpoint_id"] = checkpoint_id
+        return result
 
     async def wipe(self) -> dict[str, Any]:
         await self.graphiti.edges.entity.delete_by_group_id(self.group_id)
