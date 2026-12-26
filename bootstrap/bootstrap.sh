@@ -35,8 +35,13 @@ _dep() { # _dep <consulta-python> : lee dependencies.json (fuente única de verd
 }
 
 # ---------------- PASO 1: localizar o clonar el repositorio ----------------
+# Detección estricta de "estamos dentro de un clon de ESTE proyecto":
+# un .git en el directorio padre NO basta (puede ser un repositorio ajeno que
+# contenga al bootstrap; hallazgo de la prueba de recuperación del 2026-12-26).
+# Se exige .git + AGENTS.md + bootstrap/dependencies.json.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -e "$SCRIPT_DIR/../.git" ]; then
+if [ -e "$SCRIPT_DIR/../.git" ] && [ -f "$SCRIPT_DIR/../AGENTS.md" ] \
+   && [ -f "$SCRIPT_DIR/../bootstrap/dependencies.json" ]; then
   REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
   _log "Paso 1: ejecutando desde el clon existente: $REPO_ROOT"
 else
