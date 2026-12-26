@@ -1,6 +1,9 @@
 # Arquitectura implementada
 
-Versión 1.0 — Misión 001 (H1).
+Versión 1.2 — Misiones 001-002 (H1-H2), corregida en M003 (auditoría):
+sincronización real del bootstrap, restauración Graphiti transaccional y
+semillas con identificadores deterministas. La conclusión ADR-007 (app Flutter,
+APK = split base) rige la visión actual.
 
 ## 1. Visión general
 
@@ -37,10 +40,13 @@ Principios:
 
 ```
 bootstrap.sh
-  → clona (si falta) o actualiza (sin destruir cambios locales)
+  → clona (si falta) o sincroniza con --ff-only si el remoto va adelantado
+    (nunca destruye cambios locales; parada ante divergencia o fallo de fetch)
   → crea .venv si falta / instala faltantes (versiones fijadas)
   → descarga jadx/apktool solo si faltan (hash SHA-256 verificado)
-  → restaura Graphiti desde knowledge/graphiti/exports/ (si DB vacía)
+  → restaura Graphiti desde knowledge/graphiti/exports/: prevuelo (esquema,
+    hashes, parseo, integridad referencial) + comparación con la DB viva;
+    importación transaccional (rollback real); divergencia sin --force = parada
   → environment-check.py --profile full → LAST_VALIDATION.json
   → imprime: fase, tareas completadas, pendientes, siguiente acción autorizada
 ```
@@ -67,17 +73,21 @@ pruebas (pytest + verificaciones)
 | jadx | 1.5.7 | decompilación Android | Operativa (Java 21) |
 | apktool | 3.0.3 | decodificación manifest/recursos | Operativa (Java 21) |
 | git | 2.47.3 | versión / sincronización | Operativa |
-| REA (rea-agents) | 7.2.0 (npx) | CLI de ingeniería inversa asistida | Identificada; evaluación profunda en H2 (ADR-004) |
+| REA (rea-agents) | 7.2.0 (npx) | CLI de ingeniería inversa asistida | Evaluada y POSPUESTA a H3/H6 (ADR-008) |
 | Node.js | 24.23.0 / npm 11.21.3 | runtime para REA y futuras herramientas | Operativa |
 
 ## 5. Herramientas descartadas y motivo (resumen; detalle en `knowledge/decisions/ADR-003`)
 
-| Herramienta | Motivo |
+> Corregido en M003 según ADR-007: la conclusión original de ADR-003 sobre
+> Flutter era ERRÓNEA (el artefacto analizado era el split base de un App
+> Bundle). ADR-003 se conserva como histórico con nota de corrección.
+
+| Herramienta | Motivo (estado tras ADR-007/M003) |
 |-------------|--------|
 | Docker | No instalado en el entorno; no hay demonio |
 | Neo4j/FalkorDB como servidor | Innecesarios: Relate embebido cumple el rol sin servidor |
-| Blutter | La APK no contiene `libapp.so`/`libflutter.so` (no es app Flutter) |
-| Ghidra | Sin binarios nativos en la APK (0 ficheros .so); nada que analizar |
+| Blutter | Diferida hasta disponer de `libapp.so`: la app SÍ es Flutter (ADR-007); el split base no contiene los `.so`, que viven en los splits ABI no suministrados |
+| Ghidra | Sin binarios nativos en el split base suministrado; se reevaluará al recibir los splits ABI (`libapp.so`/`libflutter.so`) |
 | Superpowers | Framework para harnesses Claude Code/Cursor; z.ai incompatible. Metodología (TDD, planificación por fases) adoptada en AGENTS.md |
 | Servidor MCP de Graphiti | z.ai no ofrece cliente MCP al agente; se usa la API Python real y probada |
 
@@ -92,9 +102,15 @@ pruebas (pytest + verificaciones)
 - Escritura sin LLM: `save_bulk()` no genera embeddings; la semántica automática
   (`add_episode`, `search` híbrido) queda PENDIENTE hasta disponer de un
   endpoint LLM (ADR-002).
-- Exportación: `entities.jsonl`, `edges.jsonl`, `manifest.json` (conteos +
-  SHA-256). Restauración: importación verificada por conteos contra el
-  manifiesto; idempotente (no duplica).
+- Exportación: `entities.jsonl`, `edges.jsonl`, `manifest.json` (conteos,
+  SHA-256 y huella lógica). Restauración (M003): transaccional — prevuelo de
+  esquema/hashes/parseo/integridad referencial, comparación de la DB viva
+  contra las exportaciones por huella canónica, importación dentro de una
+  transacción real de Relate (rollback verificado empíricamente), copia de
+  seguridad previa al reemplazo con `--force`. Idempotente: repetir no
+  duplica; divergencia sin autorización explícita = parada.
+- Semillas deterministas (M003): entidades y relaciones usan UUID5 canónicos;
+  re-ejecutar las semillas produce exactamente el mismo estado lógico.
 
 ## 7. Fases (plan; H2+ requieren autorización explícita)
 

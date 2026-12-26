@@ -112,7 +112,7 @@ No declares una fase terminada sin cumplir sus criterios de aceptación.
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | H0 | Auditoría del entorno z.ai | COMPLETADA (`analysis/reports/H0-ENVIRONMENT-AUDIT.md`) |
-| H1 | Laboratorio reproducible (este repositorio) | COMPLETADA — pendiente aprobación del usuario |
+| H1 | Laboratorio reproducible (este repositorio) | COMPLETADA (H1-CP02; el propietario autorizó continuar a H2 — ver RECOVERY_LOG 2026-12-26) |
 | H2 | Inventario y análisis profundo de la APK oficial | COMPLETADA (M002, H2-CP01) — veredicto: split base de un AAB de Play; app Flutter; bloqueo GATT documentado (ADR-007) |
 | H3 | Protocolo BLE y validación de comandos | Requiere autorización N2/N3 por separado y, preferiblemente, los splits exportados (ADR-007) |
 | H4 | Diseño e implementación del núcleo Kotlin | No iniciada |

@@ -1,7 +1,12 @@
 # ADR-003 — Herramientas descartadas y motivos (con evidencia)
 
 - **Fecha**: 2026-12-26 (America/Havana)
-- **Estado**: ACEPTADA
+- **Estado**: PARCIALMENTE CORREGIDA — la fila «Blutter» (y su premisa «la app
+  no es Flutter») fue refutada en H2 por **ADR-007**: el artefacto analizado es
+  el split base de un App Bundle de Play y la app SÍ es Flutter; Blutter pasó
+  de «DESCARTADA» a «DIFERIDA hasta disponer de libapp.so». El resto de filas
+  (Docker, Neo4j/FalkorDB, Superpowers, MCP) permanece vigente. Nota añadida en
+  M003; el contenido original abajo se conserva SIN modificaciones.
 - **Fase**: H1
 
 | Herramienta | Decisión | Motivo con evidencia |
