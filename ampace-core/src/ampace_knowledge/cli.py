@@ -65,11 +65,12 @@ async def _status(store: KnowledgeStore) -> dict:
     try:
         manifest = store.read_manifest()
         verification = store.verify_export()
-    except FileNotFoundError:
+    except (FileNotFoundError, ValueError):
         verification = {"ok": False, "error": "sin manifiesto"}
     return {
         "db": str(store.db_path),
         "counts": counts,
+        "fingerprint_db_viva": await store.live_fingerprint(),
         "exports": str(store.export_dir),
         "manifest": manifest,
         "verify": verification,
@@ -136,7 +137,12 @@ async def _main_async(args: argparse.Namespace) -> tuple[dict, int]:
 def main(argv: list[str] | None = None) -> None:
     parser = _build_parser()
     args = parser.parse_args(argv)
-    result, code = asyncio.run(_main_async(args))
+    try:
+        result, code = asyncio.run(_main_async(args))
+    except Exception as exc:  # noqa: BLE001
+        # Error explícito y parseable (nunca traceback crudo) — auditoría B/M003
+        result = {"status": "error", "error": f"{type(exc).__name__}: {exc}", "ok": False}
+        code = 1
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2, default=str)
     print()
     raise SystemExit(code)

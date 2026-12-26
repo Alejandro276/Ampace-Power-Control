@@ -38,6 +38,10 @@ node_modules/
 # --- BASE DE DATOS VIVA DE GRAPHITI (reconstruible desde knowledge/graphiti/exports) ---
 knowledge/graphiti/db/
 
+# --- COPIAS DE SEGURIDAD PREVIAS A RESTAURACIONES --force (M003) ---
+# Pueden contener datos divergentes bajo revisión; no se versionan.
+knowledge/graphiti/backups/
+
 # --- PYTHON ---
 __pycache__/
 *.py[cod]
