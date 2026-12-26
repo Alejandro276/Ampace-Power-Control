@@ -88,7 +88,9 @@ fi
 _log "Paso 2: rama=${BRANCH:-—} sha_local=${HEAD_SHA} sha_remoto=${REMOTE_SHA}"
 
 # ---------------- PASO 3/4: estado y cambios locales (sin destruir nada) ----------------
-if DIRTY="$(git status --porcelain 2>/dev/null | head -5)"; [ -n "$DIRTY" ]; then
+# operational-state/LAST_VALIDATION.json se reescribe en cada validación (paso 8):
+# es ruido esperado del propio bootstrap y no se reporta como "cambio local".
+if DIRTY="$(git status --porcelain 2>/dev/null | grep -v 'operational-state/LAST_VALIDATION.json' | head -5)"; [ -n "$DIRTY" ]; then
   _warn "cambios locales detectados (NO se sincronizará destructivamente):"
   printf '%s\n' "$DIRTY" >&2
 else
