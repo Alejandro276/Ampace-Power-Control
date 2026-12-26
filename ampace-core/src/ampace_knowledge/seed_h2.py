@@ -1,9 +1,19 @@
 """Semilla del conocimiento de la Misión 002 (H2): análisis profundo de la APK.
 
 Registra en Graphiti los HECHOS verificados en H2 y las hipótesis H2→H3 con
-procedencia (``procedencia`` + ``evidencia`` + ``confianza``). Idempotente por
-naturaleza determinista (los UUID de nodo se fijan explícitamente para que una
-re-ejecución no duplique entidades).
+procedencia (``procedencia`` + ``evidencia`` + ``confianza``).
+
+Identificadores DETERMINISTAS (M003, auditoría C): los UUID de nodo Y de
+relación se fijan con uuid5, de modo que re-ejecutar el proceso produce
+exactamente el mismo estado lógico (upsert por MERGE-uuid; antes de M003 las
+relaciones recibían UUID aleatorios y se DUPLICABAN en cada re-ejecución:
+48 → 63 edges en la reproducción del defecto).
+
+La siembra también DIAGNOSTICA (sin eliminar nada, auditoría C: no tocar
+información ajena al conjunto de semillas):
+- ``colisiones_entidad``: entidades con el mismo nombre pero UUID no canónico.
+- ``duplicados_relacion``: relaciones con el mismo par (origen, destino, nombre)
+  registradas más de una vez (restos de ejecuciones con el defecto aleatorio).
 
 Uso: python -m ampace_knowledge.seed_h2   (desde el venv del repositorio)
 """
@@ -21,12 +31,16 @@ _PROV = {
     "evidencia": "analysis/inventory/inventario-apk.md, analysis/ble/BLE-ESTATICO.md, analysis/flutter/FLUTTER-ANALISIS.md",
 }
 
-# uuid5 fija la identidad de cada nodo (re-ejecutar no duplica)
+# uuid5 fija la identidad de cada nodo Y relación (re-ejecutar no duplica)
 _NS = uuidlib.uuid5(uuidlib.NAMESPACE_URL, "ampace-control-center/h2")
 
 
 def _u(key: str) -> str:
     return str(uuidlib.uuid5(_NS, key))
+
+
+def _e(src: str, dst: str, name: str) -> str:
+    return str(uuidlib.uuid5(_NS, f"rel|{src}|{dst}|{name}"))
 
 
 _ENTITIES: list[dict[str, Any]] = [
@@ -101,11 +115,11 @@ _ENTITIES: list[dict[str, Any]] = [
     {
         "key": "hipotesis-h3",
         "name": "Hipótesis H2→H3 (seis)",
-        "summary": "H-H2-01 UUID en Dart (ALTA); H-H2-02 writes+notificaciones (ALTA); H-H2-03 capa cripto encrypt/pointycastle (MEDIA); H-H2-04 OTA por red (MEDIA-ALTA); H-H2-05 p300=Andes 300 (BAJA); H-H2-06 uso de clearGattCache (BAJA-MEDIA)",
+        "summary": "H-H2-01 UUID en Dart (ALTA); H-H2-02 writes+notificaciones (MEDIA, re-graduada M003: evidencia de capacidad del plugin); H-H2-03 capa cripto encrypt/pointycastle (BAJA-MEDIA, re-graduada M003: presencia de paquetes no es utilización); H-H2-04 OTA por red (MEDIA, re-graduada M003); H-H2-05 p300=Andes 300 (BAJA); H-H2-06 uso de clearGattCache (BAJA-MEDIA)",
         "attributes": {
             "tipo": "hipotesis",
-            "confianza": "HIPOTESIS (6 registradas, PENDIENTES DE VALIDACIÓN)",
-            "procedencia": "M002-H2",
+            "confianza": "HIPOTESIS (6 registradas, PENDIENTES DE VALIDACIÓN; re-graduadas en M003 segun ADR-009)",
+            "procedencia": "M002-H2 + M003 (re-graduacion)",
             "evidencia": "knowledge/hypotheses/H3-hipotesis-desde-H2.md",
         },
     },
@@ -160,32 +174,75 @@ _RELATIONS: list[dict[str, Any]] = [
 
 
 async def seed_h2(store: KnowledgeStore) -> dict[str, Any]:
-    """Siembra las entidades/relaciones de H2 (idempotente por UUID fijo)."""
+    """Siembra/actualiza las entidades/relaciones de H2.
+
+    Idempotente de verdad (M003): entidades y relaciones con UUID5 canónico →
+    upsert por MERGE-uuid. Detecta (y reporta, sin borrar) colisiones de
+    identidad y duplicados heredados del defecto aleatorio pre-M003.
+    """
     nodes: dict[str, str] = {}
+    colisiones_entidad: list[dict[str, Any]] = []
+    duplicados_relacion: list[dict[str, Any]] = []
+
     for e in _ENTITIES:
+        canon_uuid = _u(e["key"])
+        # Diagnóstico: misma identidad (nombre) con UUID distinto del canónico
+        for prev in await store.find_entities(e["name"]):
+            if prev.uuid != canon_uuid:
+                colisiones_entidad.append(
+                    {"entidad": e["name"], "uuid_canonico": canon_uuid, "uuid_existente": prev.uuid}
+                )
         node = await store.add_entity(
             name=e["name"],
             summary=e["summary"],
             attributes=e["attributes"],
             labels=[e["attributes"]["tipo"]],
-            uuid=_u(e["key"]),
+            uuid=canon_uuid,
         )
         nodes[e["key"]] = node.uuid
-    edges = 0
+
+    edges_nuevos = 0
+    edges_actualizados = 0
     for src, dst, name, fact in _RELATIONS:
+        canon_uuid = _e(src, dst, name)
+        existentes = await store.graphiti.edges.entity.get_between_nodes(
+            nodes[src], nodes[dst], store.group_id
+        )
+        # Diagnóstico: >1 relación (origen, destino, nombre) = duplicado heredado
+        mismo_nombre = [r for r in existentes if r.name == name]
+        if len(mismo_nombre) > 1:
+            duplicados_relacion.append(
+                {
+                    "relacion": name,
+                    "origen": src,
+                    "destino": dst,
+                    "encontradas": len(mismo_nombre),
+                    "uuids": sorted(r.uuid for r in mismo_nombre),
+                }
+            )
+        ya_existe = any(r.uuid == canon_uuid for r in existentes)
         await store.add_relation(
             nodes[src],
             nodes[dst],
             name,
             fact,
             attributes={"procedencia": "M002-H2", "confianza": "HECHO"},
+            uuid=canon_uuid,
         )
-        edges += 1
+        if ya_existe:
+            edges_actualizados += 1
+        else:
+            edges_nuevos += 1
+
     counts = await store.counts()
     return {
         "status": "sembrado",
         "entidades_h2": len(_ENTITIES),
         "relaciones_h2": len(_RELATIONS),
+        "relaciones_nuevas": edges_nuevos,
+        "relaciones_actualizadas": edges_actualizados,
+        "colisiones_entidad": colisiones_entidad,
+        "duplicados_relacion": duplicados_relacion,
         "conteos_totales": counts,
     }
 

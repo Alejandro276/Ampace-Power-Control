@@ -3,12 +3,29 @@
 Todas las entidades y relaciones llevan procedencia (``procedencia`` +
 ``evidencia`` + ``confianza``) según AGENTS.md. Los datos reflejan SOLO lo
 verificado en H0/H1; no incorporan hallazgos previos no verificados.
+
+Identificadores DETERMINISTAS (M003, auditoría C): cada entidad y relación
+recibe un UUID5 derivado de su clave canónica, de modo que reconstruir la
+memoria produce exactamente los mismos UUID y una re-ejecución es un upsert
+idempotente (el backend hace MERGE por uuid).
 """
 from __future__ import annotations
 
+import uuid as uuidlib
 from typing import Any
 
 from ampace_knowledge.store import KnowledgeStore
+
+# uuid5 fija la identidad de cada nodo y relación (re-ejecutar no duplica)
+_NS = uuidlib.uuid5(uuidlib.NAMESPACE_URL, "ampace-control-center/m001")
+
+
+def _u(key: str) -> str:
+    return str(uuidlib.uuid5(_NS, key))
+
+
+def _e(src: str, dst: str, name: str) -> str:
+    return str(uuidlib.uuid5(_NS, f"rel|{src}|{dst}|{name}"))
 
 _PROV = {
     "procedencia": "M001-H1",
@@ -310,6 +327,7 @@ async def seed(store: KnowledgeStore, reset: bool = False) -> dict[str, Any]:
             summary=spec["summary"],
             attributes=spec["attributes"],
             labels=[spec["attributes"].get("tipo", "entidad")],
+            uuid=_u(spec["key"]),
         )
         uuids[spec["key"]] = node.uuid
 
@@ -320,6 +338,7 @@ async def seed(store: KnowledgeStore, reset: bool = False) -> dict[str, Any]:
             name=name,
             fact=fact,
             attributes=dict(_PROV),
+            uuid=_e(src_key, dst_key, name),
         )
 
     return {"status": "sembrado", "counts": await store.counts(), "ok": True}
