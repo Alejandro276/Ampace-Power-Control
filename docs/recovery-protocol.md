@@ -57,12 +57,12 @@ WSL2 o Git Bash).
 | # | Paso | Comportamiento idempotente |
 |---|------|---------------------------|
 | 1 | Obtener el repositorio | Sin clon → clona (con askpass en memoria, sin token en disco). Con clon (detección estricta: `.git` + `AGENTS.md` + `bootstrap/dependencies.json`) → usa ese clon. NUNCA reset/checkout forzado |
-| 2 | Identificar rama y último commit | Informa rama, SHA local y SHA remoto (fetch no destructivo) |
+| 2 | Sincronizar con la fuente de verdad (M003) | `git fetch` OBLIGATORIO: si falla (red/GH_TOKEN) el bootstrap TERMINA CON ERROR (no se declara recuperación exitosa). Remoto adelantado y árbol limpio → `git pull --ff-only` + verificación HEAD==remoto. Remoto adelantado con cambios locales → PARADA. Local por delante → aviso (push pendiente). Ramas divergentes → PARADA con instrucciones (nunca merge/reset automáticos) |
 | 3 | Recuperar documentación y estado | Lee `operational-state/*` y `docs/` |
-| 4 | Detectar cambios locales | `git status` filtrando el ruido esperado de `LAST_VALIDATION.json`; si hay cambios los REPORTA y no sincroniza destructivamente |
+| 4 | Detectar cambios locales + integridad | `git status` filtrando el ruido esperado de `LAST_VALIDATION.json`; si hay cambios los REPORTA y no sincroniza destructivamente. Árbol limpio → `git fsck --connectivity-only` verifica la integridad del clon |
 | 5 | Restaurar dependencias | venv si falta; instala solo lo faltante, versiones fijadas (`requirements.txt`) + `ampace-core` editable |
 | 6 | Verificar herramientas | Descarga jadx/apktool SOLO si faltan, con verificación SHA-256 contra `bootstrap/dependencies.json` |
-| 7 | Restaurar Graphiti | Si la DB falta/está vacía y hay exportaciones → importa y verifica conteos; si ya hay datos → no duplica |
+| 7 | Restaurar Graphiti (M003) | Restauración transaccional verificada: prevuelo (esquema+hashes+parseo+integridad referencial); DB vacía → importación atómica; DB idéntica → omitido; DB divergente → PARADA sin `--force` (protege la información válida); `restore --force` → copia de seguridad previa en `knowledge/graphiti/backups/` + reemplazo atómico con rollback real |
 | 8 | Validar integridad | `bootstrap/environment-check.py --profile full` escribe `operational-state/LAST_VALIDATION.json`; verificación SHA-256 de exportaciones |
 | 9 | Identificar fase y tareas | Lee `ACTIVE_TASK.json`, `CHECKPOINT.json`, `CURRENT_STATE.md` |
 | 10 | Determinar siguiente acción autorizada | La imprime al final, junto con las autorizaciones activas (N0-N3) |
@@ -83,8 +83,13 @@ checkpoint quedó sin verificar).
 
 | Situación | Acción |
 |-----------|--------|
-| Cambios locales no confirmados en el clon | Reportarlos y NO sincronizar destructivamente; decidir con el usuario |
-| DB Graphiti con datos pero exportaciones más nuevas | Reportar divergencia; no sobrescribir la DB sin confirmar (`restore --force` si se decide) |
+| Cambios locales no confirmados en el clon (remoto igual o por detrás) | Reportarlos y NO sincronizar destructivamente; decidir con el usuario |
+| Remoto ADELANTADO y árbol limpio | `git pull --ff-only` automático + verificación HEAD==remoto (M003) |
+| Remoto ADELANTADO y cambios locales | PARADA: el operador hace commit/stash y re-ejecuta; nunca sincronización automática que pueda perder lo local |
+| Ramas divergentes local/remoto | PARADA con instrucciones; merge/rebase solo EXPLÍCITOS aprobados por el operador; jamás reset --hard/clean -fd |
+| `git fetch` falla (red o autenticación) | FATAL: exit != 0 y mensaje explícito; NO se declara recuperación exitosa |
+| DB Graphiti con datos pero exportaciones más nuevas | PARADA (`status=divergente`): no se sobrescribe la DB sin `restore --force`; con force: copia de seguridad previa + reemplazo atómico |
+| Exportaciones con hash/esquema/JSONL inválidos | PARADA en prevuelo (etapa=prevuelo): la DB no se toca en absoluto |
 | SHA de APK re-suministrada ≠ registrado en APK-METADATA.md | DETENER análisis; aclarar la discrepancia |
 | PyPI/GitHub inaccesibles | Reintentar; el bootstrap es re-ejecutable sin efectos secundarios |
 | Herramienta instalada con versión incorrecta | environment-check la marca FAIL; se reinstala la versión fijada |

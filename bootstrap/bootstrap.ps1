@@ -33,20 +33,52 @@ if (-not (Test-Path (Join-Path $root ".git"))) {
 }
 Set-Location $root
 
-# PASO 2: fetch no destructivo + rama/commit
+# PASO 2: fetch OBLIGATORIO + sincronización segura (M003 — auditoría A)
+# Un fetch fallido es FATAL: sin acceso a la fuente de verdad NO se declara
+# una recuperación exitosa (caso E del pliego).
 git fetch origin 2>$null
-if ($LASTEXITCODE -ne 0) { Write-Warning "git fetch falló (¿red? ¿GH_TOKEN?)" }
+if ($LASTEXITCODE -ne 0) {
+    throw "git fetch FALLÓ (¿red? ¿GH_TOKEN? ¿permisos?): NO se declara recuperación exitosa. Corrige el acceso y re-ejecuta (idempotente)."
+}
 $branch = (git branch --show-current)
+if (-not $branch) { throw "Sin rama activa (HEAD desacoplado): resolver manualmente" }
 $head = (git rev-parse HEAD)
-Write-Step "Rama=$branch SHA_local=$head"
+$remote = (git rev-parse "origin/$branch")
+Write-Step "Rama=$branch SHA_local=$head SHA_remoto=$remote"
+
+if ($head -ne $remote) {
+    $dirty = @(git status --porcelain | Where-Object { $_ -notmatch "LAST_VALIDATION.json" })
+    # ¿el local es ancestro del remoto? (remoto adelantado -> ff-only seguro)
+    git merge-base --is-ancestor $head $remote 2>$null
+    if ($LASTEXITCODE -eq 0) {
+        if ($dirty.Count -gt 0) {
+            throw "Remoto ADELANTADO con cambios locales sin confirmar: NO se sincroniza automáticamente. Haz commit/stash, re-ejecuta (hará pull --ff-only) y empuja después."
+        }
+        Write-Step "Remoto adelantado -> git pull --ff-only (no destructivo)"
+        git pull --ff-only --quiet origin $branch
+        if ($LASTEXITCODE -ne 0) { throw "pull --ff-only falló; resolver manualmente" }
+        $new = (git rev-parse HEAD)
+        if ($new -ne $remote) { throw "Tras pull, HEAD ($new) != remoto ($remote); resolver manualmente" }
+        Write-Step "Actualizado y VERIFICADO: HEAD == $remote"
+    } else {
+        git merge-base --is-ancestor $remote $head 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Warning "Rama local POR DELANTE del remoto: recuerda hacer push según el protocolo"
+        } else {
+            throw "RAMAS DIVERGENTES ($head vs $remote): resolver manualmente. Este bootstrap NUNCA hace reset --hard ni clean -fd."
+        }
+    }
+}
 
 # PASO 3/4: cambios locales (nunca destructivo)
-$dirty = (git status --porcelain | Select-Object -First 5)
+$dirty = (git status --porcelain | Select-Object -First 5 | Where-Object { $_ -notmatch "LAST_VALIDATION.json" })
 if ($dirty) {
     Write-Warning "Cambios locales detectados (no se sincronizará destructivamente):"
     $dirty | Write-Warning
 } else {
-    Write-Step "Árbol de trabajo limpio"
+    git fsck --connectivity-only --no-dangling 2>$null
+    if ($LASTEXITCODE -eq 0) { Write-Step "Árbol de trabajo limpio; integridad (fsck) OK" }
+    else { Write-Warning "git fsck reportó inconsistencias: re-clonar y comparar" }
 }
 
 # PASOS 9-10: estado operativo y siguiente acción

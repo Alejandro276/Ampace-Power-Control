@@ -11,12 +11,19 @@
 #   AMPACE_REPO_URL  — URL del repositorio (por defecto el oficial)
 #   AMPACE_DIR       — nombre del directorio del clon (defecto: ampace-control-center)
 #
-# Garantías de idempotencia (re-ejecutar NO daña):
-#   - clon ausente → clona; clon presente → fetch + informe, NUNCA reset
-#   - venv ausente → crea; presente → solo instala faltantes (versiones fijadas)
-#   - herramientas ausentes → descarga con verificación SHA-256; presentes → nada
-#   - memoria Graphiti: DB vacía → restaura desde exportaciones;
-#     DB con datos → no duplica ni sobrescribe
+# Garantías (endurecido en M003 — auditoría A):
+#   - SINCRONIZACIÓN REAL: fetch + pull --ff-only cuando el remoto va
+#     adelantado; el resultado se VERIFICA (HEAD == remoto) o se detiene.
+#   - PROTECCIÓN: cambios locales sin confirmar -> NO se sincroniza
+#     destructivamente; ramas divergentes -> PARADA con instrucciones.
+#   - FETCH FALLIDO = FATAL: sin acceso a la fuente de verdad NO se declara
+#     una recuperación exitosa (exit != 0).
+#   - JAMÁS git reset --hard / clean -fd / checkout forzado.
+#   - venv ausente -> crea; presente -> solo instala faltantes (versiones fijadas)
+#   - herramientas ausentes -> descarga con verificación SHA-256; presentes -> nada
+#   - memoria Graphiti: DB vacía -> restauración transaccional verificada;
+#     DB idéntica -> omitido; DB divergente -> PARADA (no se sobrescribe)
+#   - integridad de archivos recuperados: git status limpio + git fsck
 #
 # Requisitos: bash, git, python3 >= 3.11, curl; Java >= 17 (jadx/apktool).
 # Procedimiento completo: docs/recovery-protocol.md
@@ -55,9 +62,10 @@ else
     fi
     _log "Paso 1: clonando $AMPACE_REPO_URL ..."
     export GIT_TERMINAL_PROMPTS=0
-    ASKPASS_TMP="$(command -v git >/dev/null 2>&1 && true)"
     if [ -n "${GH_TOKEN:-}" ]; then
-      # askpass en memoria: el token no toca disco
+      # askpass en memoria: el fichero temporal contiene SOLO el NOMBRE de la
+      # variable ($GH_TOKEN se expande desde el entorno al ejecutarse; verificado
+      # en M003 — el valor jamás toca disco). trap lo elimina al salir.
       AP="$(mktemp)"; chmod +x "$AP"
       printf '#!/bin/sh\ncase "$1" in Username*) printf "%%s\\n" "x-access-token";; Password*) printf "%%s\\n" "$GH_TOKEN";; esac\n' > "$AP"
       trap 'rm -f "$AP"' EXIT
@@ -81,16 +89,43 @@ if [ -f "$ASKPASS" ]; then
 fi
 [ -n "${GH_TOKEN:-}" ] || _warn "GH_TOKEN no definido: fetch/push remotos fallarán si se usan"
 
-# ---------------- PASO 2: rama, último commit, fetch no destructivo ----------------
+# ---------------- PASO 2: rama, fetch OBLIGATORIO y sincronización segura ----------------
 BRANCH="$(git branch --show-current 2>/dev/null || true)"
+[ -n "$BRANCH" ] || _fail "no hay rama activa (HEAD desacoplado): resolver manualmente"
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || echo '(sin commits)')"
-if git fetch --quiet origin 2>/dev/null; then
-  REMOTE_SHA="$(git rev-parse "origin/${BRANCH:-main}" 2>/dev/null || echo '(remoto sin rama)')"
-else
-  REMOTE_SHA="(sin acceso al remoto)"
-  _warn "no se pudo hacer git fetch (¿red? ¿GH_TOKEN?)"
+# M003/A-D3: un fetch fallido es FATAL. Sin acceso a la fuente de verdad NO
+# existe recuperación verificable; se informa y se sale con error (caso E).
+if ! git fetch --quiet origin; then
+  _fail "git fetch FALLÓ (¿red? ¿GH_TOKEN? ¿permisos?): NO se declara recuperación exitosa. Corrige el acceso a GitHub y re-ejecuta el bootstrap (es idempotente)."
 fi
-_log "Paso 2: rama=${BRANCH:-—} sha_local=${HEAD_SHA} sha_remoto=${REMOTE_SHA}"
+REMOTE_SHA="$(git rev-parse "origin/${BRANCH}" 2>/dev/null || echo '(remoto sin rama)')"
+[ "$REMOTE_SHA" != "(remoto sin rama)" ] || _fail "el remoto no tiene la rama ${BRANCH}: resolver manualmente"
+_log "Paso 2: rama=${BRANCH} sha_local=${HEAD_SHA} sha_remoto=${REMOTE_SHA}"
+
+# --- Sincronización real con el último commit remoto (M003/A-D1+A-D2) ---
+DIRTY_FULL="$(git status --porcelain 2>/dev/null | grep -v 'operational-state/LAST_VALIDATION.json')"
+if [ "$HEAD_SHA" != "$REMOTE_SHA" ]; then
+  if git merge-base --is-ancestor "$HEAD_SHA" "$REMOTE_SHA" 2>/dev/null; then
+    # remoto ADELANTADO: actualizar de forma segura (solo fast-forward) y verificar
+    if [ -n "$DIRTY_FULL" ]; then
+      _fail "el remoto va ADELANTADO y hay cambios locales sin confirmar: negarse a sincronizar automáticamente. Haz commit/stash de lo local, re-ejecuta el bootstrap (hará pull --ff-only) y empuja después según el protocolo."
+    fi
+    _log "Paso 2: remoto adelantado -> git pull --ff-only (no destructivo)..."
+    git pull --ff-only --quiet origin "$BRANCH" \
+      || _fail "pull --ff-only falló (no debería ocurrir tras el fetch); resolver manualmente"
+    NEW_SHA="$(git rev-parse HEAD)"
+    [ "$NEW_SHA" = "$REMOTE_SHA" ] \
+      || _fail "tras pull --ff-only HEAD ($NEW_SHA) != remoto ($REMOTE_SHA): algo falló; resolver manualmente"
+    _log "Paso 2: actualizado y VERIFICADO: HEAD == $REMOTE_SHA"
+  elif git merge-base --is-ancestor "$REMOTE_SHA" "$HEAD_SHA" 2>/dev/null; then
+    # local por delante (commits sin empujar): reportar; no es divergencia
+    AHEAD_N="$(( $(git rev-list --count "origin/${BRANCH}..HEAD") ))"
+    _warn "la rama local va ${AHEAD_N} commit(s) POR DELANTE del remoto: recuerda hacer push según el protocolo de checkpoint"
+  else
+    # divergencia real: detenerse y pedir resolución (caso D; jamás reset/merge automático)
+    _fail "RAMAS DIVERGENTES: local ${HEAD_SHA} y remoto ${REMOTE_SHA} no son ancestros mutuos. Resolver manualmente (git log --oneline --graph --all; merge/rebase EXPLÍCITOS aprobados por el operador). Este bootstrap NUNCA hace reset --hard ni clean -fd."
+  fi
+fi
 
 # ---------------- PASO 3/4: estado y cambios locales (sin destruir nada) ----------------
 # operational-state/LAST_VALIDATION.json se reescribe en cada validación (paso 8):
@@ -100,6 +135,17 @@ if DIRTY="$(git status --porcelain 2>/dev/null | grep -v 'operational-state/LAST
   printf '%s\n' "$DIRTY" >&2
 else
   _log "Pasos 3-4: árbol de trabajo limpio; documentación y estado en operational-state/"
+fi
+
+# Integridad de los archivos recuperados (M003): el árbol debe coincidir con HEAD
+# (status limpio, excluyendo el ruido documentado de LAST_VALIDATION.json) y el
+# almacén de objetos debe ser consistente.
+if [ -n "$DIRTY_FULL" ]; then
+  _warn "verificación de integridad parcial: hay cambios locales; 'git status' debe ser revisado por el operador"
+else
+  git fsck --connectivity-only --no-dangling >/dev/null 2>&1 \
+    || _fail "git fsck detectó inconsistencias en el repositorio local (¿clone corrupto?): re-clonar en un directorio nuevo y comparar"
+  _log "Pasos 3-4: integridad verificada (status limpio + git fsck OK)"
 fi
 
 # ---------------- PASO 5: dependencias Python (venv idempotente) ----------------
@@ -170,10 +216,13 @@ ensure_jadx
 ensure_apktool
 
 # ---------------- PASO 7: restaurar memoria Graphiti desde exportaciones ----------------
+# M003 (auditoría B): la restauración es transaccional y verificada: prevuelo de
+# hashes/esquema/parseo, comparación con la DB viva, protección de datos
+# divergentes (sin --force) y rollback real ante fallos.
 if RESTORE_OUT="$("$PY" -m ampace_knowledge.cli restore)"; then
   _log "Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/"
 else
-  _fail "la restauración de la memoria falló; revisa el JSON emitido por el CLI"
+  _fail "la restauración de la memoria falló; revisa el JSON emitido por el CLI (prevuelo, divergencia u otra etapa); la DB viva NO se modifica ante errores de prevuelo"
 fi
 
 # ---------------- PASO 8: validación de entorno e integridad ----------------
