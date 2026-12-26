@@ -103,7 +103,10 @@ REMOTE_SHA="$(git rev-parse "origin/${BRANCH}" 2>/dev/null || echo '(remoto sin 
 _log "Paso 2: rama=${BRANCH} sha_local=${HEAD_SHA} sha_remoto=${REMOTE_SHA}"
 
 # --- Sincronización real con el último commit remoto (M003/A-D1+A-D2) ---
-DIRTY_FULL="$(git status --porcelain 2>/dev/null | grep -v 'operational-state/LAST_VALIDATION.json')"
+# Nota (hallazgo de la propia matriz A): con árbol limpio `grep -v` no
+# selecciona ninguna línea y devuelve exit 1; con `set -euo pipefail` eso
+# mataba el script silenciosamente. `|| true` es obligatorio.
+DIRTY_FULL="$(git status --porcelain 2>/dev/null | grep -v 'operational-state/LAST_VALIDATION.json' || true)"
 if [ "$HEAD_SHA" != "$REMOTE_SHA" ]; then
   if git merge-base --is-ancestor "$HEAD_SHA" "$REMOTE_SHA" 2>/dev/null; then
     # remoto ADELANTADO: actualizar de forma segura (solo fast-forward) y verificar
