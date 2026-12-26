@@ -2,7 +2,7 @@
   "id": "M002",
   "titulo": "Análisis profundo de la APK oficial (H2)",
   "fase_activa": "H2",
-  "estado": "en_progreso",
+  "estado": "completada",
   "autorizaciones": {
     "N0": true,
     "N1": true,
@@ -14,10 +14,15 @@
     "Sin envío de comandos al dispositivo",
     "La APK oficial no se publica en GitHub"
   ],
-  "aprobacion_fase": "H2 concedida por el propietario el 2026-12-26 (mensaje de chat explícito)",
-  "pendiente_aprobacion_usuario": "H3 (protocolo BLE con dispositivo real) — requiere autorización N2 y N3 por separado",
-  "proxima_accion": "Ejecutar H2: inventario completo de la APK, decompilación jadx, análisis del manifiesto, análisis BLE estático y evaluación práctica de REA (ADR-004). Cerrar con checkpoint y esperar autorización para H3.",
-  "misiones_completadas": ["M001 (H0+H1) — ver CHECKPOINT.json H1-CP02"],
-  "actualizado": "2026-12-26T12:40:00-05:00",
+  "pendiente_propietario": [
+    "Exportación de los splits completos de la app instalada (base + ABI + densidad) para el análisis Blutter de libapp.so (H3-pre, nivel N0)",
+    "Autorización explícita N2 para H3 (protocolo BLE con dispositivo real); N3 por operación individual si procede"
+  ],
+  "proxima_accion": "ESPERAR los entregables del propietario. Con splits: ejecutar H3-pre (Blutter sobre libapp.so, N0). Con autorización N2: iniciar H3 con enumeración GATT del dispositivo real.",
+  "misiones_completadas": [
+    "M001 (H0+H1) — checkpoint H1-CP02",
+    "M002 (H2) — checkpoint H2-CP01"
+  ],
+  "actualizado": "2026-12-26T14:10:00-05:00",
   "zona_horaria": "America/Havana"
 }

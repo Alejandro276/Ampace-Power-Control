@@ -1,27 +1,23 @@
 {
-  "id": "H1-CP02",
+  "id": "H2-CP01",
   "fecha": "2026-12-26",
   "zona_horaria": "America/Havana",
   "rama": "main",
-  "commit": "2660429542a137866086dd96294ae432d983517a",
-  "nota_commit": "Contenido del checkpoint verificado en remoto (cadena: 6ef3513 -> 293404c -> 172db23 -> 2660429, cada push verificado contra la API). El commit de cierre (informes, evidencia, estado) se consigna en operational-state/RECOVERY_LOG.md en el registro posterior.",
-  "sha_remoto_verificado": true,
-  "fase": "H1",
-  "descripcion": "Cierre de H1: prueba de recuperación real completada (con dos defectos detectados y corregidos en el proceso), informes H0/H1 finalizados, memoria ampliada (24 entidades / 33 relaciones) y exportada con checkpoint H1-CP02.",
-  "archivos_modificados": "informes, evidencia de recuperación, estado operativo, seed.py (incidentes), exportaciones de conocimiento",
+  "commit": "(se consigna tras el push; ver registro posterior en operational-state/RECOVERY_LOG.md)",
+  "nota_commit": "Patron H1-CP02: el commit de cierre contiene este CHECKPOINT; el SHA verificado contra la API se consigna en un registro posterior inmediato (RECOVERY_LOG).",
+  "sha_remoto_verificado": false,
+  "fase": "H2",
+  "descripcion": "Cierre de H2 (M002): inventario completo de la APK (split base de App Bundle de Play, app Flutter — correccion ADR-003 via ADR-007), analisis de manifiesto, mecanica BLE verificada del stack flutter_reactive_ble/RxAndroidBle, bloqueo GATT documentado (UUID del dispositivo en libapp.so ausente), 6 hipotesis H2->H3, evaluacion REA (ADR-008), conocimiento ampliado a 36 entidades / 48 relaciones y exportado.",
+  "archivos_modificados": "analysis/inventory/* (inventario, listas), analysis/manifest/MANIFEST-ANALYSIS.md, analysis/ble/BLE-ESTATICO.md, analysis/flutter/FLUTTER-ANALISIS.md, analysis/reports/MISSION-002-H2-REPORT.md, knowledge/decisions/ADR-007 y ADR-008, knowledge/hypotheses/H3-hipotesis-desde-H2.md, knowledge/graphiti/exports/*, ampace-core/src/ampace_knowledge/seed_h2.py, source/official-apk/APK-METADATA.md, operational-state/*",
   "pruebas": {
-    "pytest_almacen_conocimiento": "5/5 OK (workspace principal y entorno recuperado)",
-    "verificacion_exportaciones": "OK (SHA-256 + conteos: 24 entidades / 33 relaciones)",
-    "sondeo_graphiti_relater": "OK (7 validaciones sin LLM)",
-    "jadx": "1.5.7 OK (descargado de cero y verificado tambien en el entorno recuperado)",
-    "apktool": "3.0.3 OK (decode --only-manifest)",
-    "bootstrap_principal": "10/10 pasos, exit 0",
-    "prueba_recuperacion": "EXITOSA tras 2 fallos reales detectados y corregidos: (1) deteccion de clon ajeno (fix 172db23), (2) cache CDN obsoleta de raw (fix 2660429). Evidencia: evidence/raw/2026-12-26-recovery-test-*.txt",
-    "idempotencia": "3 ejecuciones del bootstrap en el entorno recuperado: sin reinstalaciones, memoria sin duplicar (22/29 en cada una)",
-    "apk_resuministro": "Hash SHA-256 verificado tras re-suministro simulado; validacion 12 OK / 0 WARN / 0 FAIL",
-    "environment_check": "principal 12 OK / 0 FAIL; recuperado 11 OK + 1 WARN (APK ausente) -> 12 OK tras re-suministro",
-    "ci_github_actions": "ci-lab disparado en cada push; estado via commit status API. Limitacion: token sin permiso de lectura de Actions"
+    "bootstrap_recuperacion": "10/10 pasos, exit 0; validacion 12 OK / 0 WARN / 0 FAIL",
+    "integridad_apk": "SHA-256 canonico verificado (ec4c6f8d...)",
+    "jadx": "1.5.7 OK — 1387 clases, 14 errores (R8, esperable); salida regenerable en analysis/inventory/jadx-out/",
+    "siembra_h2": "12 entidades + 15 relaciones nuevas; total 36/48",
+    "exportacion_h2_cp01": "OK — manifiesto con checkpoint_id H2-CP01; verify 4/4 OK",
+    "pytest": "5/5 OK",
+    "higiene_secretos": "sin hallazgos en el arbol versionado (verificacion por patrones)"
   },
-  "resultado": "COMPLETADO — H1 cumple los criterios de aceptación (ver analysis/reports/MISSION-001-H1-REPORT.md)",
-  "proxima_accion_autorizada": "ESPERAR la aprobación explícita del propietario para comenzar H2 (inventario y análisis profundo de la APK oficial). Sin conexión BLE ni comandos al dispositivo."
+  "resultado": "COMPLETADO — H2 cumple sus criterios de aceptacion (ver analysis/reports/MISSION-002-H2-REPORT.md seccion 7)",
+  "proxima_accion_autorizada": "ESPERAR: (1) splits completos del propietario -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual."
 }

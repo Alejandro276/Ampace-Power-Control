@@ -18,6 +18,8 @@
 | 2026-12-26 12:55 | Cierre H1-CP02: memoria ampliada (24 entidades / 33 relaciones, incidentes registrados), exportada y verificada; informes finalizados | OK — commit de cierre verificado en remoto (ver línea siguiente) |
 | 2026-12-26 13:05 | Registro posterior: commit de cierre de H1-CP02 = `36ae38fad71f0b52a692ade96fda634dfb9e2ccf`, verificado en remoto (SHA local == SHA remoto tras push) | OK — H1 CERRADA |
 | 2026-12-26 12:34* | **Recuperación de sesión para H2**: bootstrap Caso B 10/10 (exit 0); clon previo intacto (HEAD `1348160` == remoto); APK verificada (SHA-256 canónico OK); validación 12 OK / 0 WARN / 0 FAIL; memoria verificada contra manifiesto. **Aprobación explícita del propietario para H2 recibida por chat** | OK — evidencia: `evidence/raw/2026-12-26-recuperacion-sesion-h2.txt` |
+| 2026-12-26 12:40 | Inicio de H2 (M002) tras la aprobación del propietario; registro de recuperación versionado (commit `219a411` verificado en remoto vía API) | OK |
+| 2026-12-26 14:10 | **Cierre de H2 (H2-CP01)**: análisis estático completo de la APK; corrección ADR-003 vía ADR-007; conocimiento ampliado a 36 entidades / 48 relaciones, exportado (H2-CP01) y verificado; pytest 5/5; informe `analysis/reports/MISSION-002-H2-REPORT.md` | OK — SHA del cierre consignado en el registro posterior |
 
 \* Reloj del sandbox tras el reciclaje de sesión (UTC 17:34); la continuidad exacta
 con las marcas de la sesión anterior no está garantizada.

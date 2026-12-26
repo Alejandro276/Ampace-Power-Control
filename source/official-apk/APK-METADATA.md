@@ -18,8 +18,9 @@
 | targetSdkVersion | 35 (Android 15) |
 | compileSdkVersion | 36 (Android 16) |
 | DEX | 1 (`classes.dex`, 2 226 440 bytes) |
-| Librerías nativas (.so) | Ninguna |
-| Flutter (`libapp.so`/`libflutter.so`) | No presente |
+| Librerías nativas (.so) | Ninguna en este fichero (están en los splits ABI) |
+| Flutter (`libapp.so`/`libflutter.so`) | No presentes en este fichero: ver fila siguiente |
+| **Tipo de artefacto (H2)** | **Split BASE de un App Bundle distribuido por Google Play** (`requiredSplitTypes="base__abi,base__density"`, `com.android.vending.splits.required=true`, sello `STAMP_TYPE_DISTRIBUTION_APK`). **SÍ es una app Flutter** (H2/ADR-007); el motor y el código Dart AOT (`libapp.so`) residen en los **splits ABI no suministrados** |
 | Archivos totales | 529 (38 746 951 bytes sin comprimir) |
 | Permisos Bluetooth | BLUETOOTH, BLUETOOTH_ADMIN, BLUETOOTH_SCAN, BLUETOOTH_ADVERTISE, BLUETOOTH_CONNECT |
 | Componentes declarados | 3 activities, 2 services, 1 receiver |
@@ -51,3 +52,11 @@ Una discrepancia DETIENE todo análisis hasta aclarar la diferencia (versión di
 de la app, corrupción en la transferencia, etc.). Si el propietario suministra una
 versión nueva de forma intencional, se registra aquí con su nuevo hash y se crea
 una entrada de cambio de interpretación en `knowledge/hypotheses/`.
+
+## Pendiente del propietario (desde H2)
+
+Para completar el análisis estático del protocolo BLE se solicita la **exportación
+completa de la app instalada** (base + splits ABI/densidad), p. ej.
+`adb shell pm path com.ampacepower.portable` + `adb pull` de cada APK, o
+extractor que genere `.apks`/`.xapk`. Cada fichero recibido se identifica aquí
+por SHA-256 antes de usarse (ADR-007, `analysis/flutter/FLUTTER-ANALISIS.md` §3).

@@ -11,8 +11,11 @@ una alternativa fiable y verificable.
 
 ## Estado actual
 
-- **Fase**: H1 — laboratorio reproducible COMPLETADO (pendiente de aprobación).
-- **Siguiente acción**: ver `operational-state/CURRENT_STATE.md`.
+- **Fase**: H2 — análisis estático de la APK COMPLETADO (M002). La APK es el
+  split base de un App Bundle de Play y la app es Flutter (ADR-007); los UUID
+  GATT del dispositivo residen en `libapp.so` (splits ABI no suministrados).
+- **Siguiente acción**: ver `operational-state/CURRENT_STATE.md` — se espera
+  del propietario: exportación de splits completos y autorización N2 para H3.
 - **Autorizaciones activas**: N0 (análisis estático) y N1 (pruebas locales).
   Prohibido: conexión BLE real o comandos al dispositivo (N2/N3 requieren
   autorización explícita del propietario).
@@ -47,7 +50,7 @@ AGENTS.md                  reglas del agente (constitución operativa)
 bootstrap/                 bootstrap.sh / .ps1, environment-check.py, dependencies.json
 operational-state/         CURRENT_STATE.md, ACTIVE_TASK.json, CHECKPOINT.json, ...
 source/official-apk/       registro canónico de la APK (la APK misma vive fuera de git)
-analysis/                  inventario, manifiesto, flutter (n/a), native (n/a), ble, reports
+analysis/                  inventario, manifiesto, flutter, native (n/a), ble, reports
 evidence/                  evidencia cruda, procesada y manifiestos de evidencia
 knowledge/
   graphiti/exports/        memoria exportada: entities.jsonl, edges.jsonl, manifest.json
@@ -64,7 +67,7 @@ validation/                protocolo, seguridad, integración, regresión
 
 jadx 1.5.7 · apktool 3.0.3 · graphiti-core[relate] 1.0.1 (memoria embebida) ·
 pytest 9.2.0 · frida-tools 14.13.2 (instalada; requiere dispositivo, H3+) ·
-rea-agents 7.2.0 (identificada; evaluación en H2). Versiones fijadas en
+rea-agents 7.2.0 (evaluada en H2; pospuesta a H3/H6 — ADR-008). Versiones fijadas en
 `bootstrap/dependencies.json`; herramientas descartadas con evidencia en
 `knowledge/decisions/ADR-003`.
 
