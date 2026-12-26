@@ -47,7 +47,9 @@ Consecuencia verificada en el ZIP: **0 entradas en `lib/`, 0 ficheros `.so`,
 | `lib/` | **0** | — |
 
 Lista completa por fichero: `lista-archivos-apk.txt` (generada por
-`scripts/h2_inventory.py` del entorno, no versionada; reproducible con zipfile).
+`analysis/inventory/h2_inventory.py`, VERSIONADA desde M003; su salida se
+verificó byte-a-byte contra esta lista — ver
+`evidence/raw/2026-12-26-m003-correccion-hallazgos.txt`).
 
 ## 4. Decompilación jadx (base dex)
 

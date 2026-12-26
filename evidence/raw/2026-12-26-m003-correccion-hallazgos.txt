@@ -1,0 +1,75 @@
+# M003 — Corrección de hallazgos: verificaciones y evidencias de las correcciones
+Fecha: 2026-12-26 (America/Havana). Repositorio: Ampace-Power-Control.
+
+## A-D4 DESCARTADO con evidencia (token en askpass temporal)
+Reproducción del mecanismo (con valor ficticio GH_TOKEN=VALOR_DE_PRUEBA_NO_REAL):
+el fichero temporal resultante contiene ÚNICAMENTE el literal
+    printf "%s\n" "$GH_TOKEN"
+(es decir, el NOMBRE de la variable), y el valor se expande desde el entorno
+solo cuando git invoca el askpass. VERIFICADO: grep del valor en el fichero =
+SIN coincidencias. El comentario original del bootstrap ("el token no toca
+disco") es correcto; el hallazgo A-D4 de la línea base se DESCARTA.
+
+## Capacidad transaccional de Relate (verificada ANTES de diseñar sobre ella)
+Prueba scripts/m003_test_tx_capability.py sobre backend embebido real:
+- POBLADO: entities=2 edges=1
+- Transacción con delete+raise -> TRAS FALLO: entities=2 edges=1 (INTACTO)
+- Transacción delete+save+commit -> TRAS COMMIT: entities=1 edges=0
+VEREDICTO: TRANSACCION REAL (rollback + commit funcionan).
+Nota de capacidad: dentro de una transacción ("lease") las consultas ordinarias
+están PROHIBIDAS (LeaseOwnershipError); toda operación dentro del lease debe
+pasar por el handle tx. Esto se respeta en store._atomic_import.
+
+## Defecto C reproducido y corregido (semillas)
+- Antes de M003: seed_h2 re-ejecutado sobre la DB de trabajo (H2-CP01, 36/48)
+  produjo 48 -> 63 edges (+15 duplicadas exactas): add_relation sin uuid fijo
+  + MERGE por uuid del backend = nueva relación en cada ejecución.
+- Después de M003 (UUID5 canónicos en entidades Y relaciones):
+  * test_seeds_idempotencia: segunda ejecución => mismas 12/15, huella canónica
+    IDÉNTICA, relaciones_actualizadas=15, nuevas=0.
+  * cadena completa M001 (24/33) + H2 (12/15) = 36/48 EXACTOS + M003 (8/13)
+    = 44/61; re-ejecutar las tres semillas no cambia nada (huella estable True).
+
+## Defecto B corregido (restauración transaccional verificada)
+14 pruebas nuevas del pliego (test_restore_seguro.py), todas PASSED:
+- prevuelo: hash incorrecto / archivo ausente / JSONL corrupto (con y sin hash
+  recomputado) / registro inválido contra el modelo / esquema incompatible /
+  grupo ajeno / aristas huérfanas -> SIEMPRE error explícito con etapa=prevuelo
+  y DB VIVA INTACTA (verificada por conteos + huella en cada prueba).
+- divergencia: sin --force la DB divergente QUEDA PROTEGIDA (prueba c8);
+  con --force: copia de seguridad previa + reemplazo atómico y el dato
+  divergente es recuperable desde la copia (prueba c8).
+- interrupción: fallo simulado a mitad de la importación -> ROLLBACK REAL,
+  la DB conserva su estado previo exacto (pruebas c9 y c9b).
+- repetición y entorno limpio: segunda restauración = omitido; DB nueva desde
+  las exportaciones llega a la MISMA huella lógica que la original (c10).
+- Demostración sobre la DB real del proyecto: la DB contaminada (63 edges, por
+  la reproducción del defecto C) fue restaurada con restore --force:
+  status=restaurado, modo=reemplazo_atomico_con_copia_de_seguridad,
+  backup=knowledge/graphiti/backups/restore-backup-20261226T183753Z.json,
+  counts 36/48 y fingerprint_after == fingerprint_expected (8c2f0358...).
+
+## Defecto A corregido (bootstrap con sincronización real)
+6 pruebas del pliego A ejecutadas contra un origen bare local que replica el
+repositorio (detalle completo: 2026-12-26-m003-audit-a-bootstrap.txt):
+- A1 clon limpio/actualizado -> exit 0, sin re-clonar, integridad fsck OK.
+- A2 remoto adelantado -> pull --ff-only automático + HEAD == remoto verificado.
+- A3 cambios locales -> ADVERTENCIA, nada destruido, fichero intacto.
+- A4 ramas divergentes -> PARADA con exit != 0 (jamás reset/merge automático).
+- A5 fallo de autenticación/origen -> exit != 0 con mensaje explícito y SIN
+  "Bootstrap completado".
+- A6 segunda ejecución consecutiva -> exit 0, venv no recreado, herramientas
+  no re-descargadas, restore omitido (idempotente).
+
+## Auditoría E corregida (inventario reproducible)
+analysis/inventory/h2_inventory.py ahora está VERSIONADO. Ejecutado contra la
+APK canónica (SHA-256 verificado ec4c6f8d...): salida de 529 entradas
+IDENTICA byte-a-byte a analysis/inventory/lista-archivos-apk.txt. Resumen por
+raíces coincide con inventario-apk.md §3 (assets 198, org 128, res 107,
+META-INF 65, raíz 11, google+kotlin+okhttp3 20, lib 0; 31 778 515 B
+comprimidos / 38 746 951 B sin comprimir).
+
+## Auditoría F (secretos)
+Barrido completo: ver 2026-12-26-m003-auditoria-f-seguridad.txt. Árbol e
+historial Git completos LIMPIOS (patrones de credenciales, valor EXACTO del
+token activo, URLs con credenciales, .env/claves, APK/AAB). Sin hallazgos.

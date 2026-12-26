@@ -1,0 +1,105 @@
+# M003 — Informe de línea base (antes de correcciones)
+Fecha: 2026-12-26 13:28 (America/Havana) / 18:28 UTC
+Commit auditado: 1be858af68ac52d344d3dd2b063e7f7e9db665d3 (local == remoto origin/main)
+Rama: main. Árbol de trabajo: limpio al inicio de la misión.
+
+## Recuperación ejecutada (protocolo Coreprompt)
+1. Repositorio presente en ampace-control-center/ con remote oficial.
+2. git fetch origin: OK. HEAD local == origin/main == 1be858a (alineados, sin divergencia).
+3. Estado leído: CURRENT_STATE.md (H2 COMPLETADA, checkpoint H2-CP01, commit 7b288b1),
+   CHECKPOINT.json (H2-CP01, sha_remoto_verificado=true), ACTIVE_TASK.json (M002
+   completada; N0/N1 concedidos, N2/N3 pendientes), LAST_VALIDATION.json (12 OK),
+   RECOVERY_LOG.md (H2 cerrada 14:10-14:16 Havana).
+4. Modificaciones tras el último checkpoint: NINGUNA (árbol limpio).
+5. Suite actual ejecutada: pytest ampace-core/tests -> 5 passed (1.74 s).
+6. Estado de memoria al inicio: DB viva 36 entidades / 48 relaciones; manifiesto
+   H2-CP01 con hashes verificados (verify_export ok=true).
+7. APK local presente con SHA-256 canonico ec4c6f8d... verificado de nuevo hoy.
+
+## Hallazgos confirmados por INSPECCIÓN y/o REPRODUCCIÓN (pre-corrección)
+
+### Auditoría A (bootstrap) — hallazgos de inspección de código
+- A-D1 (CONFIRMADO, código): bootstrap.sh hace fetch y reporta SHAs, pero NUNCA
+  actualiza el clon si el remoto va adelantado (falta pull --ff-only + verificación).
+  Caso B del pliego incumplido: "actualizar de forma segura y verificar el resultado".
+- A-D2 (CONFIRMADO, código): ramas divergentes no se detectan ni detienen la
+  ejecución (no hay comparación local..remoto que aborte).
+- A-D3 (CONFIRMADO, código): si git fetch falla (red/GH_TOKEN), el bootstrap solo
+  hace _warn y CONTINÚA hasta declarar "Bootstrap completado (10/10)" con exit 0:
+  declara recuperación exitosa sin sincronización con la fuente de verdad. Caso E
+  del pliego incumplido.
+- A-D4 (DESCARTADO EMPÍRICAMENTE, ver corrección abajo): el askpass temporal de
+  la clonación NO escribe el valor del token en disco; el formato printf escribe
+  el NOMBRE de la variable y el script la expande desde el entorno en tiempo de
+  ejecución. Corrección verificada por reproducción (evidence/raw/...-m003-correccion-hallazgos.txt).
+- A-D5 (menor, código): linea muerta ASKPASS_TMP="$(command -v git ... && true)"
+  (asigna "true", sin uso).
+- A-D6 (menor, código): bootstrap.ps1 hereda A-D1/A-D3 (solo fetch+warn, sin
+  actualización ni parada) — documentado como variante de estado; se corrige en
+  paralelo para fetch-failure.
+
+### Auditoría B (Graphiti/Relate) — hallazgos de inspección de código
+- B-D1 (CONFIRMADO, código): store.restore() NO verifica los SHA-256 de
+  entities.jsonl/edges.jsonl antes de importar (solo lee conteos del manifiesto).
+  El pliego exige "compruebe los hashes de los archivos antes de importar".
+- B-D2 (CONFIRMADO, código): restore() NO valida el campo schema del manifiesto
+  (un export de esquema incompatible se importaria sin advertencia).
+- B-D3 (CONFIRMADO, código): restore() NO compara la base existente con el
+  checkpoint exportado (no detecta divergencia; con force=True reemplaza a ciegas).
+- B-D4 (CONFIRMADO, código): restore() hace cleanup-then-import SIN transacción:
+  un fallo a mitad de la importacion (p. ej. registro que parsea pero falla la
+  validacion del modelo) deja la base PARCIALMENTE modificada y sin rollback.
+- B-D5 (CONFIRMADO, código): cli.py no captura excepciones: un JSONL corrupto
+  produce traceback en vez de un error JSON explicito con exit 1.
+- Nota: verify_export() (hashes+conteos) si existe y se usa en status/environment-check;
+  el fallo es que RESTORE no lo usa como pre-vuelo.
+
+### Auditoría C (seed_h2.py) — REPRODUCIDO EMPÍRICAMENTE HOY
+- C-D1 (CONFIRMADO, reproducción): entidades usan UUID5 fijo -> idempotentes.
+  Relaciones: add_relation() NO fija uuid (default_factory=uuid4 aleatorio) y el
+  Cypher de Relate hace MERGE sobre {uuid: edge.uuid} -> cada re-ejecucion crea
+  edges NUEVOS. Evidencia de la reproducción (DB de trabajo):
+    antes:  entidades=36, edges=48 (estado H2-CP01)
+    seed_h2 ejecutado 2a vez -> entidades=36, edges=63 (+15 duplicadas exactas)
+  (DB respaldada antes del experimento en /tmp/m003-db-backup; el estado canonico
+  del proyecto son las EXPORTACIONES versionadas, que siguen en 36/48.)
+- C-D2 (CONFIRMADO, código): el docstring de seed_h2.py afirma "Idempotente por
+  naturaleza determinista" — falso para relaciones (solo entidades).
+- C-D3 (CONFIRMADO, código): seed.py (M001) tampoco fija uuid de entidades/relaciones
+  (aleatorios); su guard de "db_con_datos" evita duplicados accidentales pero los
+  identificadores NO son estables entre reconstrucciones.
+
+### Auditoría D (documentación)
+- D-D1 (CONFIRMADO): docs/architecture.md §5 repite la conclusión errónea de
+  ADR-003 ("no es app Flutter") y no refleja ADR-007. §4 menciona REA "evaluación
+  en H2 (ADR-004)" sin reflejar ADR-008 (evaluada y pospuesta).
+- D-D2 (CONFIRMADO): ADR-003 no referencia su corrección (ADR-007); un lector que
+  solo lea ADR-003 queda engañado. (ADR-007 sí existe y corrige; falta el enlace
+  inverso, sin reescribir el histórico.)
+- D-D3 (CONFIRMADO): hipótesis H-H2-02 (confianza ALTA) se basa SOLO en capacidades
+  del plugin + patrón idiomático — el pliego exige no mantener confianza alta sin
+  evidencia de uso real. H-H2-03 (MEDIA) se basa SOLO en presencia de paquetes en
+  NOTICES.Z. H-H2-04 (MEDIA-ALTA) tambien es evidencia de presencia (plugin+
+  manifiesto+assets), sin uso real demostrado.
+- D-D4 (menor): AGENTS.md §10 fila H1 "COMPLETADA — pendiente aprobación" vs
+  RECOVERY_LOG "H1 CERRADA" (la aprobación de H2 implícitamente cerró H1).
+
+### Auditoría E (reproducibilidad)
+- E-D1 (CONFIRMADO): analysis/inventory/inventario-apk.md §3 dice que
+  lista-archivos-apk.txt fue generada por `scripts/h2_inventory.py` "del entorno,
+  no versionada". El script NO existe en el repositorio (git ls-files scripts/ =
+  vacío) -> la lista no es reproducible hoy desde artefactos versionados.
+  (El propio documento lo declara honestamente; sigue siendo un hueco reproducible.)
+- E-D2 (verificado OK): APK local presente con hash canonico (re-verificado);
+  manifiesto de exportación con hashes verificables; referencias relativas de
+  documentos resuelven correctamente (chequeo automatizado de rutas backtick).
+
+### Auditoría F (secretos) — pendiente de barrido completo en la fase de regresión
+- F-D1 (CONFIRMADO, código): A-D4 (token en /tmp durante clonación) es también un
+  hallazgo de higiene de credenciales. Barrido de árbol+historial pendiente.
+
+## Próximos pasos de la misión
+Corregir A-D1..A-D6, B-D1..B-D5, C-D1..C-D3, D-D1..D-D4, E-D1, F-D1; añadir las
+pruebas obligatorias de los pliegos A (6 casos) y B (10 casos) y C (idempotencia);
+regresión integral; prueba de entorno limpio; checkpoint + push verificado; informe
+final de 15 secciones.

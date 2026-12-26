@@ -1,0 +1,32 @@
+# M003 — Auditoría F: higiene de secretos (árbol + historial Git completo)
+Fecha: 2026-12-26 18:44 UTC | Repo: /home/z/my-project/ampace-control-center
+POLÍTICA: este informe NUNCA reproduce valores; solo tipo/ubicación/conteo.
+
+## 1) Patrones de credenciales en el ÁRBOL VERSIONADO (git ls-files)
+(fin del barrido de árbol; sin lineas HALLAZGO = limpio)
+
+## 2) Patrones en TODO el HISTORIAL (git log --all -p)
+Coincidencias de patrones en historial completo: 0
+
+## 3) Valor EXACTO del token activo (búsqueda en árbol + historial, sin exponerlo)
+Token activo presente en árbol versionado: 0 archivo(s)  [esperado: 0]
+Token activo presente en historial:         0 commit(s)  [esperado: 0]
+
+## 4) URLs de GitHub con credenciales incrustadas (árbol + historial)
+URLs con credenciales en árbol: 0  [esperado: 0]
+URLs con credenciales en historial: 0  [esperado: 0]
+
+## 5) Ficheros prohibidos en el historial (.env, claves, APK/AAB)
+-- .env / *.pem / *.key / id_rsa:
+-- APK / AAB / XAPK (material propietario):
+(sin lineas = limpio)
+
+## 6) Referencias a DATABASE_URL o variables de entorno del sandbox z.ai dentro del repo
+Referencias a DATABASE_URL en árbol versionado: 0  [esperado: 0]
+
+## 7) Ficheros de trabajo NO versionados que contienen secretos (verificación de contención)
+-- git status de untracked que podrían ser sensibles (fuera de .gitignore):
+(sin lineas = ninguno)
+
+## VEREDICTO
+Se interpreta más abajo en el informe de la misión (sección 11).
