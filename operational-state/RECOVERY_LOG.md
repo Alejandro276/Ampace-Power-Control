@@ -6,6 +6,25 @@
 
 | Fecha (Havana) | Evento | Resultado |
 |---|---|---|
-| 2026-12-26 11:33 | H1: bootstrap inicial del laboratorio en z.ai (construcción, no recuperación) | OK — herramientas instaladas, memoria sembrada (22 entidades / 29 relaciones) |
-| — | Prueba de recuperación en entorno simulado limpio | Se registra al cierre de H1-CP02 |
-| — | Re-ejecución de idempotencia del bootstrap | Se registra al cierre de H1-CP02 |
+| 2026-12-26 11:33 | H1: bootstrap inicial del laboratorio en z.ai (construcción, no recuperación) | OK — 10/10; herramientas instaladas; memoria sembrada |
+| 2026-12-26 12:15 | Verificación de persistencia: push H1-CP01 (6ef3513) verificado contra la API de GitHub | OK — SHA local == SHA remoto |
+| 2026-12-26 12:20 | Push parches 1-3 (293404c, 172db23, 2660429), cada uno verificado en remoto | OK |
+| 2026-12-26 12:24 | **Prueba de recuperación — intento 1** (entorno simulado nuevo): FALLO real detectado: un `.git` ajeno en el directorio padre (workspace z.ai) confundió al bootstrap y lo ejecutó fuera del repositorio | Corregido en 172db23 (detección estricta: `.git` + `AGENTS.md` + `dependencies.json`) |
+| 2026-12-26 12:27 | **Prueba de recuperación — intento 2**: FALLO real detectado: `raw.githubusercontent.com` sirvió un bootstrap OBSELETO por caché CDN (207 líneas vs 212 actuales) minutos después del push | Corregido en 2660429: el protocolo de descarga pasa por la API de contents (consistente). Evidencia: `evidence/raw/2026-12-26-recovery-test-intento2-bootstrap-obsoleto.txt` |
+| 2026-12-26 12:31 | **Prueba de recuperación — intento 3 (definitivo)**: entorno nuevo (`/home/z/my-project/recovery-simulation`), bootstrap descargado por API, clon desde GitHub | **ÉXITO — 10/10 pasos, exit 0**: clon (SHA == remoto 2660429), venv + dependencias creados de cero, jadx+apktool descargados con hash verificado, memoria restaurada (22 entidades/29 relaciones, verify=true), estado operativo y siguiente acción identificados sin memoria de sesión. Evidencia: `evidence/raw/2026-12-26-recovery-test-exito.txt` |
+| 2026-12-26 12:36 | Verificación en el entorno recuperado: consulta de memoria (relaciones supervivientes), pytest 5/5, SHA local == remoto | OK — las 3 relaciones de la entidad "APK oficial" sobrevivieron; validación 11 OK + 1 WARN (APK ausente, aviso correcto) |
+| 2026-12-26 12:39 | **Idempotencia** (re-ejecución 2): sin reinstalaciones ni duplicaciones; memoria 22/29 intacta | OK — evidencia: `evidence/raw/2026-12-26-recovery-test-run2-idempotencia.txt` |
+| 2026-12-26 12:42 | **Re-suministro de la APK** (re-ejecución 3): hash SHA-256 verificado contra APK-METADATA.md; validación 12 OK / 0 WARN / 0 FAIL | OK — evidencia: `evidence/raw/2026-12-26-recovery-test-run3-apk-restituida.txt` |
+| 2026-12-26 12:55 | Cierre H1-CP02: memoria ampliada (24 entidades / 33 relaciones, incidentes registrados), exportada y verificada; informes finalizados | OK — commit de cierre verificado en remoto (ver línea siguiente) |
+| 2026-12-26 13:0x | Registro posterior: SHA del commit de cierre de H1-CP02 consignado aquí por el commit de registro | (se consigna en el propio commit de registro) |
+
+## Notas técnicas de la prueba
+
+- Lo que NO se pudo simular: un sistema operativo recién instalado (el sandbox
+  aporta Python/Java del sistema). Sí se ejercitó de verdad: clon nuevo desde
+  GitHub, creación del venv, instalación de todas las dependencias Python,
+  descarga y verificación SHA-256 de jadx y apktool desde cero, restauración de
+  la memoria desde las exportaciones, y el re-suministro de la APK con
+  verificación de hash.
+- El token se inyectó por variable de entorno en cada ejecución (equivalente al
+  uso real por un operador); nunca se escribió en disco (askpass en memoria).

@@ -228,6 +228,30 @@ _ENTITIES: list[dict[str, Any]] = [
         "summary": "Token GitHub solo por GH_TOKEN; askpass y credential helper de entorno",
         "attributes": {"tipo": "decision", "archivo": "knowledge/decisions/ADR-005-secretos-por-entorno.md", "estado": "aceptada", **_PROV},
     },
+    {
+        "key": "inc_deteccion",
+        "name": "Incidente 2026-12-26: detección errónea de clon en bootstrap",
+        "summary": "Un .git ajeno en el directorio padre (workspace z.ai) hacía al bootstrap ejecutar fuera del repositorio; corregido con detección estricta (.git + AGENTS.md + dependencies.json)",
+        "attributes": {
+            "tipo": "incidente",
+            "estado": "corregido",
+            "correccion_commit": "172db23",
+            "evidencia": "evidence/raw/2026-12-26-recovery-test-intento2-bootstrap-obsoleto.txt",
+            **_PROV,
+        },
+    },
+    {
+        "key": "inc_cdn",
+        "name": "Hallazgo 2026-12-26: caché CDN obsoleta en raw.githubusercontent.com",
+        "summary": "El CDN raw sirvió un bootstrap obsoleto minutos después de un push; el protocolo de descarga pasó a la API de contents, consistente",
+        "attributes": {
+            "tipo": "hallazgo",
+            "estado": "mitigado",
+            "correccion_commit": "2660429",
+            "evidencia": "docs/recovery-protocol.md (nota de caché)",
+            **_PROV,
+        },
+    },
 ]
 
 _EDGES: list[dict[str, Any]] = [
@@ -260,6 +284,10 @@ _EDGES: list[dict[str, Any]] = [
     ("h2", "propietario", "requiere_autorizacion_de", "H2 requiere autorización explícita del propietario"),
     ("propietario", "apk", "suministra", "El propietario es la única fuente legítima de la APK oficial"),
     ("mision001", "h3", "no_ejecuta", "Misión 001 NO ejecuta BLE real (sin conexión al dispositivo)"),
+    ("h1", "inc_deteccion", "detecto_y_corrigio", "La prueba de recuperación real detectó la detección errónea de clon (fix 172db23)"),
+    ("h1", "inc_cdn", "detecto_y_documenta", "La prueba de recuperación real detectó la caché CDN obsoleta de raw (fix 2660429)"),
+    ("inc_deteccion", "inc_cdn", "validaron_la_prueba_de", "Ambos defectos demuestran que la prueba de recuperación es real y efectiva"),
+    ("inc_cdn", "repo", "motivo_actualizacion_de", "El hallazgo CDN motivó descargar el bootstrap por la API de contents"),
 ]
 
 

@@ -1,21 +1,27 @@
 {
-  "id": "H1-CP01",
+  "id": "H1-CP02",
   "fecha": "2026-12-26",
   "zona_horaria": "America/Havana",
   "rama": "main",
-  "commit": "PENDIENTE: el SHA verificado se registra al cierre de H1-CP02",
-  "sha_remoto_verificado": false,
+  "commit": "2660429542a137866086dd96294ae432d983517a",
+  "nota_commit": "Contenido del checkpoint verificado en remoto (cadena: 6ef3513 -> 293404c -> 172db23 -> 2660429, cada push verificado contra la API). El commit de cierre (informes, evidencia, estado) se consigna en operational-state/RECOVERY_LOG.md en el registro posterior.",
+  "sha_remoto_verificado": true,
   "fase": "H1",
-  "descripcion": "Laboratorio H1 completo: estructura del repositorio, herramientas verificadas (jadx/apktool/graphiti[relate]), APK identificada, memoria sembrada y exportada, bootstrap idempotente de 10 pasos, workflows CI/Android preparados.",
-  "archivos_modificados": "estructura inicial completa (ver `git show --stat` del commit de cierre)",
+  "descripcion": "Cierre de H1: prueba de recuperación real completada (con dos defectos detectados y corregidos en el proceso), informes H0/H1 finalizados, memoria ampliada (24 entidades / 33 relaciones) y exportada con checkpoint H1-CP02.",
+  "archivos_modificados": "informes, evidencia de recuperación, estado operativo, seed.py (incidentes), exportaciones de conocimiento",
   "pruebas": {
-    "pytest_almacen_conocimiento": "5/5 OK (crear/consultar/exportar/restaurar/idempotencia/manipulacion)",
-    "verificacion_exportaciones": "OK (SHA-256 + conteos contra manifiesto)",
-    "sondeo_graphiti_relater": "OK (7 validaciones: constructor sin LLM, save_bulk, consultas, Cypher, persistencia)",
-    "jadx_version": "1.5.7 OK",
-    "apktool_version": "3.0.3 OK (decode --only-manifest ejecutado)",
-    "prueba_recuperacion": "PENDIENTE: se ejecuta y registra al cierre de H1-CP02"
+    "pytest_almacen_conocimiento": "5/5 OK (workspace principal y entorno recuperado)",
+    "verificacion_exportaciones": "OK (SHA-256 + conteos: 24 entidades / 33 relaciones)",
+    "sondeo_graphiti_relater": "OK (7 validaciones sin LLM)",
+    "jadx": "1.5.7 OK (descargado de cero y verificado tambien en el entorno recuperado)",
+    "apktool": "3.0.3 OK (decode --only-manifest)",
+    "bootstrap_principal": "10/10 pasos, exit 0",
+    "prueba_recuperacion": "EXITOSA tras 2 fallos reales detectados y corregidos: (1) deteccion de clon ajeno (fix 172db23), (2) cache CDN obsoleta de raw (fix 2660429). Evidencia: evidence/raw/2026-12-26-recovery-test-*.txt",
+    "idempotencia": "3 ejecuciones del bootstrap en el entorno recuperado: sin reinstalaciones, memoria sin duplicar (22/29 en cada una)",
+    "apk_resuministro": "Hash SHA-256 verificado tras re-suministro simulado; validacion 12 OK / 0 WARN / 0 FAIL",
+    "environment_check": "principal 12 OK / 0 FAIL; recuperado 11 OK + 1 WARN (APK ausente) -> 12 OK tras re-suministro",
+    "ci_github_actions": "ci-lab disparado en cada push; estado via commit status API. Limitacion: token sin permiso de lectura de Actions"
   },
-  "resultado": "en_verificacion",
-  "proxima_accion_autorizada": "Cerrar H1-CP02 (SHA remoto verificado + prueba de recuperación + informes H0/H1) y esperar aprobación del usuario para H2"
+  "resultado": "COMPLETADO — H1 cumple los criterios de aceptación (ver analysis/reports/MISSION-001-H1-REPORT.md)",
+  "proxima_accion_autorizada": "ESPERAR la aprobación explícita del propietario para comenzar H2 (inventario y análisis profundo de la APK oficial). Sin conexión BLE ni comandos al dispositivo."
 }

@@ -1,0 +1,116 @@
+[bootstrap] Paso 1: ejecutando desde el clon existente: /home/z/my-project/recovery-simulation/ampace-control-center
+[bootstrap] Paso 2: rama=main sha_local=2660429542a137866086dd96294ae432d983517a sha_remoto=2660429542a137866086dd96294ae432d983517a
+[bootstrap] Pasos 3-4: árbol de trabajo limpio; documentación y estado en operational-state/
+[bootstrap] Paso 5: dependencias Python satisfechas (requirements.txt + ampace-core editable)
+[bootstrap] Paso 6: jadx 1.5.7 ya presente y verificado
+[bootstrap] Paso 6: apktool 3.0.3 ya presente y verificado
+[bootstrap] Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T16:49:14.661141+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "actual": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "estado": "OK",
+      "nota": "discrepancia DETIENE el análisis (ver APK-METADATA.md)"
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 12,
+    "warn": 0,
+    "fail": 0
+  }
+}
+[bootstrap] Paso 8: validación de entorno OK (detalles en operational-state/LAST_VALIDATION.json)
+=== ESTADO OPERATIVO RECUPERADO ===
+fase activa       : H1
+tarea             : M001 -> en_cierre
+último checkpoint : H1-CP01 (commit PENDIENTE: e)
+SHA remoto        : False
+autorizaciones    : N0=True N1=True N2=False N3=False
+siguiente acción  : Cerrar H1-CP02 (SHA remoto verificado + prueba de recuperación + informes H0/H1) y esperar aprobación del usuario para H2
+[bootstrap] Bootstrap completado (10/10 pasos). Reglas del agente: AGENTS.md | Recuperación: docs/recovery-protocol.md

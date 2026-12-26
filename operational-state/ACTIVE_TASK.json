@@ -2,7 +2,7 @@
   "id": "M001",
   "titulo": "Inicializar Ampace Control Center (H0 + H1)",
   "fase_activa": "H1",
-  "estado": "en_cierre",
+  "estado": "completada_pendiente_aprobacion",
   "autorizaciones": {
     "N0": true,
     "N1": true,
@@ -15,7 +15,7 @@
     "La APK oficial no se publica en GitHub"
   ],
   "pendiente_aprobacion_usuario": "H2 (inventario y análisis profundo de la APK oficial)",
-  "proxima_accion": "Cerrar H1-CP02: verificación remota del SHA, prueba de recuperación real y entrega del informe final. Después, esperar aprobación explícita del propietario antes de comenzar H2.",
-  "actualizado": "2026-12-26T17:00:00-05:00",
+  "proxima_accion": "ESPERAR aprobación explícita del propietario para H2. Al iniciar H2: ejecutar bootstrap, re-suministrar la APK (verificar SHA-256) y comenzar el inventario con jadx/apktool (REA evaluado como complemento).",
+  "actualizado": "2026-12-26T17:55:00-05:00",
   "zona_horaria": "America/Havana"
 }

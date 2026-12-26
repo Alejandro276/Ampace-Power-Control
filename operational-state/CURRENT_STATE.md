@@ -1,30 +1,32 @@
 # Estado operativo actual
 
-Última actualización: 2026-12-26 (America/Havana) — Misión 001 / H1.
+Última actualización: 2026-12-26 (America/Havana) — Cierre de H1 (checkpoint H1-CP02).
 
 | Campo | Valor |
 |---|---|
-| Fase activa | H1 (laboratorio reproducible) — COMPLETADA, pendiente de aprobación del usuario |
-| Misión | M001 — Inicializar Ampace Control Center |
-| Último checkpoint | H1-CP01 (ver `operational-state/CHECKPOINT.json`) |
+| Fase activa | H1 — **COMPLETADA** (laboratorio reproducible verificado) |
+| Misión | M001 — Inicializar Ampace Control Center — COMPLETADA |
+| Último checkpoint | H1-CP02 (ver `operational-state/CHECKPOINT.json`) |
 | Rama | main |
 | Autorizaciones activas | N0, N1 (concedidas) — N2, N3 PENDIENTES |
-| Siguiente acción autorizada | Cierre H1-CP02 (verificación remota + prueba de recuperación + informes) y espera de aprobación explícita del propietario para H2 |
+| Siguiente acción autorizada | **Esperar la aprobación explícita del propietario para H2.** Sin BLE real ni comandos al dispositivo. |
 
-## Qué está hecho (H1)
+## Qué está hecho (M001 completa)
 
-- [x] Repositorio GitHub recuperado e inicializado con la estructura de la misión
+- [x] Repositorio GitHub recuperado e inicializado (estructura de la misión; privado)
 - [x] Entorno z.ai auditado con pruebas reales — `analysis/reports/H0-ENVIRONMENT-AUDIT.md`
-- [x] Herramientas instaladas y verificadas: jadx 1.5.7, apktool 3.0.3, graphiti-core[relate] 1.0.1 (+relate-db 1.0.1), pytest 9.2.0, frida-tools 14.13.2
-- [x] APK oficial identificada (nombre, tamaño, SHA-256, versión 1.3.16) — sin subirla a GitHub
-- [x] Graphiti operativo: sembrado (22 entidades / 29 relaciones), exportado y verificado
-- [x] Bootstrap idempotente de 10 pasos (`bootstrap/bootstrap.sh`) + variante Windows
-- [x] Pruebas del almacén de conocimiento: 5/5 pytest OK
-- [ ] Prueba de recuperación real en entorno simulado (cierre H1-CP02)
-- [ ] Informe final H1 + SHA remoto verificado (cierre H1-CP02)
+- [x] Herramientas verificadas: jadx 1.5.7, apktool 3.0.3, graphiti-core[relate] 1.0.1, pytest 9.2.0, frida-tools 14.13.2
+- [x] APK oficial identificada (1.3.16, sha256 `ec4c6f8d…`) — sin subirla a GitHub
+- [x] Graphiti operativo: 24 entidades / 33 relaciones, exportado y verificado
+- [x] Bootstrap idempotente de 10 pasos + variante Windows + protocolo de recuperación
+- [x] Pruebas: pytest 5/5 (2 entornos), verificación de exportaciones, sondeo LLM-free
+- [x] Prueba de recuperación REAL ejecutada (3 intentos, 2 defectos corregidos, éxito verificado)
+- [x] Informes H0/H1 completos + SHA remoto verificado tras cada push
+- [x] Sin secretos en el repositorio (higiene verificada por búsqueda de patrones)
 
-## Cómo actualizar este archivo
+## Reglas para la próxima sesión
 
-Al cerrar cada checkpoint: actualizar fase, último checkpoint, la lista de
-hecho/pendiente y la siguiente acción autorizada. Las decisiones de fondo no se
-borran: se registran como ADRs en `knowledge/decisions/`.
+1. Ejecutar `bash bootstrap/bootstrap.sh` (o el Caso A del protocolo si no hay clon).
+2. Verificar SHA local vs remoto vs `CHECKPOINT.json`.
+3. NO comenzar H2 sin aprobación explícita del propietario.
+4. Re-suministro de la APK: verificar SHA-256 contra `source/official-apk/APK-METADATA.md`.
