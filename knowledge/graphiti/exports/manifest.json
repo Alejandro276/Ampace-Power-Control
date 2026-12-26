@@ -1,0 +1,23 @@
+{
+  "schema": "ampace-knowledge/1",
+  "backend": "relate-embedded",
+  "graphiti_core_version": "1.0.1",
+  "relate_db_version": "1.0.1",
+  "group_id": "ampace",
+  "exported_at": "2026-12-26T16:37:41.635909+00:00",
+  "checkpoint_id": "H1-CP01",
+  "counts": {
+    "entities": 22,
+    "edges": 29
+  },
+  "files": {
+    "entities.jsonl": {
+      "bytes": 12832,
+      "sha256": "d6cb5255065932de0342c6e88b85aa2c99550940918ecc0edd0020e9d7b4aba7"
+    },
+    "edges.jsonl": {
+      "bytes": 17910,
+      "sha256": "79ae121bd7664f8a6c13ab48eabe1462db514270cbd8e9af3e8c410b39b7e9b2"
+    }
+  }
+}

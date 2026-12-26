@@ -1,0 +1,6 @@
+# Dependencias Python del laboratorio Ampace Control Center (versiones fijadas).
+# El venv se crea con bootstrap/bootstrap.sh (uv preferido, pip como alternativa).
+# ampace-core se instala aparte en modo editable:  pip install -e ./ampace-core
+graphiti-core[relate]==1.0.1
+pytest==9.2.0
+frida-tools==14.13.2

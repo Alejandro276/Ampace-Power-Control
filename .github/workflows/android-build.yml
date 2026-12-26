@@ -1,0 +1,52 @@
+name: android-build
+
+# Compilación de la APK de Ampace Control Center.
+# HONESTIDAD: hasta que exista el proyecto Android (H4/H5), este workflow
+# NO genera artefactos: el "guard" informa de que no hay nada que compilar.
+# No se declara compilación exitosa sin un artefacto real.
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["android-app/**"]
+
+jobs:
+  build:
+    name: Compilar APK (H4/H5)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Guard - ¿existe el proyecto Android?
+        id: guard
+        run: |
+          if [ -f android-app/gradlew ]; then
+            echo "pendiente=no" >> "$GITHUB_OUTPUT"
+            echo "Proyecto Android detectado."
+          else
+            echo "pendiente=si" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sin proyecto Android todavía (H4/H5). Nada que compilar; no se genera artefacto."
+          fi
+
+      - name: JDK 17 (Temurin)
+        if: steps.guard.outputs.pendiente == 'no'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Compilar APK debug
+        if: steps.guard.outputs.pendiente == 'no'
+        working-directory: android-app
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Publicar APK como artefacto descargable
+        if: steps.guard.outputs.pendiente == 'no'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ampace-control-center-apk
+          path: android-app/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

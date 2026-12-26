@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ampace-knowledge"
+version = "0.1.0"
+description = "Almacén de conocimiento de Ampace Control Center (Graphiti 1.0.1 + Relate embebido, sin LLM en H1)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Propietario del proyecto — uso interno" }
+dependencies = [
+    "graphiti-core[relate]==1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+ampace-knowledge = "ampace_knowledge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

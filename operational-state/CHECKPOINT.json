@@ -1,0 +1,21 @@
+{
+  "id": "H1-CP01",
+  "fecha": "2026-12-26",
+  "zona_horaria": "America/Havana",
+  "rama": "main",
+  "commit": "PENDIENTE: el SHA verificado se registra al cierre de H1-CP02",
+  "sha_remoto_verificado": false,
+  "fase": "H1",
+  "descripcion": "Laboratorio H1 completo: estructura del repositorio, herramientas verificadas (jadx/apktool/graphiti[relate]), APK identificada, memoria sembrada y exportada, bootstrap idempotente de 10 pasos, workflows CI/Android preparados.",
+  "archivos_modificados": "estructura inicial completa (ver `git show --stat` del commit de cierre)",
+  "pruebas": {
+    "pytest_almacen_conocimiento": "5/5 OK (crear/consultar/exportar/restaurar/idempotencia/manipulacion)",
+    "verificacion_exportaciones": "OK (SHA-256 + conteos contra manifiesto)",
+    "sondeo_graphiti_relater": "OK (7 validaciones: constructor sin LLM, save_bulk, consultas, Cypher, persistencia)",
+    "jadx_version": "1.5.7 OK",
+    "apktool_version": "3.0.3 OK (decode --only-manifest ejecutado)",
+    "prueba_recuperacion": "PENDIENTE: se ejecuta y registra al cierre de H1-CP02"
+  },
+  "resultado": "en_verificacion",
+  "proxima_accion_autorizada": "Cerrar H1-CP02 (SHA remoto verificado + prueba de recuperación + informes H0/H1) y esperar aprobación del usuario para H2"
+}

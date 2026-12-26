@@ -1,0 +1,21 @@
+{
+  "id": "M001",
+  "titulo": "Inicializar Ampace Control Center (H0 + H1)",
+  "fase_activa": "H1",
+  "estado": "en_cierre",
+  "autorizaciones": {
+    "N0": true,
+    "N1": true,
+    "N2": false,
+    "N3": false
+  },
+  "restricciones_activas": [
+    "Sin conexión BLE real",
+    "Sin envío de comandos al dispositivo",
+    "La APK oficial no se publica en GitHub"
+  ],
+  "pendiente_aprobacion_usuario": "H2 (inventario y análisis profundo de la APK oficial)",
+  "proxima_accion": "Cerrar H1-CP02: verificación remota del SHA, prueba de recuperación real y entrega del informe final. Después, esperar aprobación explícita del propietario antes de comenzar H2.",
+  "actualizado": "2026-12-26T17:00:00-05:00",
+  "zona_horaria": "America/Havana"
+}

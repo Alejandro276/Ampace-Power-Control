@@ -1,0 +1,52 @@
+{
+  "schema": "ampace-dependencies/1",
+  "description": "Versiones fijadas del laboratorio Ampace Control Center. Fuente única de verdad para bootstrap.sh y environment-check.py.",
+  "python": {
+    "min": "3.11",
+    "recommended": "3.12",
+    "observed": "3.12.16"
+  },
+  "packages": {
+    "graphiti-core[relate]": "1.0.1",
+    "pytest": "9.2.0",
+    "frida-tools": "14.13.2"
+  },
+  "java": {
+    "min": "17",
+    "observed": "21.0.13.1 (OpenJDK)"
+  },
+  "node": {
+    "min": "20",
+    "observed": "24.23.0 (npm 11.21.3)"
+  },
+  "tools": {
+    "jadx": {
+      "version": "1.5.7",
+      "url": "https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip",
+      "sha256": "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3",
+      "artifact": "tools/jadx-1.5.7.zip",
+      "install_dir": "tools/jadx-1.5.7",
+      "bin": "tools/jadx-1.5.7/bin/jadx"
+    },
+    "apktool": {
+      "version": "3.0.3",
+      "url": "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar",
+      "sha256": "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423",
+      "artifact": "tools/apktool_3.0.3.jar"
+    }
+  },
+  "optional_tools": {
+    "rea-agents": {
+      "version": "7.2.0",
+      "runtime": "npx",
+      "status": "identificado; evaluación profunda y uso real diferidos a H2 (ADR-004)"
+    }
+  },
+  "apk": {
+    "file": "Ampace Andes.apk",
+    "size_bytes": 31885316,
+    "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+    "path": "source/official-apk/Ampace Andes.apk",
+    "registro": "source/official-apk/APK-METADATA.md"
+  }
+}

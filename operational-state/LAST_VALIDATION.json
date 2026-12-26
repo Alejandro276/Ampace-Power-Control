@@ -1,0 +1,100 @@
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T16:43:17.539008+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "actual": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "estado": "OK",
+      "nota": "discrepancia DETIENE el análisis (ver APK-METADATA.md)"
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 12,
+    "warn": 0,
+    "fail": 0
+  }
+}

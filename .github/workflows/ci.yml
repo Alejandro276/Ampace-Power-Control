@@ -1,0 +1,45 @@
+name: ci-lab
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lab-core:
+    name: Laboratorio (perfil core)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias del laboratorio
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e ./ampace-core
+
+      - name: Verificación de entorno (perfil core)
+        run: python bootstrap/environment-check.py --profile core
+
+      - name: Pruebas del almacén de conocimiento
+        run: pytest ampace-core/tests -q
+
+      - name: Restauración de memoria desde exportaciones (simula sesión nueva)
+        run: |
+          python -m ampace_knowledge.cli status
+          python -m ampace_knowledge.cli restore
+          python -m ampace_knowledge.cli verify
+
+      - name: Publicar LAST_VALIDATION.json como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: last-validation
+          path: operational-state/LAST_VALIDATION.json

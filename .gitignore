@@ -1,0 +1,64 @@
+# ============================================================
+# Ampace Control Center — .gitignore
+# Política: nada propietario, nada secreto, nada pesado/regenerable.
+# ============================================================
+
+# --- SECRETOS Y CREDENCIALES (nunca versionar) ---
+.env
+.env.*
+.envrc
+*.token
+*token*.txt
+secrets/
+credentials*.json
+*.pem
+*.key
+id_rsa*
+
+# --- APK Y MATERIAL PROPIETARIO DE AMPACE ---
+# La APK oficial NUNCA se sube (ver source/official-apk/APK-METADATA.md)
+*.apk
+*.apks
+*.xapk
+*.aab
+*.keystore
+*.jks
+
+# Volcados decodificados masivos (se regeneran localmente con apktool/jadx)
+analysis/manifest/decoded/
+analysis/inventory/decoded/
+analysis/inventory/jadx-out/
+
+# --- HERRAMIENTAS PESADAS (bootstrap las reinstala con hash verificado) ---
+tools/
+.venv/
+venv/
+node_modules/
+
+# --- BASE DE DATOS VIVA DE GRAPHITI (reconstruible desde knowledge/graphiti/exports) ---
+knowledge/graphiti/db/
+
+# --- PYTHON ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- SALIDAS DE COMPILACIÓN (H4/H5) ---
+output/apk/*
+!output/apk/.gitkeep
+
+# --- SISTEMA / EDITORES ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
