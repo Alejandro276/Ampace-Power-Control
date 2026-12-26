@@ -3,9 +3,9 @@
   "fecha": "2026-12-26",
   "zona_horaria": "America/Havana",
   "rama": "main",
-  "commit": "(se consigna tras el push; ver registro posterior en operational-state/RECOVERY_LOG.md)",
-  "nota_commit": "Patron H1-CP02/H2-CP01: el commit de cierre contiene este CHECKPOINT; el SHA verificado contra la API se consigna en un registro posterior inmediato (RECOVERY_LOG).",
-  "sha_remoto_verificado": false,
+  "commit": "1b3a15c1937255b59fed7505629b47b7fa52e166",
+  "nota_commit": "Patron H1-CP02/H2-CP01: el commit de cierre (informe final M003) contiene el estado previo al registro posterior; el SHA verificado contra la API tras el push se consigna en este registro posterior inmediato (RECOVERY_LOG).",
+  "sha_remoto_verificado": true,
   "fase": "Auditoria M003 (correctiva H1/H2)",
   "descripcion": "Auditoria correctiva independiente H1/H2 completada: bootstrap con sincronizacion real y paradas de seguridad (matriz A 6/6), restauracion Graphiti transaccional verificada con prevuelo y rollback real (14 pruebas del pliego B), semillas deterministas e idempotentes (defecto 48->63 reproducido y corregido), documentacion coherente con ADR-007/ADR-008 (nuevo ADR-009, re-graduacion H-H2-02/03/04), inventario reproducible versionado, higiene de secretos limpia (arbol + historial). Conocimiento: 44 entidades / 61 relaciones exportado y verificado (composicion: M001 24/33 + H2 12/15 = 36/48 canonico + M003 8/13).",
   "archivos_modificados": "ampace-core/src/ampace_knowledge/{store,cli,seed,seed_h2,seed_m003}.py; ampace-core/tests/{test_restore_seguro,test_seeds_idempotencia}.py; bootstrap/{bootstrap.sh,bootstrap.ps1}; docs/{recovery-protocol,architecture}.md; knowledge/decisions/ADR-003 (nota estado) + ADR-009 (nuevo); knowledge/hypotheses/H3-hipotesis-desde-H2.md (re-graduacion); AGENTS.md (fila H1); analysis/inventory/{h2_inventory.py (nuevo, versionado),inventario-apk.md}; .gitignore (backups/); knowledge/graphiti/exports/* (M003-CP01); evidence/raw/* (linea base, correccion de hallazgos, matriz A, seguridad F); operational-state/*",
@@ -19,6 +19,6 @@
     "regresion": "environment-check full 12 OK / 0 WARN / 0 FAIL; inventario byte-a-byte IDENTICO; CI local (venv nuevo) 28/28 + restore + verify OK; YAML de workflows valido",
     "higiene_secretos": "0 hallazgos en arbol e historial Git completo (patrones + valor exacto del token activo)"
   },
-  "resultado": "COMPLETADO — M003 cierra con los criterios del pliego (ver analysis/reports/MISSION-003-AUDIT-REPORT.md); a la espera de la prueba de recuperacion en entorno limpio desde GitHub y de la revision del propietario",
+  "resultado": "COMPLETADO — M003 cierra con los criterios del pliego (analysis/reports/MISSION-003-AUDIT-REPORT.md); prueba de recuperacion en entorno limpio SUPERADA desde GitHub (sobre 1c54a76) y CI ci-lab run #10 success; a la espera de la revision del propietario",
   "proxima_accion_autorizada": "ESPERAR revision del propietario. Pendiente del propietario (sin cambio): (1) exportacion de splits completos -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual."
 }
