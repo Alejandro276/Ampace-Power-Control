@@ -62,7 +62,7 @@ WSL2 o Git Bash).
 | 4 | Detectar cambios locales + integridad | `git status` filtrando el ruido esperado de `LAST_VALIDATION.json`; si hay cambios los REPORTA y no sincroniza destructivamente. Árbol limpio → `git fsck --connectivity-only` verifica la integridad del clon |
 | 5 | Restaurar dependencias | venv si falta; instala solo lo faltante, versiones fijadas (`requirements.txt`) + `ampace-core` editable |
 | 6 | Verificar herramientas | Descarga jadx/apktool SOLO si faltan, con verificación SHA-256 contra `bootstrap/dependencies.json` |
-| 7 | Restaurar Graphiti (M003) | Restauración transaccional verificada: prevuelo (esquema+hashes+parseo+integridad referencial); DB vacía → importación atómica; DB idéntica → omitido; DB divergente → PARADA sin `--force` (protege la información válida); `restore --force` → copia de seguridad previa en `knowledge/graphiti/backups/` + reemplazo atómico con rollback real |
+| 7 | Restaurar Graphiti (M003/M004) | Restauración transaccional verificada de extremo a extremo: prevuelo integral (manifiesto legible y completo, esquema `/1` o `/2`, grupo, versiones, sección `files` exacta, rutas seguras, tamaños, SHA-256, conteos, parseo+modelo, integridad referencial, `group_id` de cada registro, huella lógica reconstruida vs declarada); DB vacía → importación atómica con conteos y huella verificados DENTRO de la transacción; DB idéntica → omitido; DB divergente → PARADA sin `--force` (protege la información válida); `restore --force` → copia de seguridad previa en `knowledge/graphiti/backups/` + reemplazo atómico; verificación posterior y rollback compensatorio ante cualquier discrepancia |
 | 8 | Validar integridad | `bootstrap/environment-check.py --profile full` escribe `operational-state/LAST_VALIDATION.json`; verificación SHA-256 de exportaciones |
 | 9 | Identificar fase y tareas | Lee `ACTIVE_TASK.json`, `CHECKPOINT.json`, `CURRENT_STATE.md` |
 | 10 | Determinar siguiente acción autorizada | La imprime al final, junto con las autorizaciones activas (N0-N3) |
@@ -89,7 +89,9 @@ checkpoint quedó sin verificar).
 | Ramas divergentes local/remoto | PARADA con instrucciones; merge/rebase solo EXPLÍCITOS aprobados por el operador; jamás reset --hard/clean -fd |
 | `git fetch` falla (red o autenticación) | FATAL: exit != 0 y mensaje explícito; NO se declara recuperación exitosa |
 | DB Graphiti con datos pero exportaciones más nuevas | PARADA (`status=divergente`): no se sobrescribe la DB sin `restore --force`; con force: copia de seguridad previa + reemplazo atómico |
-| Exportaciones con hash/esquema/JSONL inválidos | PARADA en prevuelo (etapa=prevuelo): la DB no se toca en absoluto |
+| Exportaciones con manifiesto, hash, tamaño, conteo, esquema, JSONL, grupo o huella lógica inválidos | PARADA en prevuelo (etapa=prevuelo, error explícito con el control fallido): la DB no se toca en absoluto (M004) |
+| Importación incompleta o alterada (sin excepción) detectada por la verificación en transacción | Rollback de TODA la transacción ANTES del commit; la DB conserva exactamente su estado previo; nunca se declara restauración exitosa (M004) |
+| Discrepancia detectada tras el commit (conteos, huella o grupo) | Rollback compensatorio verificado; la DB vuelve al estado previo exacto; el resultado informa las discrepancias (M004) |
 | SHA de APK re-suministrada ≠ registrado en APK-METADATA.md | DETENER análisis; aclarar la discrepancia |
 | PyPI/GitHub inaccesibles | Reintentar; el bootstrap es re-ejecutable sin efectos secundarios |
 | Herramienta instalada con versión incorrecta | environment-check la marca FAIL; se reinstala la versión fijada |

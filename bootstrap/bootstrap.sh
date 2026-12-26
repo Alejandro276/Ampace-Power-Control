@@ -219,9 +219,11 @@ ensure_jadx
 ensure_apktool
 
 # ---------------- PASO 7: restaurar memoria Graphiti desde exportaciones ----------------
-# M003 (auditoría B): la restauración es transaccional y verificada: prevuelo de
-# hashes/esquema/parseo, comparación con la DB viva, protección de datos
-# divergentes (sin --force) y rollback real ante fallos.
+# M003 (auditoría B): restauración transaccional y verificada. M004: prevuelo
+# integral del manifiesto (estructura, rutas seguras, tamaños, SHA-256,
+# conteos, group_id por registro, huella lógica reconstruida), verificación de
+# conteos y huella DENTRO de la transacción, verificación posterior y rollback
+# compensatorio ante discrepancias; protección de datos divergentes sin --force.
 if RESTORE_OUT="$("$PY" -m ampace_knowledge.cli restore)"; then
   _log "Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/"
 else

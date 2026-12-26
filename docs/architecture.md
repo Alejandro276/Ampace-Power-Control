@@ -1,8 +1,7 @@
 # Arquitectura implementada
 
-Versión 1.2 — Misiones 001-002 (H1-H2), corregida en M003 (auditoría):
-sincronización real del bootstrap, restauración Graphiti transaccional y
-semillas con identificadores deterministas. La conclusión ADR-007 (app Flutter,
+Versión 1.3 — Misiones 001-002 (H1-H2), corregida en M003 (auditoría) y
+M004 (integridad de la restauración). La conclusión ADR-007 (app Flutter,
 APK = split base) rige la visión actual.
 
 ## 1. Visión general
@@ -44,9 +43,12 @@ bootstrap.sh
     (nunca destruye cambios locales; parada ante divergencia o fallo de fetch)
   → crea .venv si falta / instala faltantes (versiones fijadas)
   → descarga jadx/apktool solo si faltan (hash SHA-256 verificado)
-  → restaura Graphiti desde knowledge/graphiti/exports/: prevuelo (esquema,
-    hashes, parseo, integridad referencial) + comparación con la DB viva;
-    importación transaccional (rollback real); divergencia sin --force = parada
+  → restaura Graphiti desde knowledge/graphiti/exports/: prevuelo integral
+    (manifiesto, esquema, hashes, tamaños, conteos, parseo, integridad
+    referencial, group_id por registro, huella lógica reconstruida);
+    importación transaccional con verificación de conteos y huella DENTRO de
+    la transacción; verificación posterior; rollback compensatorio ante
+    discrepancias; divergencia sin --force = parada
   → environment-check.py --profile full → LAST_VALIDATION.json
   → imprime: fase, tareas completadas, pendientes, siguiente acción autorizada
 ```
@@ -103,12 +105,19 @@ pruebas (pytest + verificaciones)
   (`add_episode`, `search` híbrido) queda PENDIENTE hasta disponer de un
   endpoint LLM (ADR-002).
 - Exportación: `entities.jsonl`, `edges.jsonl`, `manifest.json` (conteos,
-  SHA-256 y huella lógica). Restauración (M003): transaccional — prevuelo de
-  esquema/hashes/parseo/integridad referencial, comparación de la DB viva
-  contra las exportaciones por huella canónica, importación dentro de una
-  transacción real de Relate (rollback verificado empíricamente), copia de
-  seguridad previa al reemplazo con `--force`. Idempotente: repetir no
-  duplica; divergencia sin autorización explícita = parada.
+  SHA-256, tamaños y huella lógica). Esquemas de manifiesto: `/2` (actual,
+  desde M004; huella OBLIGATORIA) y `/1` (histórico H1/H2/M003; se acepta
+  solo lectura; si declara huella, se valida).
+- Restauración (M003/M004, ADR-010): transaccional y verificada de extremo a
+  extremo — prevuelo integral del manifiesto y de TODOS los registros
+  (estructura, rutas seguras, tamaños, SHA-256, conteos, modelo, integridad
+  referencial, `group_id` individual, huella lógica RECONSTRUIDA y comparada
+  con la declarada); importación dentro de una transacción real de Relate con
+  verificación de conteos y huella ANTES del commit; verificación posterior al
+  commit; ante cualquier discrepancia, rollback compensatorio verificado y
+  estado previo conservado. Copia de seguridad previa al reemplazo con
+  `--force`. Idempotente: repetir no duplica; divergencia sin autorización
+  explícita = parada.
 - Semillas deterministas (M003): entidades y relaciones usan UUID5 canónicos;
   re-ejecutar las semillas produce exactamente el mismo estado lógico.
 
