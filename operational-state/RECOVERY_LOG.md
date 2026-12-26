@@ -29,6 +29,8 @@
 | 2026-12-27 00:05* | **Recuperación de sesión para M004**: fetch + verificación (HEAD local == remoto `0f82c3b`, sin divergencia, cambios locales solo de modo de archivo); suite ejecutada 28/28; DB 44/61 con huella `9f51a49b…` == manifiesto M003-CP01; línea base registrada | OK — evidence/raw/2026-12-26-m004-linea-base.txt |
 | 2026-12-27 00:10* | **Cierre de M004 (M004-CP01)**: defectos B1/B2/B3 reproducidos contra `0f82c3b` (worktree efímero de solo lectura) y corregidos: manifiesto integral con huella reconstruida, group_id por registro, verificación de conteos y huella DENTRO de la transacción, verificación posterior y rollback compensatorio; 30 pruebas nuevas, suite 58/58 (también en venv limpio de cero); exportación M004-CP01 = primer manifiesto `/2` con contenido 44/61 sin cambios (huella idéntica); ADR-010; informe `analysis/reports/MISSION-004-RESTORE-INTEGRITY-REPORT.md` | OK — SHA del cierre consignado en el registro posterior |
 
+| 2026-12-27 00:40* | Registro posterior: commit de cierre de M004 (informe final) = `4babfcf1a4534787ce313b52a733f14a443f32d7`, verificado en remoto (SHA local == SHA remoto vía API tras el push); commits de la corrección `ea14b5c`/`cc881ff`/`2aa9e05`/`d2958eb`/`ce8f14a` también verificados en `main`. CI `ci-lab` run #13 sobre `ce8f14a` (checkpoint M004-CP01): **success** (58/58 pruebas + restore/verify en runner limpio) | OK — M004 CERRADA (a la espera de revisión del propietario) |
+
 \* Reloj del sandbox tras el reciclaje de sesión (UTC 18:xx); la continuidad exacta
 con las marcas de la sesión anterior no está garantizada.
 
