@@ -1,15 +1,15 @@
 # Estado operativo actual
 
-Última actualización: 2026-12-26 (America/Havana) — Cierre de H1 (checkpoint H1-CP02).
+Última actualización: 2026-12-26 12:40 (America/Havana) — Recuperación de sesión verificada + inicio de H2 (M002).
 
 | Campo | Valor |
 |---|---|
-| Fase activa | H1 — **COMPLETADA** (laboratorio reproducible verificado) |
-| Misión | M001 — Inicializar Ampace Control Center — COMPLETADA |
+| Fase activa | H2 — **EN PROGRESO** (aprobación explícita del propietario recibida el 2026-12-26) |
+| Misión | M002 — Análisis profundo de la APK oficial (H2) — en progreso |
 | Último checkpoint | H1-CP02 (ver `operational-state/CHECKPOINT.json`) |
 | Rama | main |
 | Autorizaciones activas | N0, N1 (concedidas) — N2, N3 PENDIENTES |
-| Siguiente acción autorizada | **Esperar la aprobación explícita del propietario para H2.** Sin BLE real ni comandos al dispositivo. |
+| Siguiente acción autorizada | Ejecutar H2 (inventario y análisis estático de la APK). Al cerrar H2: **esperar autorización N2/N3 del propietario para H3**. |
 
 ## Qué está hecho (M001 completa)
 

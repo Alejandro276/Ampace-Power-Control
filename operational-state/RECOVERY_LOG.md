@@ -17,6 +17,10 @@
 | 2026-12-26 12:42 | **Re-suministro de la APK** (re-ejecución 3): hash SHA-256 verificado contra APK-METADATA.md; validación 12 OK / 0 WARN / 0 FAIL | OK — evidencia: `evidence/raw/2026-12-26-recovery-test-run3-apk-restituida.txt` |
 | 2026-12-26 12:55 | Cierre H1-CP02: memoria ampliada (24 entidades / 33 relaciones, incidentes registrados), exportada y verificada; informes finalizados | OK — commit de cierre verificado en remoto (ver línea siguiente) |
 | 2026-12-26 13:05 | Registro posterior: commit de cierre de H1-CP02 = `36ae38fad71f0b52a692ade96fda634dfb9e2ccf`, verificado en remoto (SHA local == SHA remoto tras push) | OK — H1 CERRADA |
+| 2026-12-26 12:34* | **Recuperación de sesión para H2**: bootstrap Caso B 10/10 (exit 0); clon previo intacto (HEAD `1348160` == remoto); APK verificada (SHA-256 canónico OK); validación 12 OK / 0 WARN / 0 FAIL; memoria verificada contra manifiesto. **Aprobación explícita del propietario para H2 recibida por chat** | OK — evidencia: `evidence/raw/2026-12-26-recuperacion-sesion-h2.txt` |
+
+\* Reloj del sandbox tras el reciclaje de sesión (UTC 17:34); la continuidad exacta
+con las marcas de la sesión anterior no está garantizada.
 
 ## Notas técnicas de la prueba
 
