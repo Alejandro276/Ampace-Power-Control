@@ -20,6 +20,7 @@
 | 2026-12-26 12:34* | **Recuperación de sesión para H2**: bootstrap Caso B 10/10 (exit 0); clon previo intacto (HEAD `1348160` == remoto); APK verificada (SHA-256 canónico OK); validación 12 OK / 0 WARN / 0 FAIL; memoria verificada contra manifiesto. **Aprobación explícita del propietario para H2 recibida por chat** | OK — evidencia: `evidence/raw/2026-12-26-recuperacion-sesion-h2.txt` |
 | 2026-12-26 12:40 | Inicio de H2 (M002) tras la aprobación del propietario; registro de recuperación versionado (commit `219a411` verificado en remoto vía API) | OK |
 | 2026-12-26 14:10 | **Cierre de H2 (H2-CP01)**: análisis estático completo de la APK; corrección ADR-003 vía ADR-007; conocimiento ampliado a 36 entidades / 48 relaciones, exportado (H2-CP01) y verificado; pytest 5/5; informe `analysis/reports/MISSION-002-H2-REPORT.md` | OK — SHA del cierre consignado en el registro posterior |
+| 2026-12-26 14:16 | Registro posterior: commit de cierre de H2-CP01 = `7b288b1d4669eda759b35f3eb90b76d900301c84`, verificado en remoto (SHA local == SHA remoto vía API tras push) | OK — H2 CERRADA |
 
 \* Reloj del sandbox tras el reciclaje de sesión (UTC 17:34); la continuidad exacta
 con las marcas de la sesión anterior no está garantizada.
