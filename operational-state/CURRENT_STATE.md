@@ -1,28 +1,44 @@
 # Estado operativo actual
 
-Última actualización: 2026-12-26 14:10 (America/Havana) — Cierre de H2 (checkpoint H2-CP01).
+Última actualización: 2026-12-26 13:55 (America/Havana) — Cierre de la auditoría M003 (checkpoint M003-CP01).
 
 | Campo | Valor |
 |---|---|
-| Fase activa | H2 — **COMPLETADA** (análisis estático profundo de la APK; solo N0) |
-| Misión | M002 — Análisis profundo de la APK oficial — COMPLETADA |
-| Último checkpoint | H2-CP01 (ver `operational-state/CHECKPOINT.json`) |
+| Fase activa | Auditoría M003 (correctiva H1/H2) — **COMPLETADA** (pendiente de revisión del propietario) |
+| Misión | M003 — Auditoría correctiva independiente H1/H2 — COMPLETADA |
+| Último checkpoint | M003-CP01 (ver `operational-state/CHECKPOINT.json`) |
 | Rama | main |
 | Autorizaciones activas | N0, N1 (concedidas) — N2, N3 PENDIENTES |
-| Siguiente acción autorizada | **NINGUNA por encima de N0/N1.** Se espera del propietario: (1) exportación de splits completos (base+ABI+densidad) de la app instalada; (2) autorización N2 para H3 (BLE real) |
+| Siguiente acción autorizada | **NINGUNA por encima de N0/N1.** Se espera del propietario: revisión/aprobación de M003; (1) exportación de splits completos; (2) autorización N2 para H3 |
 
-## Qué está hecho (M001 + M002)
+## Qué está hecho (M001 + M002 + M003)
 
-- [x] M001 (H0+H1): laboratorio reproducible, memoria, bootstrap, CI — checkpoint H1-CP02
-- [x] M002 (H2): APK identificada como **split base de un App Bundle de Play** y como **app Flutter** (corrección ADR-003 vía ADR-007)
-- [x] Inventario: 529 entradas ZIP, 121 paquetes Dart (NOTICES.Z), 17 plugins (GeneratedPluginRegistrant)
-- [x] Manifiesto analizado: permisos BLE completos (incl. BLUETOOTH_ADVERTISE); sin componentes BLE dedicados
-- [x] Stack BLE verificado: flutter_reactive_ble sobre RxAndroidBle; 16 métodos; protobuf Dart↔Kotlin
-- [x] Bloqueo GATT documentado: los UUID del dispositivo NO están en el dex base (solo CCCD 0x2902) → residen en `libapp.so` (splits ABI ausentes)
-- [x] 6 hipótesis H2→H3 registradas con confianza y plan de validación
-- [x] REA evaluada en la práctica (ADR-008): pospuesta a H3/H6
-- [x] Conocimiento: 36 entidades / 48 relaciones, exportado (H2-CP01) y verificado
-- [x] Pruebas: pytest 5/5; validación de entorno 12 OK / 0 WARN / 0 FAIL
+- [x] M001 (H0+H1): laboratorio reproducible, memoria, bootstrap, CI — H1-CP02
+- [x] M002 (H2): APK = split base de AAB de Play, app Flutter (ADR-007) — H2-CP01
+- [x] M003 (auditoría H1/H2): defectos reproducidos, corregidos y verificados
+  - **Bootstrap**: fetch obligatorio (fallo = FATAL), pull --ff-only verificado
+    cuando el remoto va adelantado, parada ante divergencia o cambios locales
+    con remoto adelantado, integridad con git fsck (matriz A: 6/6)
+  - **Graphiti/Relate**: restauración transaccional con prevuelo (esquema,
+    hashes, parseo, integridad referencial), comparación DB↔exportaciones por
+    huella canónica, protección de DB divergente (sin `--force` no se toca),
+    copia de seguridad automática antes de reemplazos, rollback real probado
+  - **Semillas**: UUID5 deterministas en entidades Y relaciones; idempotencia
+    demostrada (el defecto duplicaba 48→63 edges; hoy la 2ª ejecución no
+    cambia nada: 0 nuevas, 15 actualizadas, huella estable)
+  - **Documentación**: architecture.md refleja ADR-007/008; ADR-003 con nota
+    de corrección (histórico intacto); ADR-009 nuevo; hipótesis re-graduadas
+    (H-H2-02→MEDIA, H-H2-03→BAJA-MEDIA, H-H2-04→MEDIA) con los 5 campos
+    obligatorios; informes H0/H1/H2 históricos SIN modificar
+  - **Reproducibilidad**: `analysis/inventory/h2_inventory.py` versionado;
+    salida byte-a-byte idéntica a la lista versionada
+  - **Secretos**: árbol e historial Git limpios (barrido por patrones + valor
+    exacto del token activo, sin exponerlo)
+- [x] Pruebas: pytest 28/28 (5 H1 originales + 14 pliego B + 9 pliego C);
+  validación de entorno 12 OK / 0 WARN / 0 FAIL; inventario reproducible
+- [x] Conocimiento: 44 entidades / 61 relaciones exportado (M003-CP01) y
+  verificado. Composición: M001 24/33 + H2 12/15 = **36/48 canónicos** (sin
+  cambio) + M003 8/13
 
 ## Reglas para la próxima sesión
 

@@ -1,8 +1,8 @@
 {
-  "id": "M002",
-  "titulo": "Análisis profundo de la APK oficial (H2)",
-  "fase_activa": "H2",
-  "estado": "completada",
+  "id": "M003",
+  "titulo": "Auditoría técnica correctiva independiente H1/H2",
+  "fase_activa": "auditoria-m003",
+  "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
     "N1": true,
@@ -12,17 +12,21 @@
   "restricciones_activas": [
     "Sin conexión BLE real",
     "Sin envío de comandos al dispositivo",
+    "Sin comenzar H3",
+    "Sin reescribir informes históricos ni historial remoto",
     "La APK oficial no se publica en GitHub"
   ],
   "pendiente_propietario": [
+    "Revisión y aprobación explícita de la auditoría M003 (informe: analysis/reports/MISSION-003-AUDIT-REPORT.md)",
     "Exportación de los splits completos de la app instalada (base + ABI + densidad) para el análisis Blutter de libapp.so (H3-pre, nivel N0)",
     "Autorización explícita N2 para H3 (protocolo BLE con dispositivo real); N3 por operación individual si procede"
   ],
-  "proxima_accion": "ESPERAR los entregables del propietario. Con splits: ejecutar H3-pre (Blutter sobre libapp.so, N0). Con autorización N2: iniciar H3 con enumeración GATT del dispositivo real.",
+  "proxima_accion": "ESPERAR la revisión del propietario. Tras aprobación de M003: splits -> H3-pre (Blutter, N0); autorización N2 -> H3 con dispositivo.",
   "misiones_completadas": [
     "M001 (H0+H1) — checkpoint H1-CP02",
-    "M002 (H2) — checkpoint H2-CP01"
+    "M002 (H2) — checkpoint H2-CP01",
+    "M003 (auditoría H1/H2) — checkpoint M003-CP01"
   ],
-  "actualizado": "2026-12-26T14:10:00-05:00",
+  "actualizado": "2026-12-26T13:55:00-05:00",
   "zona_horaria": "America/Havana"
 }

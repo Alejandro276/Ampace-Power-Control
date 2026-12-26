@@ -1,0 +1,535 @@
+# M003 — Matriz A del pliego: 6 pruebas obligatorias del bootstrap
+Origen bare: réplica exacta del repositorio (HEAD verificado antes de la matriz).
+Parche intermedio necesario: la PRIMERA pasada de la matriz detectó que 'grep -v'
+con entrada vacía mataba el bootstrap en árbol limpio (commit 96f8439) — prueba
+de que la matriz ejercita de verdad; tras el parche se re-ejecutó TODO.
+
+
+===== A1: clon limpio y actualizado -> continuar (exit 0, sin re-clonar) =====
+[bootstrap] Paso 1: ejecutando desde el clon existente: /tmp/m003-auditA/t1
+[bootstrap] Paso 2: rama=main sha_local=96f8439a0664c12821243e5b844a13bf5188f97d sha_remoto=96f8439a0664c12821243e5b844a13bf5188f97d
+[bootstrap] Pasos 3-4: árbol de trabajo limpio; documentación y estado en operational-state/
+[bootstrap] Pasos 3-4: integridad verificada (status limpio + git fsck OK)
+[bootstrap] Paso 5: creando venv (.venv)...
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+[bootstrap] Paso 5: dependencias Python satisfechas (requirements.txt + ampace-core editable)
+[bootstrap] Paso 6: jadx 1.5.7 ya presente y verificado
+[bootstrap] Paso 6: apktool 3.0.3 ya presente y verificado
+[bootstrap] Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T18:47:55.614897+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "sha256 ec4c6f8d860f95e7...",
+      "actual": "AUSENTE: re-suministrar por canal privado (ver APK-METADATA.md)",
+      "estado": "WARN",
+      "nota": ""
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 11,
+    "warn": 1,
+    "fail": 0
+  }
+}
+[bootstrap] Paso 8: validación de entorno OK (detalles en operational-state/LAST_VALIDATION.json)
+=== ESTADO OPERATIVO RECUPERADO ===
+fase activa       : H2
+tarea             : M002 -> completada
+último checkpoint : H2-CP01 (commit 7b288b1d4669)
+SHA remoto        : True
+autorizaciones    : N0=True N1=True N2=False N3=False
+siguiente acción  : ESPERAR: (1) splits completos del propietario -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual.
+[bootstrap] Bootstrap completado (10/10 pasos). Reglas del agente: AGENTS.md | Recuperación: docs/recovery-protocol.md
+>> APROBADO: exit 0
+>> APROBADO: usó el clon existente (no re-clonó)
+>> APROBADO: fsck verificado
+
+===== A6: segunda ejecución consecutiva (idempotencia) =====
+[bootstrap] Paso 1: ejecutando desde el clon existente: /tmp/m003-auditA/t1
+[bootstrap] Paso 2: rama=main sha_local=96f8439a0664c12821243e5b844a13bf5188f97d sha_remoto=96f8439a0664c12821243e5b844a13bf5188f97d
+[bootstrap] Pasos 3-4: árbol de trabajo limpio; documentación y estado en operational-state/
+[bootstrap] Pasos 3-4: integridad verificada (status limpio + git fsck OK)
+[bootstrap] Paso 5: dependencias Python satisfechas (requirements.txt + ampace-core editable)
+[bootstrap] Paso 6: jadx 1.5.7 ya presente y verificado
+[bootstrap] Paso 6: apktool 3.0.3 ya presente y verificado
+[bootstrap] Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T18:48:02.097135+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "sha256 ec4c6f8d860f95e7...",
+      "actual": "AUSENTE: re-suministrar por canal privado (ver APK-METADATA.md)",
+      "estado": "WARN",
+      "nota": ""
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 11,
+    "warn": 1,
+    "fail": 0
+  }
+}
+[bootstrap] Paso 8: validación de entorno OK (detalles en operational-state/LAST_VALIDATION.json)
+=== ESTADO OPERATIVO RECUPERADO ===
+fase activa       : H2
+tarea             : M002 -> completada
+último checkpoint : H2-CP01 (commit 7b288b1d4669)
+SHA remoto        : True
+autorizaciones    : N0=True N1=True N2=False N3=False
+siguiente acción  : ESPERAR: (1) splits completos del propietario -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual.
+[bootstrap] Bootstrap completado (10/10 pasos). Reglas del agente: AGENTS.md | Recuperación: docs/recovery-protocol.md
+>> APROBADO: exit 0
+>> APROBADO: venv no recreado
+>> APROBADO: sin reinstalaciones
+>> APROBADO: jadx/apktool no re-descargados
+
+===== A2: remoto adelantado -> pull --ff-only + verificación =====
+[bootstrap] Paso 1: ejecutando desde el clon existente: /tmp/m003-auditA/t2
+[bootstrap] Paso 2: rama=main sha_local=96f8439a0664c12821243e5b844a13bf5188f97d sha_remoto=42b73a4dfae004bf8ba9b050d7cd6b41e960da20
+[bootstrap] Paso 2: remoto adelantado -> git pull --ff-only (no destructivo)...
+[bootstrap] Paso 2: actualizado y VERIFICADO: HEAD == 42b73a4dfae004bf8ba9b050d7cd6b41e960da20
+[bootstrap] Pasos 3-4: árbol de trabajo limpio; documentación y estado en operational-state/
+[bootstrap] Pasos 3-4: integridad verificada (status limpio + git fsck OK)
+[bootstrap] Paso 5: creando venv (.venv)...
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+[bootstrap] Paso 5: dependencias Python satisfechas (requirements.txt + ampace-core editable)
+[bootstrap] Paso 6: jadx 1.5.7 ya presente y verificado
+[bootstrap] Paso 6: apktool 3.0.3 ya presente y verificado
+[bootstrap] Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T18:48:09.052443+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "sha256 ec4c6f8d860f95e7...",
+      "actual": "AUSENTE: re-suministrar por canal privado (ver APK-METADATA.md)",
+      "estado": "WARN",
+      "nota": ""
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 11,
+    "warn": 1,
+    "fail": 0
+  }
+}
+[bootstrap] Paso 8: validación de entorno OK (detalles en operational-state/LAST_VALIDATION.json)
+=== ESTADO OPERATIVO RECUPERADO ===
+fase activa       : H2
+tarea             : M002 -> completada
+último checkpoint : H2-CP01 (commit 7b288b1d4669)
+SHA remoto        : True
+autorizaciones    : N0=True N1=True N2=False N3=False
+siguiente acción  : ESPERAR: (1) splits completos del propietario -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual.
+[bootstrap] Bootstrap completado (10/10 pasos). Reglas del agente: AGENTS.md | Recuperación: docs/recovery-protocol.md
+HEAD t2: 42b73a4dfae004bf8ba9b050d7cd6b41e960da20 | remoto: 42b73a4dfae004bf8ba9b050d7cd6b41e960da20
+>> APROBADO: exit 0
+>> APROBADO: detectó remoto adelantado
+>> APROBADO: verificó HEAD == remoto
+>> APROBADO: HEAD == remoto
+
+===== A3: cambios locales -> proteger, no destruir =====
+[bootstrap] Paso 1: ejecutando desde el clon existente: /tmp/m003-auditA/t3
+[bootstrap] Paso 2: rama=main sha_local=42b73a4dfae004bf8ba9b050d7cd6b41e960da20 sha_remoto=42b73a4dfae004bf8ba9b050d7cd6b41e960da20
+[bootstrap] ADVERTENCIA: cambios locales detectados (NO se sincronizará destructivamente):
+ M README.md
+[bootstrap] ADVERTENCIA: verificación de integridad parcial: hay cambios locales; 'git status' debe ser revisado por el operador
+[bootstrap] Paso 5: creando venv (.venv)...
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+[bootstrap] Paso 5: dependencias Python satisfechas (requirements.txt + ampace-core editable)
+[bootstrap] Paso 6: jadx 1.5.7 ya presente y verificado
+[bootstrap] Paso 6: apktool 3.0.3 ya presente y verificado
+[bootstrap] Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T18:48:15.836918+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"file\": \"entities.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"sha256\", \"status\": \"OK\"}, {\"file\": \"entities.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}, {\"file\": \"edges.jsonl\", \"check\": \"conteo_lineas\", \"status\": \"OK\"}]"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "sha256 ec4c6f8d860f95e7...",
+      "actual": "AUSENTE: re-suministrar por canal privado (ver APK-METADATA.md)",
+      "estado": "WARN",
+      "nota": ""
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 11,
+    "warn": 1,
+    "fail": 0
+  }
+}
+[bootstrap] Paso 8: validación de entorno OK (detalles en operational-state/LAST_VALIDATION.json)
+=== ESTADO OPERATIVO RECUPERADO ===
+fase activa       : H2
+tarea             : M002 -> completada
+último checkpoint : H2-CP01 (commit 7b288b1d4669)
+SHA remoto        : True
+autorizaciones    : N0=True N1=True N2=False N3=False
+siguiente acción  : ESPERAR: (1) splits completos del propietario -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual.
+[bootstrap] Bootstrap completado (10/10 pasos). Reglas del agente: AGENTS.md | Recuperación: docs/recovery-protocol.md
+>> APROBADO: exit 0 (aviso, no bloqueo: remoto igual)
+>> APROBADO: avisó cambios locales
+>> APROBADO: dato local preservado
+
+===== A4: ramas divergentes -> PARAR (exit != 0, nada destruido) =====
+[bootstrap] Paso 1: ejecutando desde el clon existente: /tmp/m003-auditA/t4
+[bootstrap] Paso 2: rama=main sha_local=c9e305ae07fe81520f532a4e7aadc29a2fbf8d12 sha_remoto=5c479526ad42437173cc12def5ea03a16c666748
+[bootstrap] ERROR FATAL: RAMAS DIVERGENTES: local c9e305ae07fe81520f532a4e7aadc29a2fbf8d12 y remoto 5c479526ad42437173cc12def5ea03a16c666748 no son ancestros mutuos. Resolver manualmente (git log --oneline --graph --all; merge/rebase EXPLÍCITOS aprobados por el operador). Este bootstrap NUNCA hace reset --hard ni clean -fd.
+>> APROBADO: exit != 0 (parada correcta)
+>> APROBADO: mensaje de divergencia explícito
+>> APROBADO: commit local intacto
+
+===== A5: origen inaccesible -> FATAL, sin declarar éxito =====
+[bootstrap] Paso 1: ejecutando desde el clon existente: /tmp/m003-auditA/t5
+fatal: '/tmp/m003-auditA/ruta-que-no-existe.git' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+[bootstrap] ERROR FATAL: git fetch FALLÓ (¿red? ¿GH_TOKEN? ¿permisos?): NO se declara recuperación exitosa. Corrige el acceso a GitHub y re-ejecuta el bootstrap (es idempotente).
+>> APROBADO: exit != 0 (sin éxito declarado)
+>> APROBADO: mensaje de fetch fallido explícito
+>> APROBADO: no declaró recuperación exitosa
+
+===== RESUMEN: aprobadas=20 fallidas=0 =====
+MATRIZ A: COMPLETA (6/6 escenarios OK)

@@ -342,3 +342,32 @@ async def seed(store: KnowledgeStore, reset: bool = False) -> dict[str, Any]:
         )
 
     return {"status": "sembrado", "counts": await store.counts(), "ok": True}
+
+
+def main() -> None:
+    """Entrada por módulo (python -m ampace_knowledge.seed); equivalente a
+    `ampace-knowledge seed`. Anadido en M003: sin este guardia, ejecutar
+    `-m ampace_knowledge.seed` NO sembraba nada (trampa real detectada
+    durante la regresion)."""
+    import asyncio
+    import json
+    import sys
+    from pathlib import Path
+
+    async def run() -> dict[str, Any]:
+        root = Path(__file__).resolve().parents[3]
+        db = root / "knowledge" / "graphiti" / "db" / "ampace.relate"
+        exports = root / "knowledge" / "graphiti" / "exports"
+        store = await KnowledgeStore(db, exports).open()
+        try:
+            return await seed(store)
+        finally:
+            await store.close()
+
+    result = asyncio.run(run())
+    json.dump(result, sys.stdout, ensure_ascii=False, indent=2, default=str)
+    print()
+
+
+if __name__ == "__main__":
+    main()

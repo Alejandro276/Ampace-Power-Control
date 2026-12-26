@@ -1,6 +1,6 @@
 {
   "schema": "ampace-validation/1",
-  "generado": "2026-12-26T17:34:19.941099+00:00",
+  "generado": "2026-12-26T18:50:04.703419+00:00",
   "zona_horaria_referencia": "America/Havana",
   "perfil": "full",
   "host": "c-6b2fdddd-1463cd94-5d16edb3d601",
@@ -87,7 +87,7 @@
     {
       "nombre": "red-github",
       "esperado": "HTTP 200/403 (403 anónimo es normal)",
-      "actual": "200",
+      "actual": "403",
       "estado": "OK",
       "nota": ""
     }

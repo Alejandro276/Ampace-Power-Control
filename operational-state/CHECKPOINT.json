@@ -1,23 +1,24 @@
 {
-  "id": "H2-CP01",
+  "id": "M003-CP01",
   "fecha": "2026-12-26",
   "zona_horaria": "America/Havana",
   "rama": "main",
-  "commit": "7b288b1d4669eda759b35f3eb90b76d900301c84",
-  "nota_commit": "Patron H1-CP02: el commit de cierre contiene este CHECKPOINT; el SHA se verifico contra la API de GitHub tras el push y se consigna en el registro posterior (RECOVERY_LOG).",
-  "sha_remoto_verificado": true,
-  "fase": "H2",
-  "descripcion": "Cierre de H2 (M002): inventario completo de la APK (split base de App Bundle de Play, app Flutter — correccion ADR-003 via ADR-007), analisis de manifiesto, mecanica BLE verificada del stack flutter_reactive_ble/RxAndroidBle, bloqueo GATT documentado (UUID del dispositivo en libapp.so ausente), 6 hipotesis H2->H3, evaluacion REA (ADR-008), conocimiento ampliado a 36 entidades / 48 relaciones y exportado.",
-  "archivos_modificados": "analysis/inventory/* (inventario, listas), analysis/manifest/MANIFEST-ANALYSIS.md, analysis/ble/BLE-ESTATICO.md, analysis/flutter/FLUTTER-ANALISIS.md, analysis/reports/MISSION-002-H2-REPORT.md, knowledge/decisions/ADR-007 y ADR-008, knowledge/hypotheses/H3-hipotesis-desde-H2.md, knowledge/graphiti/exports/*, ampace-core/src/ampace_knowledge/seed_h2.py, source/official-apk/APK-METADATA.md, operational-state/*",
+  "commit": "(se consigna tras el push; ver registro posterior en operational-state/RECOVERY_LOG.md)",
+  "nota_commit": "Patron H1-CP02/H2-CP01: el commit de cierre contiene este CHECKPOINT; el SHA verificado contra la API se consigna en un registro posterior inmediato (RECOVERY_LOG).",
+  "sha_remoto_verificado": false,
+  "fase": "Auditoria M003 (correctiva H1/H2)",
+  "descripcion": "Auditoria correctiva independiente H1/H2 completada: bootstrap con sincronizacion real y paradas de seguridad (matriz A 6/6), restauracion Graphiti transaccional verificada con prevuelo y rollback real (14 pruebas del pliego B), semillas deterministas e idempotentes (defecto 48->63 reproducido y corregido), documentacion coherente con ADR-007/ADR-008 (nuevo ADR-009, re-graduacion H-H2-02/03/04), inventario reproducible versionado, higiene de secretos limpia (arbol + historial). Conocimiento: 44 entidades / 61 relaciones exportado y verificado (composicion: M001 24/33 + H2 12/15 = 36/48 canonico + M003 8/13).",
+  "archivos_modificados": "ampace-core/src/ampace_knowledge/{store,cli,seed,seed_h2,seed_m003}.py; ampace-core/tests/{test_restore_seguro,test_seeds_idempotencia}.py; bootstrap/{bootstrap.sh,bootstrap.ps1}; docs/{recovery-protocol,architecture}.md; knowledge/decisions/ADR-003 (nota estado) + ADR-009 (nuevo); knowledge/hypotheses/H3-hipotesis-desde-H2.md (re-graduacion); AGENTS.md (fila H1); analysis/inventory/{h2_inventory.py (nuevo, versionado),inventario-apk.md}; .gitignore (backups/); knowledge/graphiti/exports/* (M003-CP01); evidence/raw/* (linea base, correccion de hallazgos, matriz A, seguridad F); operational-state/*",
   "pruebas": {
-    "bootstrap_recuperacion": "10/10 pasos, exit 0; validacion 12 OK / 0 WARN / 0 FAIL",
-    "integridad_apk": "SHA-256 canonico verificado (ec4c6f8d...)",
-    "jadx": "1.5.7 OK — 1387 clases, 14 errores (R8, esperable); salida regenerable en analysis/inventory/jadx-out/",
-    "siembra_h2": "12 entidades + 15 relaciones nuevas; total 36/48",
-    "exportacion_h2_cp01": "OK — manifiesto con checkpoint_id H2-CP01; verify 4/4 OK",
-    "pytest": "5/5 OK",
-    "higiene_secretos": "sin hallazgos en el arbol versionado (verificacion por patrones)"
+    "pytest": "28/28 OK (5 originales H1 intactas + 14 pliego B + 9 pliego C)",
+    "matriz_bootstrap": "6/6 escenarios, 20/20 verificaciones (A1-A6 contra origen bare)",
+    "prevuelo_restauracion": "7 casos de rechazo con DB intacta (hash, ausente, JSONL x2, modelo, esquema, grupo, huerfanas)",
+    "transaccionalidad": "rollback real de Relate verificado empiricamente; interrupciones a mitad no dejan base parcial",
+    "idempotencia_semillas": "2a ejecucion = estado logico identico (huella canonica estable); en vivo: relaciones_nuevas=0, actualizadas=15",
+    "conteos": "M001+H2 = 36/48 exactos (canonico H2-CP01 preservado); total con M003 = 44/61",
+    "regresion": "environment-check full 12 OK / 0 WARN / 0 FAIL; inventario byte-a-byte IDENTICO; CI local (venv nuevo) 28/28 + restore + verify OK; YAML de workflows valido",
+    "higiene_secretos": "0 hallazgos en arbol e historial Git completo (patrones + valor exacto del token activo)"
   },
-  "resultado": "COMPLETADO — H2 cumple sus criterios de aceptacion (ver analysis/reports/MISSION-002-H2-REPORT.md seccion 7)",
-  "proxima_accion_autorizada": "ESPERAR: (1) splits completos del propietario -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual."
+  "resultado": "COMPLETADO — M003 cierra con los criterios del pliego (ver analysis/reports/MISSION-003-AUDIT-REPORT.md); a la espera de la prueba de recuperacion en entorno limpio desde GitHub y de la revision del propietario",
+  "proxima_accion_autorizada": "ESPERAR revision del propietario. Pendiente del propietario (sin cambio): (1) exportacion de splits completos -> H3-pre Blutter (N0); (2) autorizacion N2 -> H3 con dispositivo. N3 por operacion individual."
 }

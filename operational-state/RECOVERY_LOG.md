@@ -21,8 +21,10 @@
 | 2026-12-26 12:40 | Inicio de H2 (M002) tras la aprobación del propietario; registro de recuperación versionado (commit `219a411` verificado en remoto vía API) | OK |
 | 2026-12-26 14:10 | **Cierre de H2 (H2-CP01)**: análisis estático completo de la APK; corrección ADR-003 vía ADR-007; conocimiento ampliado a 36 entidades / 48 relaciones, exportado (H2-CP01) y verificado; pytest 5/5; informe `analysis/reports/MISSION-002-H2-REPORT.md` | OK — SHA del cierre consignado en el registro posterior |
 | 2026-12-26 14:16 | Registro posterior: commit de cierre de H2-CP01 = `7b288b1d4669eda759b35f3eb90b76d900301c84`, verificado en remoto (SHA local == SHA remoto vía API tras push) | OK — H2 CERRADA |
+| 2026-12-26 13:28* | **Recuperación de sesión para M003**: fetch + verificación (HEAD local == remoto `1be858a`, sin divergencia, árbol limpio); estado operativo leído (H2-CP01); suite ejecutada 5/5; DB 36/48 == manifiesto H2-CP01; APK re-verificada (SHA-256 canónico) | OK — evidencia: `evidence/raw/2026-12-26-m003-baseline.txt` |
+| 2026-12-26 13:55* | **Cierre de la auditoría M003 (M003-CP01)**: defectos A/B/C reproducidos y corregidos (ADR-009); matriz bootstrap 6/6; restauración transaccional 14 pruebas del pliego + rollback real probado; semillas idempotentes (36/48 canónicos preservados; total 44/61 con el conocimiento de la auditoría); pytest 28/28; validación 12 OK / 0 WARN / 0 FAIL; secretos limpios (árbol + historial); exportación M003-CP01 verificada | OK — SHA del cierre consignado en el registro posterior |
 
-\* Reloj del sandbox tras el reciclaje de sesión (UTC 17:34); la continuidad exacta
+\* Reloj del sandbox tras el reciclaje de sesión (UTC 18:xx); la continuidad exacta
 con las marcas de la sesión anterior no está garantizada.
 
 ## Notas técnicas de la prueba
