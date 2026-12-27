@@ -1,0 +1,49 @@
+=== M005-B NATIVAS Y ACTIVOS FLUTTER (cobertura total) ===
+  base.apk: 529 entradas inspeccionadas
+    ABI en este APK: ninguna
+    [AUSENTE]    libapp.so (en este APK)
+    [AUSENTE]    libflutter.so (en este APK)
+    flutter_assets: 196 entradas (35916367 bytes)
+  split_config.arm64_v8a.apk: 13 entradas inspeccionadas
+    ABI en este APK: ['arm64-v8a']
+      lib/arm64-v8a/libapp.so (10486688 bytes)
+      lib/arm64-v8a/libc++_shared.so (1304848 bytes)
+      lib/arm64-v8a/libdatastore_shared_counter.so (7112 bytes)
+      lib/arm64-v8a/libflutter.so (11057968 bytes)
+      lib/arm64-v8a/libjniPdfium.so (29488 bytes)
+      lib/arm64-v8a/libmodft2.so (752992 bytes)
+      lib/arm64-v8a/libmodpdfium.so (4844960 bytes)
+      lib/arm64-v8a/libmodpng.so (249344 bytes)
+    [ENCONTRADO] libapp.so: lib/arm64-v8a/libapp.so | 10486688 bytes | sha256=689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372
+    [ENCONTRADO] libflutter.so: lib/arm64-v8a/libflutter.so | 11057968 bytes | sha256=ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b
+    flutter_assets: 0 entradas (0 bytes)
+  split_config.en.apk: 6 entradas inspeccionadas
+    ABI en este APK: ninguna
+    [AUSENTE]    libapp.so (en este APK)
+    [AUSENTE]    libflutter.so (en este APK)
+    flutter_assets: 0 entradas (0 bytes)
+  split_config.es.apk: 6 entradas inspeccionadas
+    ABI en este APK: ninguna
+    [AUSENTE]    libapp.so (en este APK)
+    [AUSENTE]    libflutter.so (en este APK)
+    flutter_assets: 0 entradas (0 bytes)
+  split_config.xhdpi.apk: 40 entradas inspeccionadas
+    ABI en este APK: ninguna
+    [AUSENTE]    libapp.so (en este APK)
+    [AUSENTE]    libflutter.so (en este APK)
+    flutter_assets: 0 entradas (0 bytes)
+  Ampace Andes.apk: 529 entradas inspeccionadas
+    ABI en este APK: ninguna
+    [AUSENTE]    libapp.so (en este APK)
+    [AUSENTE]    libflutter.so (en este APK)
+    flutter_assets: 196 entradas (35916367 bytes)
+--- SÍNTESIS DEL CONJUNTO ---
+Cobertura: 1123 entradas en 6 APK (incluida la base histórica como control)
+ABI presentes en el conjunto: ['arm64-v8a']
+libapp.so: ENCONTRADO
+  → archivo: split_config.arm64_v8a.apk | ruta interna: lib/arm64-v8a/libapp.so | 10486688 bytes
+    sha256: 689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372
+libflutter.so: ENCONTRADO
+  → archivo: split_config.arm64_v8a.apk | ruta interna: lib/arm64-v8a/libflutter.so | 11057968 bytes
+    sha256: ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b
+Resultado JSON: analysis/splits/results/m005b-nativas.json

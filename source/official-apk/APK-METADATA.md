@@ -53,7 +53,38 @@ de la app, corrupción en la transferencia, etc.). Si el propietario suministra 
 versión nueva de forma intencional, se registra aquí con su nuevo hash y se crea
 una entrada de cambio de interpretación en `knowledge/hypotheses/`.
 
+## Splits de la instalación oficial recibidos (M005-B, 2026-12-26/27)
+
+Exportación de la instalación oficial del propietario (APK Extractor, Samsung),
+recibida como `Ampace Andes-1.3.16-split-apks.zip` (42 101 978 bytes, SHA-256
+`fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40`). Copia de
+trabajo en `source/official-apk/splits/` (ignorada por git junto con
+`source/official-apk/*.zip`). Validación completa y reproducible:
+`analysis/splits/` + informe
+`analysis/reports/MISSION-005-SPLIT-ACQUISITION-REPORT.md`.
+
+| Archivo | SHA-256 | Split (manifiesto) |
+|---|---|---|
+| `base.apk` | `ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2` — **idéntico al histórico** | base |
+| `split_config.arm64_v8a.apk` | `ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290` | `config.arm64_v8a` (ABI) |
+| `split_config.en.apk` | `51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a` | `config.en` (idioma) |
+| `split_config.es.apk` | `c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717` | `config.es` (idioma) |
+| `split_config.xhdpi.apk` | `583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed` | `config.xhdpi` (densidad) |
+
+Paquete `com.ampacepower.portable`, versionCode 1116 (base: 1.3.16). Firma
+coherente en todo el conjunto (v2/v3 en todos; v1 JAR de bundletool solo en
+splits): certificado común SHA-256
+`B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE`
+(Google Play App Signing, RSA-4096). **`libapp.so` ENCONTRADO** en
+`lib/arm64-v8a/` del split ABI (10 486 688 bytes, SHA-256
+`689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372`) junto a
+`libflutter.so` y 6 bibliotecas nativas más.
+
 ## Pendiente del propietario (desde H2)
+
+> **RESUELTO EN M005-B**: la exportación completa solicitada abajo fue
+> suministrada y validada (ver sección anterior). Este texto se conserva como
+> historial.
 
 Para completar el análisis estático del protocolo BLE se solicita la **exportación
 completa de la app instalada** (base + splits ABI/densidad), p. ej.

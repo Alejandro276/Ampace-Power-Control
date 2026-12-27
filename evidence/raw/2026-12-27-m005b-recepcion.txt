@@ -1,0 +1,22 @@
+=== M005-B RECEPCION ===
+ZIP original : Ampace Andes-1.3.16-split-apks.zip
+Tamaño       : 42101978 bytes
+SHA-256      : fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40
+Recepción    : 2026-12-26T20:11:00-05:00 (America/Havana)
+Procedencia  : Exportacion de la instalacion oficial de Ampace Andes desde el dispositivo Android del propietario (Samsung), generada con APK Extractor
+Entradas     : 6 | descomprimido total: 60801760 bytes
+CRC integral : OK
+Inspección   : ACEPTADA
+  [EXTRAÍDO] base.apk: 31885316 bytes, sha256=ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2
+  [EXTRAÍDO] split_config.arm64_v8a.apk: 28808119 bytes, sha256=ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290
+  [EXTRAÍDO] split_config.en.apk: 33177 bytes, sha256=51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a
+  [EXTRAÍDO] split_config.es.apk: 24985 bytes, sha256=c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717
+  [EXTRAÍDO] split_config.xhdpi.apk: 49009 bytes, sha256=583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed
+  [EXTRAÍDO] manifest.json: 1154 bytes, sha256=9c7750d8ac3ef3f4193c12902edc2605696222ab238ab37a6c4ff343be00b44e
+  base.apk vs histórico: COINCIDE (canónico ec4c6f8d860f95e7…)
+  verificado vs manifiesto del extractor: base.apk OK
+  verificado vs manifiesto del extractor: split_config.arm64_v8a.apk OK
+  verificado vs manifiesto del extractor: split_config.en.apk OK
+  verificado vs manifiesto del extractor: split_config.es.apk OK
+  verificado vs manifiesto del extractor: split_config.xhdpi.apk OK
+Resultado JSON: analysis/splits/results/m005b-recepcion.json

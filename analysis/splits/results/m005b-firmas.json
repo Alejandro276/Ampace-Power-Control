@@ -1,0 +1,923 @@
+{
+  "mision": "M005-B",
+  "paso": "firmas",
+  "generado": {
+    "utc": "2026-12-27T01:25:32+00:00",
+    "habana": "2026-12-26T20:25:32-05:00"
+  },
+  "apks": [
+    {
+      "archivo": "base.apk",
+      "tamano": 31885316,
+      "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "bloque_firma": {
+        "presente": true,
+        "pares": [
+          {
+            "id": "0x7109871a",
+            "nombre": "APK Signature Scheme v2",
+            "longitud": 2626
+          },
+          {
+            "id": "0xf05368c0",
+            "nombre": "APK Signature Scheme v3",
+            "longitud": 2626
+          },
+          {
+            "id": "0x6dff800d",
+            "nombre": "bloque Source Stamp (sello de origen; verificado como tal en la documentacion publica de apksig/SourceStampVerifier)",
+            "longitud": 3061
+          },
+          {
+            "id": "0x2146444e",
+            "nombre": "dependency info (solo registrado, no interpretado)",
+            "longitud": 3836
+          },
+          {
+            "id": "0x42726577",
+            "nombre": "relleno de verity (padding)",
+            "longitud": 67
+          }
+        ]
+      },
+      "v2": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "atributos_adicionales": [
+              {
+                "id": "0xbeeff00d",
+                "nombre": "proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)",
+                "longitud": 8,
+                "valor_hex": "03000000"
+              }
+            ],
+            "cola_tras_campos_documentados": {
+              "longitud": 4,
+              "hex": "00000000",
+              "nota": "bytes tras los 3 campos documentados de la especificacion v2; registrados sin interpretar"
+            },
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v3": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "minSDK_firmante": 24,
+            "maxSDK_firmante": 2147483647,
+            "minSDK_en_signed_data": 24,
+            "maxSDK_en_signed_data": 2147483647,
+            "sdk_coincide_signed_data": true,
+            "atributos_adicionales": [],
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v1": {
+        "presente": false,
+        "resumen_metainf": {
+          "total_entradas_metainf": 65,
+          "archivos_de_firma_jar": [],
+          "muestra_primeros_10": [
+            "META-INF/androidx.activity_activity-ktx.version",
+            "META-INF/androidx.activity_activity.version",
+            "META-INF/androidx.annotation_annotation-experimental.version",
+            "META-INF/androidx.appcompat_appcompat-resources.version",
+            "META-INF/androidx.appcompat_appcompat.version",
+            "META-INF/androidx.arch.core_core-runtime.version",
+            "META-INF/androidx.asynclayoutinflater_asynclayoutinflater.version",
+            "META-INF/androidx.browser_browser.version",
+            "META-INF/androidx.coordinatorlayout_coordinatorlayout.version",
+            "META-INF/androidx.core_core-ktx.version"
+          ]
+        },
+        "manifiesto_v1": false,
+        "nota": "sin entradas META-INF/*.RSA|DSA|EC: firma v1 ausente en este APK"
+      },
+      "contraste_triple": {
+        "huellas_v2": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v1_keytool": [],
+        "v2_vs_v3_iguales": true,
+        "v1_vs_v2_iguales": null
+      }
+    },
+    {
+      "archivo": "split_config.arm64_v8a.apk",
+      "tamano": 28808119,
+      "sha256": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
+      "bloque_firma": {
+        "presente": true,
+        "pares": [
+          {
+            "id": "0x7109871a",
+            "nombre": "APK Signature Scheme v2",
+            "longitud": 2626
+          },
+          {
+            "id": "0xf05368c0",
+            "nombre": "APK Signature Scheme v3",
+            "longitud": 2626
+          },
+          {
+            "id": "0x6dff800d",
+            "nombre": "bloque Source Stamp (sello de origen; verificado como tal en la documentacion publica de apksig/SourceStampVerifier)",
+            "longitud": 3597
+          },
+          {
+            "id": "0x42726577",
+            "nombre": "relleno de verity (padding)",
+            "longitud": 3375
+          }
+        ]
+      },
+      "v2": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "atributos_adicionales": [
+              {
+                "id": "0xbeeff00d",
+                "nombre": "proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)",
+                "longitud": 8,
+                "valor_hex": "03000000"
+              }
+            ],
+            "cola_tras_campos_documentados": {
+              "longitud": 4,
+              "hex": "00000000",
+              "nota": "bytes tras los 3 campos documentados de la especificacion v2; registrados sin interpretar"
+            },
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v3": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "minSDK_firmante": 24,
+            "maxSDK_firmante": 2147483647,
+            "minSDK_en_signed_data": 24,
+            "maxSDK_en_signed_data": 2147483647,
+            "sdk_coincide_signed_data": true,
+            "atributos_adicionales": [],
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v1": {
+        "presente": true,
+        "resumen_metainf": {
+          "total_entradas_metainf": 3,
+          "archivos_de_firma_jar": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ],
+          "muestra_primeros_10": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ]
+        },
+        "manifiesto_v1": true,
+        "bloques_pkcs7": [
+          "META-INF/BNDLTOOL.RSA"
+        ],
+        "certificados": [
+          {
+            "bloque": "META-INF/BNDLTOOL.RSA",
+            "propietario": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "emisor": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "serial": [
+              "581e85a3969f9ef7829b2b01fba9320d5985bd40"
+            ],
+            "validez": [
+              "Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053"
+            ],
+            "huellas_sha256_keytool": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "huellas_normalizadas_minusculas": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "salida_keytool": "Owner: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nIssuer: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nSerial number: 581e85a3969f9ef7829b2b01fba9320d5985bd40\nValid from: Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053\nCertificate fingerprints:\n\t SHA1: A5:05:0C:6C:95:F7:2D:8B:52:C6:5A:A3:EA:D8:FD:78:C4:83:94:3A\n\t SHA256: B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE\nSignature algorithm name: SHA256withRSA\nSubject Public Key Algorithm: 4096-bit RSA key\nVersion: 3\n\nExtensions: \n\n#1: ObjectId: 2.5.29.19 Criticality=false\nBasicConstraints:[\n  CA:true\n  PathLen: no limit\n]\n\n"
+          }
+        ]
+      },
+      "contraste_triple": {
+        "huellas_v2": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v2_vs_v3_iguales": true,
+        "v1_vs_v2_iguales": true
+      }
+    },
+    {
+      "archivo": "split_config.en.apk",
+      "tamano": 33177,
+      "sha256": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
+      "bloque_firma": {
+        "presente": true,
+        "pares": [
+          {
+            "id": "0x7109871a",
+            "nombre": "APK Signature Scheme v2",
+            "longitud": 2626
+          },
+          {
+            "id": "0xf05368c0",
+            "nombre": "APK Signature Scheme v3",
+            "longitud": 2626
+          },
+          {
+            "id": "0x6dff800d",
+            "nombre": "bloque Source Stamp (sello de origen; verificado como tal en la documentacion publica de apksig/SourceStampVerifier)",
+            "longitud": 3597
+          },
+          {
+            "id": "0x42726577",
+            "nombre": "relleno de verity (padding)",
+            "longitud": 3375
+          }
+        ]
+      },
+      "v2": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "atributos_adicionales": [
+              {
+                "id": "0xbeeff00d",
+                "nombre": "proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)",
+                "longitud": 8,
+                "valor_hex": "03000000"
+              }
+            ],
+            "cola_tras_campos_documentados": {
+              "longitud": 4,
+              "hex": "00000000",
+              "nota": "bytes tras los 3 campos documentados de la especificacion v2; registrados sin interpretar"
+            },
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v3": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "minSDK_firmante": 24,
+            "maxSDK_firmante": 2147483647,
+            "minSDK_en_signed_data": 24,
+            "maxSDK_en_signed_data": 2147483647,
+            "sdk_coincide_signed_data": true,
+            "atributos_adicionales": [],
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v1": {
+        "presente": true,
+        "resumen_metainf": {
+          "total_entradas_metainf": 3,
+          "archivos_de_firma_jar": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ],
+          "muestra_primeros_10": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ]
+        },
+        "manifiesto_v1": true,
+        "bloques_pkcs7": [
+          "META-INF/BNDLTOOL.RSA"
+        ],
+        "certificados": [
+          {
+            "bloque": "META-INF/BNDLTOOL.RSA",
+            "propietario": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "emisor": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "serial": [
+              "581e85a3969f9ef7829b2b01fba9320d5985bd40"
+            ],
+            "validez": [
+              "Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053"
+            ],
+            "huellas_sha256_keytool": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "huellas_normalizadas_minusculas": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "salida_keytool": "Owner: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nIssuer: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nSerial number: 581e85a3969f9ef7829b2b01fba9320d5985bd40\nValid from: Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053\nCertificate fingerprints:\n\t SHA1: A5:05:0C:6C:95:F7:2D:8B:52:C6:5A:A3:EA:D8:FD:78:C4:83:94:3A\n\t SHA256: B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE\nSignature algorithm name: SHA256withRSA\nSubject Public Key Algorithm: 4096-bit RSA key\nVersion: 3\n\nExtensions: \n\n#1: ObjectId: 2.5.29.19 Criticality=false\nBasicConstraints:[\n  CA:true\n  PathLen: no limit\n]\n\n"
+          }
+        ]
+      },
+      "contraste_triple": {
+        "huellas_v2": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v2_vs_v3_iguales": true,
+        "v1_vs_v2_iguales": true
+      }
+    },
+    {
+      "archivo": "split_config.es.apk",
+      "tamano": 24985,
+      "sha256": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
+      "bloque_firma": {
+        "presente": true,
+        "pares": [
+          {
+            "id": "0x7109871a",
+            "nombre": "APK Signature Scheme v2",
+            "longitud": 2626
+          },
+          {
+            "id": "0xf05368c0",
+            "nombre": "APK Signature Scheme v3",
+            "longitud": 2626
+          },
+          {
+            "id": "0x6dff800d",
+            "nombre": "bloque Source Stamp (sello de origen; verificado como tal en la documentacion publica de apksig/SourceStampVerifier)",
+            "longitud": 3597
+          },
+          {
+            "id": "0x42726577",
+            "nombre": "relleno de verity (padding)",
+            "longitud": 3375
+          }
+        ]
+      },
+      "v2": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "atributos_adicionales": [
+              {
+                "id": "0xbeeff00d",
+                "nombre": "proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)",
+                "longitud": 8,
+                "valor_hex": "03000000"
+              }
+            ],
+            "cola_tras_campos_documentados": {
+              "longitud": 4,
+              "hex": "00000000",
+              "nota": "bytes tras los 3 campos documentados de la especificacion v2; registrados sin interpretar"
+            },
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v3": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "minSDK_firmante": 24,
+            "maxSDK_firmante": 2147483647,
+            "minSDK_en_signed_data": 24,
+            "maxSDK_en_signed_data": 2147483647,
+            "sdk_coincide_signed_data": true,
+            "atributos_adicionales": [],
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v1": {
+        "presente": true,
+        "resumen_metainf": {
+          "total_entradas_metainf": 3,
+          "archivos_de_firma_jar": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ],
+          "muestra_primeros_10": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ]
+        },
+        "manifiesto_v1": true,
+        "bloques_pkcs7": [
+          "META-INF/BNDLTOOL.RSA"
+        ],
+        "certificados": [
+          {
+            "bloque": "META-INF/BNDLTOOL.RSA",
+            "propietario": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "emisor": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "serial": [
+              "581e85a3969f9ef7829b2b01fba9320d5985bd40"
+            ],
+            "validez": [
+              "Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053"
+            ],
+            "huellas_sha256_keytool": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "huellas_normalizadas_minusculas": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "salida_keytool": "Owner: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nIssuer: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nSerial number: 581e85a3969f9ef7829b2b01fba9320d5985bd40\nValid from: Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053\nCertificate fingerprints:\n\t SHA1: A5:05:0C:6C:95:F7:2D:8B:52:C6:5A:A3:EA:D8:FD:78:C4:83:94:3A\n\t SHA256: B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE\nSignature algorithm name: SHA256withRSA\nSubject Public Key Algorithm: 4096-bit RSA key\nVersion: 3\n\nExtensions: \n\n#1: ObjectId: 2.5.29.19 Criticality=false\nBasicConstraints:[\n  CA:true\n  PathLen: no limit\n]\n\n"
+          }
+        ]
+      },
+      "contraste_triple": {
+        "huellas_v2": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v2_vs_v3_iguales": true,
+        "v1_vs_v2_iguales": true
+      }
+    },
+    {
+      "archivo": "split_config.xhdpi.apk",
+      "tamano": 49009,
+      "sha256": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed",
+      "bloque_firma": {
+        "presente": true,
+        "pares": [
+          {
+            "id": "0x7109871a",
+            "nombre": "APK Signature Scheme v2",
+            "longitud": 2626
+          },
+          {
+            "id": "0xf05368c0",
+            "nombre": "APK Signature Scheme v3",
+            "longitud": 2626
+          },
+          {
+            "id": "0x6dff800d",
+            "nombre": "bloque Source Stamp (sello de origen; verificado como tal en la documentacion publica de apksig/SourceStampVerifier)",
+            "longitud": 3597
+          },
+          {
+            "id": "0x42726577",
+            "nombre": "relleno de verity (padding)",
+            "longitud": 3375
+          }
+        ]
+      },
+      "v2": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "atributos_adicionales": [
+              {
+                "id": "0xbeeff00d",
+                "nombre": "proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)",
+                "longitud": 8,
+                "valor_hex": "03000000"
+              }
+            ],
+            "cola_tras_campos_documentados": {
+              "longitud": 4,
+              "hex": "00000000",
+              "nota": "bytes tras los 3 campos documentados de la especificacion v2; registrados sin interpretar"
+            },
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v3": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "minSDK_firmante": 24,
+            "maxSDK_firmante": 2147483647,
+            "minSDK_en_signed_data": 24,
+            "maxSDK_en_signed_data": 2147483647,
+            "sdk_coincide_signed_data": true,
+            "atributos_adicionales": [],
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v1": {
+        "presente": true,
+        "resumen_metainf": {
+          "total_entradas_metainf": 3,
+          "archivos_de_firma_jar": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ],
+          "muestra_primeros_10": [
+            "META-INF/BNDLTOOL.RSA",
+            "META-INF/BNDLTOOL.SF",
+            "META-INF/MANIFEST.MF"
+          ]
+        },
+        "manifiesto_v1": true,
+        "bloques_pkcs7": [
+          "META-INF/BNDLTOOL.RSA"
+        ],
+        "certificados": [
+          {
+            "bloque": "META-INF/BNDLTOOL.RSA",
+            "propietario": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "emisor": [
+              "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US"
+            ],
+            "serial": [
+              "581e85a3969f9ef7829b2b01fba9320d5985bd40"
+            ],
+            "validez": [
+              "Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053"
+            ],
+            "huellas_sha256_keytool": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "huellas_normalizadas_minusculas": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "salida_keytool": "Owner: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nIssuer: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nSerial number: 581e85a3969f9ef7829b2b01fba9320d5985bd40\nValid from: Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053\nCertificate fingerprints:\n\t SHA1: A5:05:0C:6C:95:F7:2D:8B:52:C6:5A:A3:EA:D8:FD:78:C4:83:94:3A\n\t SHA256: B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE\nSignature algorithm name: SHA256withRSA\nSubject Public Key Algorithm: 4096-bit RSA key\nVersion: 3\n\nExtensions: \n\n#1: ObjectId: 2.5.29.19 Criticality=false\nBasicConstraints:[\n  CA:true\n  PathLen: no limit\n]\n\n"
+          }
+        ]
+      },
+      "contraste_triple": {
+        "huellas_v2": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v2_vs_v3_iguales": true,
+        "v1_vs_v2_iguales": true
+      }
+    },
+    {
+      "archivo": "Ampace Andes.apk",
+      "tamano": 31885316,
+      "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "bloque_firma": {
+        "presente": true,
+        "pares": [
+          {
+            "id": "0x7109871a",
+            "nombre": "APK Signature Scheme v2",
+            "longitud": 2626
+          },
+          {
+            "id": "0xf05368c0",
+            "nombre": "APK Signature Scheme v3",
+            "longitud": 2626
+          },
+          {
+            "id": "0x6dff800d",
+            "nombre": "bloque Source Stamp (sello de origen; verificado como tal en la documentacion publica de apksig/SourceStampVerifier)",
+            "longitud": 3061
+          },
+          {
+            "id": "0x2146444e",
+            "nombre": "dependency info (solo registrado, no interpretado)",
+            "longitud": 3836
+          },
+          {
+            "id": "0x42726577",
+            "nombre": "relleno de verity (padding)",
+            "longitud": 67
+          }
+        ]
+      },
+      "v2": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "atributos_adicionales": [
+              {
+                "id": "0xbeeff00d",
+                "nombre": "proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)",
+                "longitud": 8,
+                "valor_hex": "03000000"
+              }
+            ],
+            "cola_tras_campos_documentados": {
+              "longitud": 4,
+              "hex": "00000000",
+              "nota": "bytes tras los 3 campos documentados de la especificacion v2; registrados sin interpretar"
+            },
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v3": {
+        "presente": true,
+        "firmantes": [
+          {
+            "certificados_sha256": [
+              "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+            ],
+            "huellas_sha256_colon": [
+              "B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE"
+            ],
+            "algoritmos_digest": [
+              {
+                "algoritmo": "0x00000104",
+                "longitud_resumen": 64
+              }
+            ],
+            "minSDK_firmante": 24,
+            "maxSDK_firmante": 2147483647,
+            "minSDK_en_signed_data": 24,
+            "maxSDK_en_signed_data": 2147483647,
+            "sdk_coincide_signed_data": true,
+            "atributos_adicionales": [],
+            "algoritmos_firma": [
+              "0x00000104"
+            ],
+            "clave_publica_sha256": "3eef1c6e845f9bc109a413618f7d6d5f354c47412b9a6b36e186fe61cc1bf6a6",
+            "clave_publica_bytes": 550
+          }
+        ]
+      },
+      "v1": {
+        "presente": false,
+        "resumen_metainf": {
+          "total_entradas_metainf": 65,
+          "archivos_de_firma_jar": [],
+          "muestra_primeros_10": [
+            "META-INF/androidx.activity_activity-ktx.version",
+            "META-INF/androidx.activity_activity.version",
+            "META-INF/androidx.annotation_annotation-experimental.version",
+            "META-INF/androidx.appcompat_appcompat-resources.version",
+            "META-INF/androidx.appcompat_appcompat.version",
+            "META-INF/androidx.arch.core_core-runtime.version",
+            "META-INF/androidx.asynclayoutinflater_asynclayoutinflater.version",
+            "META-INF/androidx.browser_browser.version",
+            "META-INF/androidx.coordinatorlayout_coordinatorlayout.version",
+            "META-INF/androidx.core_core-ktx.version"
+          ]
+        },
+        "manifiesto_v1": false,
+        "nota": "sin entradas META-INF/*.RSA|DSA|EC: firma v1 ausente en este APK"
+      },
+      "contraste_triple": {
+        "huellas_v2": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_v1_keytool": [],
+        "v2_vs_v3_iguales": true,
+        "v1_vs_v2_iguales": null
+      }
+    }
+  ],
+  "coherencia_conjunto": {
+    "huella_por_apk": {
+      "base.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.arm64_v8a.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.en.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.es.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.xhdpi.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "Ampace Andes.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ]
+    },
+    "misma_huella_en_todo_el_conjunto": true,
+    "huellas_distintas": [
+      "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+    ]
+  },
+  "detalle_certificado_base": {
+    "keytool_printcert_base": "Owner: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nIssuer: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US\nSerial number: 581e85a3969f9ef7829b2b01fba9320d5985bd40\nValid from: Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053\nCertificate fingerprints:\n\t SHA1: A5:05:0C:6C:95:F7:2D:8B:52:C6:5A:A3:EA:D8:FD:78:C4:83:94:3A\n\t SHA256: B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE\nSignature algorithm name: SHA256withRSA\nSubject Public Key Algorithm: 4096-bit RSA key\nVersion: 3\n\nExtensions: \n\n#1: ObjectId: 2.5.29.19 Criticality=false\nBasicConstraints:[\n  CA:true\n  PathLen: no limit\n]\n\n"
+  }
+}

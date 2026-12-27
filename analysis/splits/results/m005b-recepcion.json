@@ -1,0 +1,197 @@
+{
+  "mision": "M005-B",
+  "paso": "recepcion-preservacion",
+  "generado": {
+    "utc": "2026-12-27T01:11:00+00:00",
+    "habana": "2026-12-26T20:11:00-05:00"
+  },
+  "procedencia_declarada": "Exportacion de la instalacion oficial de Ampace Andes desde el dispositivo Android del propietario (Samsung), generada con APK Extractor",
+  "zip_original": {
+    "nombre": "Ampace Andes-1.3.16-split-apks.zip",
+    "ruta": "<ruta del propietario, fuera del repositorio>",
+    "tamano_bytes": 42101978,
+    "sha256": "fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40",
+    "fecha_recepcion": {
+      "utc": "2026-12-27T01:11:00+00:00",
+      "habana": "2026-12-26T20:11:00-05:00"
+    },
+    "nota": "El ZIP original se preserva sin modificar; nunca se publica en GitHub."
+  },
+  "entradas": [
+    {
+      "nombre": "base.apk",
+      "tamano": 31885316,
+      "comprimido": 29327676,
+      "crc32": "b299f0b4",
+      "metodo": "deflate",
+      "hallazgos": []
+    },
+    {
+      "nombre": "split_config.arm64_v8a.apk",
+      "tamano": 28808119,
+      "comprimido": 12724921,
+      "crc32": "74e75474",
+      "metodo": "deflate",
+      "hallazgos": []
+    },
+    {
+      "nombre": "split_config.en.apk",
+      "tamano": 33177,
+      "comprimido": 11623,
+      "crc32": "0371de6d",
+      "metodo": "deflate",
+      "hallazgos": []
+    },
+    {
+      "nombre": "split_config.es.apk",
+      "tamano": 24985,
+      "comprimido": 11028,
+      "crc32": "06610db7",
+      "metodo": "deflate",
+      "hallazgos": []
+    },
+    {
+      "nombre": "split_config.xhdpi.apk",
+      "tamano": 49009,
+      "comprimido": 25451,
+      "crc32": "498e5572",
+      "metodo": "deflate",
+      "hallazgos": []
+    },
+    {
+      "nombre": "manifest.json",
+      "tamano": 1154,
+      "comprimido": 491,
+      "crc32": "91e0d02c",
+      "metodo": "deflate",
+      "hallazgos": []
+    }
+  ],
+  "chequeos": {
+    "total_entradas": 6,
+    "total_descomprimido_bytes": 60801760,
+    "hallazgos_criticos": [],
+    "crc_invalido": null,
+    "crc_ok": true
+  },
+  "manifiesto_extractor": {
+    "formatVersion": 1,
+    "appName": "Ampace Andes",
+    "packageName": "com.ampacepower.portable",
+    "versionName": "1.3.16",
+    "versionCode": 1116,
+    "exportedAt": "2026-12-27T00:42:14.511321Z",
+    "apks": [
+      {
+        "file": "base.apk",
+        "splitName": null,
+        "bytes": 31885316,
+        "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2"
+      },
+      {
+        "file": "split_config.arm64_v8a.apk",
+        "splitName": "config.arm64_v8a",
+        "bytes": 28808119,
+        "sha256": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290"
+      },
+      {
+        "file": "split_config.en.apk",
+        "splitName": "config.en",
+        "bytes": 33177,
+        "sha256": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a"
+      },
+      {
+        "file": "split_config.es.apk",
+        "splitName": "config.es",
+        "bytes": 24985,
+        "sha256": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717"
+      },
+      {
+        "file": "split_config.xhdpi.apk",
+        "splitName": "config.xhdpi",
+        "bytes": 49009,
+        "sha256": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed"
+      }
+    ]
+  },
+  "veredicto_inspeccion": "ACEPTADA",
+  "extraccion": [
+    {
+      "nombre": "base.apk",
+      "estado": "EXTRAIDO",
+      "destino": "source/official-apk/splits/base.apk",
+      "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "tamano": 31885316,
+      "sha256_declarado_extractor": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "coincide_con_declarado": true,
+      "comparacion_historica": {
+        "sha256_canonico_historico": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+        "coincide": true,
+        "estado": "COINCIDE"
+      }
+    },
+    {
+      "nombre": "split_config.arm64_v8a.apk",
+      "estado": "EXTRAIDO",
+      "destino": "source/official-apk/splits/split_config.arm64_v8a.apk",
+      "sha256": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
+      "tamano": 28808119,
+      "sha256_declarado_extractor": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
+      "coincide_con_declarado": true
+    },
+    {
+      "nombre": "split_config.en.apk",
+      "estado": "EXTRAIDO",
+      "destino": "source/official-apk/splits/split_config.en.apk",
+      "sha256": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
+      "tamano": 33177,
+      "sha256_declarado_extractor": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
+      "coincide_con_declarado": true
+    },
+    {
+      "nombre": "split_config.es.apk",
+      "estado": "EXTRAIDO",
+      "destino": "source/official-apk/splits/split_config.es.apk",
+      "sha256": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
+      "tamano": 24985,
+      "sha256_declarado_extractor": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
+      "coincide_con_declarado": true
+    },
+    {
+      "nombre": "split_config.xhdpi.apk",
+      "estado": "EXTRAIDO",
+      "destino": "source/official-apk/splits/split_config.xhdpi.apk",
+      "sha256": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed",
+      "tamano": 49009,
+      "sha256_declarado_extractor": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed",
+      "coincide_con_declarado": true
+    },
+    {
+      "nombre": "manifest.json",
+      "estado": "EXTRAIDO",
+      "destino": "source/official-apk/splits/manifest.json",
+      "sha256": "9c7750d8ac3ef3f4193c12902edc2605696222ab238ab37a6c4ff343be00b44e",
+      "tamano": 1154
+    }
+  ],
+  "resumen": {
+    "apks_esperadas_m005b": [
+      "base.apk",
+      "split_config.arm64_v8a.apk",
+      "split_config.en.apk",
+      "split_config.es.apk",
+      "split_config.xhdpi.apk"
+    ],
+    "apks_faltantes": [],
+    "apks_recibidas": [
+      "base.apk",
+      "split_config.arm64_v8a.apk",
+      "split_config.en.apk",
+      "split_config.es.apk",
+      "split_config.xhdpi.apk"
+    ],
+    "otros_archivos": [
+      "manifest.json"
+    ]
+  }
+}

@@ -36,6 +36,15 @@ kotlin, okhttp3, protobuf y GMS. No hay clases propias de negocio
 
 ## 3. Qué se necesita para completar el análisis estático
 
+> **ACTUALIZADO EN M005-B (2026-12-26/27)**: la exportación solicitada abajo
+> YA FUE RECIBIDA Y VALIDADA. ZIP del propietario (APK Extractor, Samsung):
+> base + `split_config.arm64_v8a` (con **`libapp.so` y `libflutter.so`**),
+> `config.en`, `config.es` y `config.xhdpi`; misma distribución 1.3.16 (code
+> 1116), firma coherente. Detalle completo:
+> `analysis/reports/MISSION-005-SPLIT-ACQUISITION-REPORT.md` y
+> `source/official-apk/APK-METADATA.md`. El texto original se conserva a
+> continuación como historial del procedimiento.
+
 **Exportación completa de la app instalada** (todas las partes), cualquiera de:
 
 - Con adb (teléfono con la app instalada, depuración USB activa):
@@ -53,8 +62,8 @@ Los ficheros exportados se identifican por SHA-256 en
 
 | Pieza | Herramienta | Estado |
 |---|---|---|
-| `libapp.so` (Dart AOT) | **Blutter** (necesita versión de Dart del snapshot) | Re-adoptada por ADR-007; instalación en H3-pre |
-| `libflutter.so` | referencia para versión del motor (validar la de Blutter) | — |
+| `libapp.so` (Dart AOT) | **Blutter** (necesita versión de Dart del snapshot) | Re-adoptada por ADR-007; **material disponible desde M005-B**; instalación prevista en M006 (plan listo, NO ejecutado) |
+| `libflutter.so` | referencia para versión del motor (validar la de Blutter) | **localizado en M005-B**: `lib/arm64-v8a/libflutter.so` (11 057 968 bytes, sha256 `ccc76744…`) |
 | dex base | jadx 1.5.7 (ya hecho) | completo |
 | recursos/manifesto | apktool 3.0.3 (ya hecho) | completo |
 | Frida | instrumentación dinámica (H3+, con dispositivo) | instalada; sin dispositivo no ejecutable |

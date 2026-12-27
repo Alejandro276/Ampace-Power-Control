@@ -24,6 +24,11 @@ id_rsa*
 *.keystore
 *.jks
 
+# Splits M005-B: copias de trabajo extraídas del ZIP del propietario
+# (el ZIP original vive fuera del repositorio; nunca se publica)
+source/official-apk/splits/
+source/official-apk/*.zip
+
 # Volcados decodificados masivos (se regeneran localmente con apktool/jadx)
 analysis/manifest/decoded/
 analysis/inventory/decoded/

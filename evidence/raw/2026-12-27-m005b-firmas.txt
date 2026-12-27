@@ -1,0 +1,81 @@
+=== M005-B FIRMAS (v1 keytool + v2/v3 parser propio) ===
+  base.apk:
+    bloque de firma: presente
+    pares en el bloque: 0x7109871a, 0xf05368c0, 0x6dff800d, 0x2146444e, 0x42726577
+    v1 (JAR): AUSENTE
+    v2: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B
+      cola tras campos v2 documentados: 4 bytes (00000000…)
+      atributo 0xbeeff00d (proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)), valor=03000000
+    v3: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B minSDK=24 maxSDK=2147483647 sdk_coincide_signed_data=True
+    v2 == v3: True
+  split_config.arm64_v8a.apk:
+    bloque de firma: presente
+    pares en el bloque: 0x7109871a, 0xf05368c0, 0x6dff800d, 0x42726577
+    v1 (JAR): presente
+    v2: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B
+      cola tras campos v2 documentados: 4 bytes (00000000…)
+      atributo 0xbeeff00d (proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)), valor=03000000
+    v3: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B minSDK=24 maxSDK=2147483647 sdk_coincide_signed_data=True
+    v2 == v3: True
+    v1(keytool) == v2(parser): True
+  split_config.en.apk:
+    bloque de firma: presente
+    pares en el bloque: 0x7109871a, 0xf05368c0, 0x6dff800d, 0x42726577
+    v1 (JAR): presente
+    v2: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B
+      cola tras campos v2 documentados: 4 bytes (00000000…)
+      atributo 0xbeeff00d (proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)), valor=03000000
+    v3: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B minSDK=24 maxSDK=2147483647 sdk_coincide_signed_data=True
+    v2 == v3: True
+    v1(keytool) == v2(parser): True
+  split_config.es.apk:
+    bloque de firma: presente
+    pares en el bloque: 0x7109871a, 0xf05368c0, 0x6dff800d, 0x42726577
+    v1 (JAR): presente
+    v2: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B
+      cola tras campos v2 documentados: 4 bytes (00000000…)
+      atributo 0xbeeff00d (proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)), valor=03000000
+    v3: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B minSDK=24 maxSDK=2147483647 sdk_coincide_signed_data=True
+    v2 == v3: True
+    v1(keytool) == v2(parser): True
+  split_config.xhdpi.apk:
+    bloque de firma: presente
+    pares en el bloque: 0x7109871a, 0xf05368c0, 0x6dff800d, 0x42726577
+    v1 (JAR): presente
+    v2: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B
+      cola tras campos v2 documentados: 4 bytes (00000000…)
+      atributo 0xbeeff00d (proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)), valor=03000000
+    v3: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B minSDK=24 maxSDK=2147483647 sdk_coincide_signed_data=True
+    v2 == v3: True
+    v1(keytool) == v2(parser): True
+  Ampace Andes.apk:
+    bloque de firma: presente
+    pares en el bloque: 0x7109871a, 0xf05368c0, 0x6dff800d, 0x2146444e, 0x42726577
+    v1 (JAR): AUSENTE
+    v2: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B
+      cola tras campos v2 documentados: 4 bytes (00000000…)
+      atributo 0xbeeff00d (proteccion contra stripping (STRIPPING_PROTECTION, verificador AOSP)), valor=03000000
+    v3: 1 firmante(s), cert huella B9:6E:6E:A1:41:F3:59:2D:…, algs firma ['0x00000104'], pubkey 550B minSDK=24 maxSDK=2147483647 sdk_coincide_signed_data=True
+    v2 == v3: True
+Coherencia del conjunto: misma huella en todos los APK = True
+  huella SHA-256 del certificado: b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae
+--- keytool -printcert (certificado de la base, extraído del bloque v2) ---
+Owner: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
+Issuer: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
+Serial number: 581e85a3969f9ef7829b2b01fba9320d5985bd40
+Valid from: Mon May 22 03:04:32 UTC 2023 until: Thu May 22 03:04:32 UTC 2053
+Certificate fingerprints:
+	 SHA1: A5:05:0C:6C:95:F7:2D:8B:52:C6:5A:A3:EA:D8:FD:78:C4:83:94:3A
+	 SHA256: B9:6E:6E:A1:41:F3:59:2D:60:A2:DC:61:E8:54:4E:F9:8C:6F:79:86:F4:26:5F:1B:6E:14:B4:2E:2D:A2:53:AE
+Signature algorithm name: SHA256withRSA
+Subject Public Key Algorithm: 4096-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.19 Criticality=false
+BasicConstraints:[
+  CA:true
+  PathLen: no limit
+]
+Resultado JSON: analysis/splits/results/m005b-firmas.json

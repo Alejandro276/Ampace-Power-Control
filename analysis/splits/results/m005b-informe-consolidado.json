@@ -1,0 +1,326 @@
+{
+  "mision": "M005-B",
+  "paso": "informe-consolidado",
+  "generado": {
+    "utc": "2026-12-27T01:26:45+00:00",
+    "habana": "2026-12-26T20:26:45-05:00"
+  },
+  "zip": {
+    "nombre": "Ampace Andes-1.3.16-split-apks.zip",
+    "ruta": "<ruta del propietario, fuera del repositorio>",
+    "tamano_bytes": 42101978,
+    "sha256": "fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40",
+    "fecha_recepcion": {
+      "utc": "2026-12-27T01:11:00+00:00",
+      "habana": "2026-12-26T20:11:00-05:00"
+    },
+    "nota": "El ZIP original se preserva sin modificar; nunca se publica en GitHub."
+  },
+  "procedencia_declarada": "Exportacion de la instalacion oficial de Ampace Andes desde el dispositivo Android del propietario (Samsung), generada con APK Extractor",
+  "manifiesto_extractor": {
+    "formatVersion": 1,
+    "appName": "Ampace Andes",
+    "packageName": "com.ampacepower.portable",
+    "versionName": "1.3.16",
+    "versionCode": 1116,
+    "exportedAt": "2026-12-27T00:42:14.511321Z",
+    "apks": [
+      {
+        "file": "base.apk",
+        "splitName": null,
+        "bytes": 31885316,
+        "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2"
+      },
+      {
+        "file": "split_config.arm64_v8a.apk",
+        "splitName": "config.arm64_v8a",
+        "bytes": 28808119,
+        "sha256": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290"
+      },
+      {
+        "file": "split_config.en.apk",
+        "splitName": "config.en",
+        "bytes": 33177,
+        "sha256": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a"
+      },
+      {
+        "file": "split_config.es.apk",
+        "splitName": "config.es",
+        "bytes": 24985,
+        "sha256": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717"
+      },
+      {
+        "file": "split_config.xhdpi.apk",
+        "splitName": "config.xhdpi",
+        "bytes": 49009,
+        "sha256": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed"
+      }
+    ]
+  },
+  "inventario": [
+    {
+      "archivo": "base.apk",
+      "tamano_bytes": 31885316,
+      "sha256": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "sha256_declarado_extractor": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "coincide_con_declarado": true,
+      "paquete": "com.ampacepower.portable",
+      "versionCode": "1116",
+      "versionName": "1.3.16",
+      "split": null,
+      "tipo": "base",
+      "detalle_tipo": "base de la distribucion",
+      "splitTypes": "",
+      "firma_v1_jar": false,
+      "firma_v2": true,
+      "firma_v3": true,
+      "huella_certificado_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+      "abis": [],
+      "entradas_inspeccionadas": 529
+    },
+    {
+      "archivo": "split_config.arm64_v8a.apk",
+      "tamano_bytes": 28808119,
+      "sha256": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
+      "sha256_declarado_extractor": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
+      "coincide_con_declarado": true,
+      "paquete": "com.ampacepower.portable",
+      "versionCode": "1116",
+      "versionName": null,
+      "split": "config.arm64_v8a",
+      "tipo": "abi",
+      "detalle_tipo": "arm64_v8a",
+      "splitTypes": "base__abi",
+      "firma_v1_jar": true,
+      "firma_v2": true,
+      "firma_v3": true,
+      "huella_certificado_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "entradas_inspeccionadas": 13
+    },
+    {
+      "archivo": "split_config.en.apk",
+      "tamano_bytes": 33177,
+      "sha256": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
+      "sha256_declarado_extractor": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
+      "coincide_con_declarado": true,
+      "paquete": "com.ampacepower.portable",
+      "versionCode": "1116",
+      "versionName": null,
+      "split": "config.en",
+      "tipo": "idioma",
+      "detalle_tipo": "en",
+      "splitTypes": "",
+      "firma_v1_jar": true,
+      "firma_v2": true,
+      "firma_v3": true,
+      "huella_certificado_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+      "abis": [],
+      "entradas_inspeccionadas": 6
+    },
+    {
+      "archivo": "split_config.es.apk",
+      "tamano_bytes": 24985,
+      "sha256": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
+      "sha256_declarado_extractor": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
+      "coincide_con_declarado": true,
+      "paquete": "com.ampacepower.portable",
+      "versionCode": "1116",
+      "versionName": null,
+      "split": "config.es",
+      "tipo": "idioma",
+      "detalle_tipo": "es",
+      "splitTypes": "",
+      "firma_v1_jar": true,
+      "firma_v2": true,
+      "firma_v3": true,
+      "huella_certificado_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+      "abis": [],
+      "entradas_inspeccionadas": 6
+    },
+    {
+      "archivo": "split_config.xhdpi.apk",
+      "tamano_bytes": 49009,
+      "sha256": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed",
+      "sha256_declarado_extractor": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed",
+      "coincide_con_declarado": true,
+      "paquete": "com.ampacepower.portable",
+      "versionCode": "1116",
+      "versionName": null,
+      "split": "config.xhdpi",
+      "tipo": "densidad",
+      "detalle_tipo": "xhdpi",
+      "splitTypes": "base__density",
+      "firma_v1_jar": true,
+      "firma_v2": true,
+      "firma_v3": true,
+      "huella_certificado_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+      "abis": [],
+      "entradas_inspeccionadas": 40
+    }
+  ],
+  "comparacion_historica": {
+    "sha256_canonico_historico": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+    "sha256_base_recibida": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+    "coinciden": true,
+    "nota": "La base recibida coincide BYTE A BYTE con la APK histórica (misma distribución 1.3.16); los splits amplían la misma distribución sin sustituirla."
+  },
+  "coherencia": {
+    "paquete": "com.ampacepower.portable",
+    "versionCode": "1116",
+    "versionName": "1.3.16",
+    "por_apk": {
+      "base.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.arm64_v8a.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.en.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.es.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.xhdpi.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      }
+    },
+    "required_split_types": [
+      "base__abi",
+      "base__density"
+    ],
+    "cobertura_requerida": {
+      "base__abi": [
+        "arm64_v8a"
+      ],
+      "base__density": [
+        "xhdpi"
+      ]
+    },
+    "cobertura_satisfecha": true,
+    "misma_huella_firma_en_todo_el_conjunto": true,
+    "huellas_certificado": [
+      "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+    ],
+    "contraste_triple_por_apk": {
+      "base.apk": {
+        "v2_vs_v3": true,
+        "v1_vs_v2": null
+      },
+      "split_config.arm64_v8a.apk": {
+        "v2_vs_v3": true,
+        "v1_vs_v2": true
+      },
+      "split_config.en.apk": {
+        "v2_vs_v3": true,
+        "v1_vs_v2": true
+      },
+      "split_config.es.apk": {
+        "v2_vs_v3": true,
+        "v1_vs_v2": true
+      },
+      "split_config.xhdpi.apk": {
+        "v2_vs_v3": true,
+        "v1_vs_v2": true
+      },
+      "Ampace Andes.apk": {
+        "v2_vs_v3": true,
+        "v1_vs_v2": null
+      }
+    }
+  },
+  "completitud": {
+    "cobertura_total_entradas": 1123,
+    "cobertura_por_apk": {
+      "base.apk": 529,
+      "split_config.arm64_v8a.apk": 13,
+      "split_config.en.apk": 6,
+      "split_config.es.apk": 6,
+      "split_config.xhdpi.apk": 40,
+      "Ampace Andes.apk": 529
+    },
+    "abis_presentes": [
+      "arm64-v8a"
+    ],
+    "libapp_so": {
+      "estado": "ENCONTRADO",
+      "ubicaciones": [
+        {
+          "archivo": "split_config.arm64_v8a.apk",
+          "ruta_interna": "lib/arm64-v8a/libapp.so",
+          "tamano": 10486688,
+          "sha256": "689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372"
+        }
+      ]
+    },
+    "libflutter_so": {
+      "estado": "ENCONTRADO",
+      "ubicaciones": [
+        {
+          "archivo": "split_config.arm64_v8a.apk",
+          "ruta_interna": "lib/arm64-v8a/libflutter.so",
+          "tamano": 11057968,
+          "sha256": "ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b"
+        }
+      ]
+    },
+    "flutter_assets_en_base": {
+      "entradas": 196,
+      "prefijos": [
+        "assets/flutter_assets/"
+      ],
+      "tamano_total": 35916367
+    },
+    "apks_faltantes": [],
+    "nota_completitud": "El conjunto cubre los requiredSplitTypes de la base (ABI y densidad) para la distribución instalada en el dispositivo del propietario; es una exportación de UNA instalación concreta (APK Extractor), no un catálogo de todas las variantes de densidad/idioma que Play puede generar."
+  },
+  "limitaciones": [
+    "El valor del atributo 0xbeeff00d (stripping protection) se registra sin interpretar su semántica exacta (no afecta a la identificación del certificado).",
+    "Los 4 bytes finales de signed_data v2 tras los 3 campos documentados se registran como cola observada (la especificación pública describe solo 3 campos).",
+    "La exportación corresponde a UNA instalación (Samsung del propietario): otras densidades/idiomas/ABIs que Play genere para otros dispositivos no están presentes ni son necesarios para esta investigación.",
+    "keytool/JDK y apktool son requisitos externos ya fijados por el bootstrap; sin JDK los pasos de metadatos/v1 quedan limitados (documentado en cada script)."
+  ],
+  "reproducibilidad": {
+    "scripts_versionados": [
+      "analysis/splits/m005b_common.py",
+      "analysis/splits/m005b_recepcion.py",
+      "analysis/splits/m005b_metadatos.py",
+      "analysis/splits/m005b_firmas.py",
+      "analysis/splits/m005b_nativas.py",
+      "analysis/splits/m005b_informe.py"
+    ],
+    "resultados_versionados": [
+      "m005b-recepcion.json",
+      "m005b-metadatos.json",
+      "m005b-firmas.json",
+      "m005b-nativas.json",
+      "m005b-informe-consolidado.json"
+    ],
+    "dependencias": "Python >= 3.11 (solo stdlib) + JDK (apktool/keytool, versionado en bootstrap)",
+    "nota": "Todos los scripts usan rutas relativas a la raíz del repositorio; el ZIP se pasa como argumento."
+  },
+  "veredicto": {
+    "condiciones": {
+      "zip_preservado_con_hash": true,
+      "inventario_completo": true,
+      "paquete_version_identificados": true,
+      "firmas_coherentes": true,
+      "discrepancias_explicadas": true,
+      "abis_identificadas": true,
+      "libapp_so_verificado": true,
+      "libflutter_so_verificado": true,
+      "hashes_independientes_ok": true
+    },
+    "veredicto_tecnico": "ACEPTADA",
+    "condiciones_fallidas": [],
+    "pendiente_cierre": "commit + push + verificación de SHA remoto + CI (fuera de este script)"
+  }
+}

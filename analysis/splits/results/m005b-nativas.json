@@ -1,0 +1,304 @@
+{
+  "mision": "M005-B",
+  "paso": "nativas-completitud",
+  "generado": {
+    "utc": "2026-12-27T01:26:01+00:00",
+    "habana": "2026-12-26T20:26:01-05:00"
+  },
+  "apks": [
+    {
+      "archivo": "base.apk",
+      "entradas_inspeccionadas": 529,
+      "tamano_total_descomprimido": 38746951,
+      "conteo_por_raiz": {
+        "(raiz)": 11,
+        "META-INF": 65,
+        "assets": 198,
+        "google": 10,
+        "kotlin": 8,
+        "okhttp3": 2,
+        "org": 128,
+        "res": 107
+      },
+      "bibliotecas_nativas": {},
+      "abis_presentes": [],
+      "componentes_criticos": {
+        "libapp.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        },
+        "libflutter.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        }
+      },
+      "activos_flutter": {
+        "entradas": 196,
+        "prefijos": [
+          "assets/flutter_assets/"
+        ],
+        "tamano_total": 35916367
+      },
+      "dex": [
+        "classes.dex"
+      ],
+      "resources_arsc": true
+    },
+    {
+      "archivo": "split_config.arm64_v8a.apk",
+      "entradas_inspeccionadas": 13,
+      "tamano_total_descomprimido": 28738406,
+      "conteo_por_raiz": {
+        "(raiz)": 2,
+        "META-INF": 3,
+        "lib": 8
+      },
+      "bibliotecas_nativas": {
+        "arm64-v8a": [
+          {
+            "ruta_interna": "lib/arm64-v8a/libapp.so",
+            "tamano": 10486688,
+            "comprimido": 10486688,
+            "crc32": "67c307ce"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libc++_shared.so",
+            "tamano": 1304848,
+            "comprimido": 1304848,
+            "crc32": "e24e5497"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libdatastore_shared_counter.so",
+            "tamano": 7112,
+            "comprimido": 7112,
+            "crc32": "4f56ac38"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libflutter.so",
+            "tamano": 11057968,
+            "comprimido": 11057968,
+            "crc32": "d75bafa7"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libjniPdfium.so",
+            "tamano": 29488,
+            "comprimido": 29488,
+            "crc32": "052fbba2"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libmodft2.so",
+            "tamano": 752992,
+            "comprimido": 752992,
+            "crc32": "11eb0b42"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libmodpdfium.so",
+            "tamano": 4844960,
+            "comprimido": 4844960,
+            "crc32": "0901bbf7"
+          },
+          {
+            "ruta_interna": "lib/arm64-v8a/libmodpng.so",
+            "tamano": 249344,
+            "comprimido": 249344,
+            "crc32": "25d4bc64"
+          }
+        ]
+      },
+      "abis_presentes": [
+        "arm64-v8a"
+      ],
+      "componentes_criticos": {
+        "libapp.so": {
+          "estado": "ENCONTRADO",
+          "apariciones": [
+            {
+              "ruta_interna": "lib/arm64-v8a/libapp.so",
+              "tamano": 10486688,
+              "sha256": "689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372",
+              "estado": "ENCONTRADO"
+            }
+          ]
+        },
+        "libflutter.so": {
+          "estado": "ENCONTRADO",
+          "apariciones": [
+            {
+              "ruta_interna": "lib/arm64-v8a/libflutter.so",
+              "tamano": 11057968,
+              "sha256": "ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b",
+              "estado": "ENCONTRADO"
+            }
+          ]
+        }
+      },
+      "activos_flutter": {
+        "entradas": 0,
+        "prefijos": [],
+        "tamano_total": 0
+      },
+      "dex": [],
+      "resources_arsc": false
+    },
+    {
+      "archivo": "split_config.en.apk",
+      "entradas_inspeccionadas": 6,
+      "tamano_total_descomprimido": 20744,
+      "conteo_por_raiz": {
+        "(raiz)": 3,
+        "META-INF": 3
+      },
+      "bibliotecas_nativas": {},
+      "abis_presentes": [],
+      "componentes_criticos": {
+        "libapp.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        },
+        "libflutter.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        }
+      },
+      "activos_flutter": {
+        "entradas": 0,
+        "prefijos": [],
+        "tamano_total": 0
+      },
+      "dex": [],
+      "resources_arsc": true
+    },
+    {
+      "archivo": "split_config.es.apk",
+      "entradas_inspeccionadas": 6,
+      "tamano_total_descomprimido": 10964,
+      "conteo_por_raiz": {
+        "(raiz)": 3,
+        "META-INF": 3
+      },
+      "bibliotecas_nativas": {},
+      "abis_presentes": [],
+      "componentes_criticos": {
+        "libapp.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        },
+        "libflutter.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        }
+      },
+      "activos_flutter": {
+        "entradas": 0,
+        "prefijos": [],
+        "tamano_total": 0
+      },
+      "dex": [],
+      "resources_arsc": true
+    },
+    {
+      "archivo": "split_config.xhdpi.apk",
+      "entradas_inspeccionadas": 40,
+      "tamano_total_descomprimido": 33068,
+      "conteo_por_raiz": {
+        "(raiz)": 3,
+        "META-INF": 3,
+        "res": 34
+      },
+      "bibliotecas_nativas": {},
+      "abis_presentes": [],
+      "componentes_criticos": {
+        "libapp.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        },
+        "libflutter.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        }
+      },
+      "activos_flutter": {
+        "entradas": 0,
+        "prefijos": [],
+        "tamano_total": 0
+      },
+      "dex": [],
+      "resources_arsc": true
+    },
+    {
+      "archivo": "Ampace Andes.apk",
+      "entradas_inspeccionadas": 529,
+      "tamano_total_descomprimido": 38746951,
+      "conteo_por_raiz": {
+        "(raiz)": 11,
+        "META-INF": 65,
+        "assets": 198,
+        "google": 10,
+        "kotlin": 8,
+        "okhttp3": 2,
+        "org": 128,
+        "res": 107
+      },
+      "bibliotecas_nativas": {},
+      "abis_presentes": [],
+      "componentes_criticos": {
+        "libapp.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        },
+        "libflutter.so": {
+          "estado": "AUSENTE",
+          "apariciones": []
+        }
+      },
+      "activos_flutter": {
+        "entradas": 196,
+        "prefijos": [
+          "assets/flutter_assets/"
+        ],
+        "tamano_total": 35916367
+      },
+      "dex": [
+        "classes.dex"
+      ],
+      "resources_arsc": true
+    }
+  ],
+  "sintesis": {
+    "cobertura_inspeccion_apk": {
+      "base.apk": 529,
+      "split_config.arm64_v8a.apk": 13,
+      "split_config.en.apk": 6,
+      "split_config.es.apk": 6,
+      "split_config.xhdpi.apk": 40,
+      "Ampace Andes.apk": 529
+    },
+    "total_entradas_inspeccionadas": 1123,
+    "abis_presentes_en_el_conjunto": [
+      "arm64-v8a"
+    ],
+    "libapp_so": {
+      "estado": "ENCONTRADO",
+      "ubicaciones": [
+        {
+          "archivo": "split_config.arm64_v8a.apk",
+          "ruta_interna": "lib/arm64-v8a/libapp.so",
+          "tamano": 10486688,
+          "sha256": "689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372"
+        }
+      ]
+    },
+    "libflutter_so": {
+      "estado": "ENCONTRADO",
+      "ubicaciones": [
+        {
+          "archivo": "split_config.arm64_v8a.apk",
+          "ruta_interna": "lib/arm64-v8a/libflutter.so",
+          "tamano": 11057968,
+          "sha256": "ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b"
+        }
+      ]
+    },
+    "nota_cobertura": "La inspección cubrió TODAS las entradas de TODOS los APK recibidos (ver cobertura_inspeccion_apk) antes de declarar cualquier ausencia."
+  }
+}

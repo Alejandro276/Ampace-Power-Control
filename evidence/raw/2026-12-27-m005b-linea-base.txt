@@ -1,0 +1,82 @@
+=== LINEA BASE M005-B (recuperacion de sesion) ===
+Fecha (reloj sandbox): 2026-12-27 01:08:04 UTC / 2026-12-26 20:08:04 CST
+
+--- git ---
+main
+d7c6178d500132dd2624b75e3bbdd55a110872be
+d7c6178d500132dd2624b75e3bbdd55a110872be
+1
+
+--- APK canonica de trabajo ---
+ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2  source/official-apk/Ampace Andes.apk
+
+--- environment-check (perfil core) ---
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-27T01:08:06.061922+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "core",
+  "host": "c-6b305975-1463cd94-e474948b3e51",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/2\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
+    }
+  ],
+  "resumen": {
+    "ok": 7,
+    "warn": 0,
+    "fail": 0
+  }
+}
+
+--- pytest ampace-core/tests ---
+.................................s............................           [100%]
+61 passed, 1 skipped in 4.21s

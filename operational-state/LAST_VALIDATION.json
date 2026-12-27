@@ -1,9 +1,9 @@
 {
   "schema": "ampace-validation/1",
-  "generado": "2026-12-26T23:58:47.920342+00:00",
+  "generado": "2026-12-27T01:08:06.061922+00:00",
   "zona_horaria_referencia": "America/Havana",
   "perfil": "core",
-  "host": "c-6b302967-1463cd94-7440436cb394",
+  "host": "c-6b305975-1463cd94-e474948b3e51",
   "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
   "python": "3.12.16",
   "checks": [

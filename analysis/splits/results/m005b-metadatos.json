@@ -1,0 +1,281 @@
+{
+  "mision": "M005-B",
+  "paso": "metadatos",
+  "generado": {
+    "utc": "2026-12-27T01:13:05+00:00",
+    "habana": "2026-12-26T20:13:05-05:00"
+  },
+  "apks": [
+    {
+      "archivo": "base.apk",
+      "estado": "OK",
+      "manifiesto": {
+        "package": "com.ampacepower.portable",
+        "split": null,
+        "splitTypes": "",
+        "requiredSplitTypes": "base__abi,base__density",
+        "isFeatureSplit": null,
+        "isSplitSplitsRequired": null,
+        "meta_data": {
+          "io.flutter.embedding.android.NormalTheme": null,
+          "android.support.FILE_PROVIDER_PATHS": null,
+          "flutterEmbedding": "2",
+          "photopicker_activity:0:required": "",
+          "com.google.android.gms.version": "",
+          "androidx.emoji2.text.EmojiCompatInitializer": "androidx.startup",
+          "androidx.lifecycle.ProcessLifecycleInitializer": "androidx.startup",
+          "androidx.profileinstaller.ProfileInstallerInitializer": "androidx.startup",
+          "com.android.vending.splits.required": "true",
+          "com.android.stamp.source": "https://play.google.com/store",
+          "com.android.stamp.type": "STAMP_TYPE_DISTRIBUTION_APK",
+          "com.android.vending.splits": null,
+          "com.android.vending.derived.apk.id": "2"
+        },
+        "atributos_raiz_completos": {
+          "{http://schemas.android.com/apk/res/android}compileSdkVersion": "36",
+          "{http://schemas.android.com/apk/res/android}compileSdkVersionCodename": "16",
+          "{http://schemas.android.com/apk/res/android}requiredSplitTypes": "base__abi,base__density",
+          "{http://schemas.android.com/apk/res/android}splitTypes": "",
+          "package": "com.ampacepower.portable",
+          "platformBuildVersionCode": "36",
+          "platformBuildVersionName": "16"
+        }
+      },
+      "apktool_yml": {
+        "apkFileName": "base.apk",
+        "split": null,
+        "splitName": null,
+        "versionInfo": {
+          "versionCode": "1116",
+          "versionName": "1.3.16"
+        },
+        "sdkInfo": {
+          "minSdkVersion": "29",
+          "targetSdkVersion": "35"
+        }
+      },
+      "version": {
+        "versionCode": "1116",
+        "versionName": "1.3.16",
+        "nota": "apktool no vuelca versionCode/versionName en el XML decodificado; se toman de apktool.yml (versionInfo). Los splits config carecen de versionName en el yml (solo versionCode)."
+      },
+      "clasificacion": {
+        "tipo": "base",
+        "detalle": "base de la distribucion",
+        "fuente": "base.apk",
+        "splitTypes_del_manifiesto": ""
+      }
+    },
+    {
+      "archivo": "split_config.arm64_v8a.apk",
+      "estado": "OK",
+      "manifiesto": {
+        "package": "com.ampacepower.portable",
+        "split": "config.arm64_v8a",
+        "splitTypes": "base__abi",
+        "requiredSplitTypes": null,
+        "isFeatureSplit": null,
+        "isSplitSplitsRequired": null,
+        "meta_data": {
+          "com.android.vending.derived.apk.id": "2"
+        },
+        "atributos_raiz_completos": {
+          "{http://schemas.android.com/apk/res/android}splitTypes": "base__abi",
+          "package": "com.ampacepower.portable",
+          "split": "config.arm64_v8a"
+        }
+      },
+      "apktool_yml": {
+        "apkFileName": "split_config.arm64_v8a.apk",
+        "split": null,
+        "splitName": null,
+        "versionInfo": {
+          "versionCode": "1116",
+          "versionName": null
+        }
+      },
+      "version": {
+        "versionCode": "1116",
+        "versionName": null,
+        "nota": "apktool no vuelca versionCode/versionName en el XML decodificado; se toman de apktool.yml (versionInfo). Los splits config carecen de versionName en el yml (solo versionCode)."
+      },
+      "clasificacion": {
+        "tipo": "abi",
+        "detalle": "arm64_v8a",
+        "fuente": "config.arm64_v8a",
+        "splitTypes_del_manifiesto": "base__abi"
+      }
+    },
+    {
+      "archivo": "split_config.en.apk",
+      "estado": "OK",
+      "manifiesto": {
+        "package": "com.ampacepower.portable",
+        "split": "config.en",
+        "splitTypes": "",
+        "requiredSplitTypes": null,
+        "isFeatureSplit": null,
+        "isSplitSplitsRequired": null,
+        "meta_data": {
+          "com.android.vending.derived.apk.id": "2"
+        },
+        "atributos_raiz_completos": {
+          "{http://schemas.android.com/apk/res/android}splitTypes": "",
+          "package": "com.ampacepower.portable",
+          "split": "config.en"
+        }
+      },
+      "apktool_yml": {
+        "apkFileName": "split_config.en.apk",
+        "split": null,
+        "splitName": null,
+        "versionInfo": {
+          "versionCode": "1116",
+          "versionName": null
+        }
+      },
+      "version": {
+        "versionCode": "1116",
+        "versionName": null,
+        "nota": "apktool no vuelca versionCode/versionName en el XML decodificado; se toman de apktool.yml (versionInfo). Los splits config carecen de versionName en el yml (solo versionCode)."
+      },
+      "clasificacion": {
+        "tipo": "idioma",
+        "detalle": "en",
+        "fuente": "config.en",
+        "splitTypes_del_manifiesto": ""
+      }
+    },
+    {
+      "archivo": "split_config.es.apk",
+      "estado": "OK",
+      "manifiesto": {
+        "package": "com.ampacepower.portable",
+        "split": "config.es",
+        "splitTypes": "",
+        "requiredSplitTypes": null,
+        "isFeatureSplit": null,
+        "isSplitSplitsRequired": null,
+        "meta_data": {
+          "com.android.vending.derived.apk.id": "2"
+        },
+        "atributos_raiz_completos": {
+          "{http://schemas.android.com/apk/res/android}splitTypes": "",
+          "package": "com.ampacepower.portable",
+          "split": "config.es"
+        }
+      },
+      "apktool_yml": {
+        "apkFileName": "split_config.es.apk",
+        "split": null,
+        "splitName": null,
+        "versionInfo": {
+          "versionCode": "1116",
+          "versionName": null
+        }
+      },
+      "version": {
+        "versionCode": "1116",
+        "versionName": null,
+        "nota": "apktool no vuelca versionCode/versionName en el XML decodificado; se toman de apktool.yml (versionInfo). Los splits config carecen de versionName en el yml (solo versionCode)."
+      },
+      "clasificacion": {
+        "tipo": "idioma",
+        "detalle": "es",
+        "fuente": "config.es",
+        "splitTypes_del_manifiesto": ""
+      }
+    },
+    {
+      "archivo": "split_config.xhdpi.apk",
+      "estado": "OK",
+      "manifiesto": {
+        "package": "com.ampacepower.portable",
+        "split": "config.xhdpi",
+        "splitTypes": "base__density",
+        "requiredSplitTypes": null,
+        "isFeatureSplit": null,
+        "isSplitSplitsRequired": null,
+        "meta_data": {
+          "com.android.vending.derived.apk.id": "2"
+        },
+        "atributos_raiz_completos": {
+          "{http://schemas.android.com/apk/res/android}splitTypes": "base__density",
+          "package": "com.ampacepower.portable",
+          "split": "config.xhdpi"
+        }
+      },
+      "apktool_yml": {
+        "apkFileName": "split_config.xhdpi.apk",
+        "split": null,
+        "splitName": null,
+        "versionInfo": {
+          "versionCode": "1116",
+          "versionName": null
+        }
+      },
+      "version": {
+        "versionCode": "1116",
+        "versionName": null,
+        "nota": "apktool no vuelca versionCode/versionName en el XML decodificado; se toman de apktool.yml (versionInfo). Los splits config carecen de versionName en el yml (solo versionCode)."
+      },
+      "clasificacion": {
+        "tipo": "densidad",
+        "detalle": "xhdpi",
+        "fuente": "config.xhdpi",
+        "splitTypes_del_manifiesto": "base__density"
+      }
+    }
+  ],
+  "coherencia": {
+    "base_presente": true,
+    "paquete_base": "com.ampacepower.portable",
+    "version_base": {
+      "versionCode": "1116",
+      "versionName": "1.3.16"
+    },
+    "por_apk": {
+      "base.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.arm64_v8a.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.en.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.es.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      },
+      "split_config.xhdpi.apk": {
+        "mismo_paquete": true,
+        "mismo_versionCode": true
+      }
+    },
+    "required_split_types_base": [
+      "base__abi",
+      "base__density"
+    ],
+    "tipos_presentes_por_dimension": {
+      "base__abi": [
+        "arm64_v8a"
+      ],
+      "base__density": [
+        "xhdpi"
+      ]
+    },
+    "cobertura_requerida": {
+      "base__abi": [
+        "arm64_v8a"
+      ],
+      "base__density": [
+        "xhdpi"
+      ]
+    },
+    "cobertura_satisfecha": true
+  }
+}
