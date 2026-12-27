@@ -1,0 +1,79 @@
+MISIÓN 006.2.1 — PRUEBA DE REPRODUCIBILIDAD EN DOS CLONACIONES REALES
+Fecha: 2026-12-27 (America/Havana) · N0/N1 · Commit verificado: 1a5e10efe8a96817307c4f5dc27bcbbbc2c7ed7f
+====================================================================
+
+PRECONDICIONES
+--------------
+- Push del cierre técnico M006.2.1 completado; SHA verificado:
+  local 1a5e10efe8a96817307c4f5dc27bcbbbc2c7ed7f
+  == git ls-remote origin main (GitHub) 1a5e10efe8a96817307c4f5dc27bcbbbc2c7ed7f
+- Las clonaciones se hacen DEL COMMIT NUEVO (contiene las correcciones).
+
+PROCEDIMIENTO
+-------------
+$ git clone --no-hardlinks <repo> /tmp/hardening-clon-A
+$ git clone --no-hardlinks <repo> /tmp/ruta-clon-B
+  → dos directorios con rutas absolutas totalmente distintas
+  → ambos en 1a5e10efe8a96817307c4f5dc27bcbbbc2c7ed7f
+
+EJECUCIÓN DE LOS GENERADORES EN CADA CLON (CWD = el propio clon)
+----------------------------------------------------------------
+clon A: python3 scripts/extract_m0062_branches.py  → "claves extraídas: 146"
+clon A: python3 scripts/gen_m0062_keys_map.py     → "keys_map escrito"
+clon B: python3 scripts/extract_m0062_branches.py  → "claves extraídas: 146"
+clon B: python3 scripts/gen_m0062_keys_map.py     → "keys_map escrito"
+(nota: BrokenPipeError cosmético en el stdout del extractor por el
+pipe «| head -1» de esta captura; el artefacto se escribe ANTES de los
+prints y ambos clones quedaron con el árbol git LIMPIO — prueba de
+que las salidas son idénticas bit a bit a las versionadas)
+
+RESULTADOS
+----------
+1) git status --short en AMBOS clones tras regenerar: VACÍO
+   → la salida del extractor y del generador en dos rutas distintas
+     es EXACTAMENTE el artefacto versionado (cero diferencias).
+
+2) SHA-256 idénticos en las tres ubicaciones (origen + clonA + clonB):
+   scripts/m0062_branches.json        IGUALES
+   scripts/m0062_keys_map.json        IGUALES
+   scripts/m0062_telemetry_tbl.md     IGUALES
+   scripts/m0062_branch_summary.tsv   IGUALES
+
+3) Conteo y unicidad en cada clon:
+   /tmp/hardening-clon-A: total_claves=146, únicas=146,
+     fuente=analysis/flutter/blutter/asm-portable/src/functions/ble_data_convert.dart (RELATIVA)
+   /tmp/ruta-clon-B:      total_claves=146, únicas=146,
+     fuente=analysis/.../ble_data_convert.dart (RELATIVA)
+
+4) Integridad del corpus M006 (HASHES-M006.txt) en cada clon: 88/88 OK
+   (los 88 artefactos M006 viajan íntegros en el árbol git).
+
+5) CERO rutas del entorno en las salidas regeneradas (barrido
+   /home/, /tmp/, /Users/, /root/, C:\ — solo aparece la cadena
+   "/tmp/hardening-clon-A" en ESTE registro porque aquí se documentan
+   las rutas de los clones, no dentro de los artefactos).
+
+ENTORNO LIMPIO (clon B, venv de cero)
+-------------------------------------
+$ python3 -m venv /tmp/venv-m00621
+$ /tmp/venv-m00621/bin/pip install -r requirements.txt -e ./ampace-core  → exit 0
+$ cd /tmp/ruta-clon-B && /tmp/venv-m00621/bin/python -m pytest ampace-core/tests -q
+  → **188 pasadas + 1 omitida in 5.01s** (idéntico al repo original)
+
+MEMORIA GRAPHITI EN EL CLON (simulación de sesión nueva)
+--------------------------------------------------------
+$ python -m ampace_knowledge.cli restore → importación transaccional OK
+$ python -m ampace_knowledge.cli verify
+  → fingerprint f0115964cfbe37e7c98299e77332c4d800dfe1bae6c2aaa084c74312c678d928
+    == fingerprint_declarado (67 entidades / 93 relaciones) → OK
+
+VEREDICTO
+---------
+La corrección T1 cumple todos los requisitos del pliego §4:
+independencia real de la ruta absoluta demostrada con clonaciones
+reales de git en dos directorios diferentes del MISMO commit;
+idempotencia; determinismo entre ubicaciones; conteo 146; unicidad;
+hashes estables; corpus 88/88; suite verde en entorno limpio y
+memoria restaurable. Las pruebas permanentes equivalentes viven en
+ampace-core/tests/test_m0062_hardening.py (13 pruebas) y se ejecutan
+en CI (ci-lab) sobre cada push futuro.

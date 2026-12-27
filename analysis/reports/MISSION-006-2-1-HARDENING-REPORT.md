@@ -212,10 +212,28 @@ modificados/retirados NO forman parte del manifiesto protegido M006
   correcciones constan aquí y en el propio informe actualizado con
   errata visible.
 
-## 6. Cierre
+## 6. Cierre (resultados verificados)
 
-Commit de cierre + push + verificación de SHA remoto + CI ci-lab:
-consignados en el registro posterior (RECOVERY_LOG.md y
-CHECKPOINT.json), conforme al patrón de todos los checkpoints
-anteriores. Al finalizar, **detención y espera de revisión humana**;
-N2/N3 continúan sin autorización.
+- **Commit de cierre técnico**: `1a5e10efe8a96817307c4f5dc27bcbbbc2c7ed7f`
+  (checkpoint M00621-CP01), verificado en GitHub: local == remoto
+  (`git ls-remote origin main`).
+- **Prueba de dos clonaciones reales** (evidencia:
+  `evidence/raw/2026-12-27-m00621-dos-clonaciones.txt`): clones
+  `--no-hardlinks` en `/tmp/hardening-clon-A` y `/tmp/ruta-clon-B`
+  (rutas absolutas distintas, ambos en `1a5e10e`); extractores
+  re-ejecutados en cada clon → **árbol git LIMPIO en ambos tras
+  regenerar** (salidas bit a bit idénticas a las versionadas);
+  SHA-256 idénticos en las tres ubicaciones para los 4 artefactos
+  (m0062_branches.json, m0062_keys_map.json, m0062_telemetry_tbl.md,
+  m0062_branch_summary.tsv); 146 ramas / 146 únicas / fuente relativa
+  en ambos; corpus M006 **88/88 en ambos**; venv de cero en clon B:
+  **suite 188 pasadas + 1 omitida** (5.01 s); Graphiti restore+verify
+  en clon B: huella `f0115964…` OK.
+- **CI GitHub Actions**: `ci-lab` run **#32** sobre `1a5e10e`:
+  **success** (environment-check + suite completa + restore/verify de
+  memoria en runner limpio).
+- Estado final: **M006.2.1 COMPLETADA** (checkpoint M00621-CP01),
+  pendiente de aprobación del propietario. **Detención y espera de
+  revisión humana.** N2/N3 continúan sin autorización; el plan
+  N2 de solo lectura está listo pero NO constituye autorización
+  (AUT-N2-C1..C4 por conceder individualmente, ninguna concedida).
