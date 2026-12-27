@@ -15,9 +15,12 @@ Salida: JSON con una entrada por clave de despacho. Determinista.
 import json
 import re
 import sys
+from pathlib import Path
 
-ASM = "/home/z/my-project/ampace-control-center/analysis/flutter/blutter/asm-portable/src/functions/ble_data_convert.dart"
-OUT = "/home/z/my-project/ampace-control-center/scripts/m0062_branches.json"
+# Rutas RELATIVAS al repositorio (portables: sandbox local y CI)
+_REPO = Path(__file__).resolve().parents[1]
+ASM = _REPO / "analysis" / "flutter" / "blutter" / "asm-portable" / "src" / "functions" / "ble_data_convert.dart"
+OUT = _REPO / "scripts" / "m0062_branches.json"
 
 SEM = re.compile(r"^\s*// 0x([0-9a-f]+): (.+)$")
 
@@ -93,7 +96,7 @@ def main():
     branches = extract()
     branches = [b for b in branches if b["ops"]]
     doc = {
-        "fuente": ASM,
+        "fuente": str(ASM),
         "closure": "0x6c13a4",
         "total_claves": len(branches),
         "convenciones": {
