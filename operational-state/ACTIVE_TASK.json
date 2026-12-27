@@ -1,7 +1,7 @@
 {
-  "id": "M006.2",
-  "titulo": "Reconstrucción estática UI → comandos → telemetría (pantalla→control→trama→respuesta→modelo→widget)",
-  "fase_activa": "m0062-ui-protocolo",
+  "id": "M006.2.1",
+  "titulo": "Endurecimiento final y reproducibilidad de M006.2 (rutas portables, semantica tx/rx, consistencia documental, plan N2 de solo lectura)",
+  "fase_activa": "m00621-hardening",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -10,39 +10,47 @@
     "N3": false
   },
   "restricciones_activas": [
-    "N0 exclusivamente; sin BLE real, sin escaneos, sin GATT, sin lecturas/escrituras al dispositivo",
-    "Sin Frida ni instrumentación dinámica",
-    "Sin modificar APK, ZIP ni bibliotecas (re-hashados antes/después: intactos)",
-    "Sin publicar binarios originales en GitHub",
-    "Sin eliminar artefactos históricos de M006/M006.1 (las correcciones van en documentos NUEVOS)",
-    "Sin presentar ninguna clave como 'comando físicamente confirmado'",
-    "Sin inicio de M007/H3 (orden explícita del propietario)"
-  ],
-  "artefactos_clave": {
-    "informe": "analysis/reports/MISSION-006-2-UI-PROTOCOL-REPORT.md",
-    "catalogos": "analysis/flutter/protocol/COMMAND-CATALOG.md (221 claves clasificadas), TELEMETRY-MAP.md (146 ramas + 7 familias), PAYLOAD-STRUCTURES.md (todas las tramas)",
-    "ui": "analysis/flutter/ui/SCREEN-CATALOG.md, UI-CONTROL-MAP.md (controles→comandos con valores binarios y rangos de eco)",
-    "callgraphs": "analysis/flutter/callgraphs/ui-to-ble.md, telemetry-to-ui.md (7 diagramas Mermaid con direcciones)",
-    "evidencias": "analysis/flutter/evidence/evidencias-m0062.md (E-030..E-042)",
-    "extractor": "scripts/extract_m0062_branches.py + m0062_branches.json (determinista e idempotente, probado)",
-    "pruebas": "ampace-core/tests/test_m0062_protocol.py — 21 pruebas documentales (batería completa 175 pasadas + 1 skip)",
-    "grafiti": "seed_m0062.py re-sembrada (13 entidades/15 relaciones, idempotente) y re-exportada: 67 entidades / 93 relaciones, huella f0115964cfbe37e7c98299e77332c4d800dfe1bae6c2aaa084c74312c678d928, cli verify OK",
-    "correcciones_m006": "radix-4 = artefacto Smi (todo es binario); data2DevicePp02 = decodificador RX (corrige Flujo 3); bytes de tramas cortas Wi-Fi corregidos (E-034); PP02_MAX_RECEIVE_LENGTH nunca asignada (E-035); sin checksum (E-036); sin reconexión (E-037)"
-  },
-  "pendiente_propietario": [
-    "Revisión y aprobación explícita de M006.2 (informe + 8 documentos + pruebas)",
-    "Decisión sobre la siguiente etapa: recomendación técnica = N2 (enumeración GATT real + captura PASIVA de telemetría ff02, sin escrituras) — cerraría 6 de las 8 preguntas abiertas; alternativa N0: volcado del pool de objetos",
+    "N0/N1 exclusivamente; sin BLE real, sin escaneos, sin GATT, sin lecturas/escrituras, sin activar notificaciones",
+    "Sin Frida ni instrumentacion dinamica",
+    "Sin modificar APK, ZIP ni bibliotecas (corpus M006 88/88 verificado antes y despues)",
+    "Sin ampliar el alcance del analisis del protocolo",
+    "Sin modificar clasificaciones del COMMAND-CATALOG sin evidencia nueva (importadas tal cual en el keys_map)",
+    "Sin eliminar historial: los artefactos retirados (m0062_tx_rx.json, m0062_telemetry_table.md borrador) quedan en la historia de git",
+    "El plan N2 (analysis/reports/N2-READONLY-TEST-PLAN.md) NO constituye autorizacion de ejecucion",
     "M007/H3 siguen cerrados hasta orden expresa"
   ],
-  "proxima_accion": "ESPERAR la revisión del propietario. Sin nueva autorización no se inicia N2, M007 ni H3 ni ninguna prueba dinámica.",
+  "artefactos_clave": {
+    "informe": "analysis/reports/MISSION-006-2-1-HARDENING-REPORT.md",
+    "plan_n2": "analysis/reports/N2-READONLY-TEST-PLAN.md (NO EJECUTADO; autorizaciones AUT-N2-C1..C4 independientes, ninguna concedida)",
+    "t1_extractor": "scripts/extract_m0062_branches.py corregido (fuente = ruta relativa canonica) + m0062_branches.json regenerado (idem bit a bit salvo fuente)",
+    "t2_keys_map": "scripts/gen_m0062_keys_map.py (nuevo, determinista, todo derivado de fuentes versionadas) + scripts/m0062_keys_map.json (esquema explicito; sustituye a m0062_tx_rx.json retirado)",
+    "t3_canonico": "scripts/m0062_telemetry_tbl.md (tabla canonica unica, 146 claves); borrador con errata de nombre retirado",
+    "pruebas": "ampace-core/tests/test_m0062_hardening.py (13 nuevas: sin rutas absolutas, salida==versionado, dos ubicaciones, semantica referencias vs transmisiones, tabla unica, anclajes, corpus 88/88); suite completa 188 pasadas + 1 omitida",
+    "informe_m0062": "analysis/reports/MISSION-006-2-UI-PROTOCOL-REPORT.md (errata visible: 21 pruebas, lista exacta, nomenclatura de tablas)",
+    "telemetry_map": "analysis/flutter/protocol/TELEMETRY-MAP.md (frase aritmetica precisa: 146 ramas; 7 de ellas disparadores de familia)",
+    "linea_base": "evidence/raw/2026-12-27-m00621-linea-base.txt"
+  },
+  "correcciones": [
+    "T1: campo fuente con ruta absoluta del entorno -> ruta relativa canonica; pruebas anti-ruta y de reproducibilidad versionada; extractor independiente del CWD",
+    "T2: 'tx' de m0062_tx_rx.json eran REFERENCIAS de literales de interfaz (23 senales 0401NN RX+DATA-UI, 0710030001 RX-solo; las TX reales 072016/072017 ni figuraban) -> artefacto retirado y sustituido por m0062_keys_map.json con colecciones explicitas y advertencia semantica",
+    "T3: informe decia 12 pruebas (son 21); lista de artefactos '(+ JSON/TSV/MD)' -> lista exacta; dos tablas redundantes -> canonica unica (m0062_telemetry_tbl.md); nombre del borrador con errata 'telemetry' documentado byte a byte",
+    "T5: 9 afirmaciones M006.2 re-verificadas contra el corpus (radix-2/Smi, data2DevicePp02 RX, 0x4D, 7 bytes, marcadores OTA/MQTT, sin checksum, sin reconexion, PP02_MAX_RECEIVE_LENGTH, 221 claves); inventario completo de llamadas de la clausura 0x6c13a4: CERO escrituras BLE"
+  ],
+  "pendiente_propietario": [
+    "Revision y aprobacion explicita de M006.2.1 (informe + 13 pruebas + plan N2)",
+    "Decision sobre la etapa N2: el plan de solo lectura esta listo (autorizaciones individuales AUT-N2-C1..C4 por conceder; ninguna lo esta)",
+    "M007/H3 siguen cerrados hasta orden expresa"
+  ],
+  "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia N2 (ni siquiera el descubrimiento GATT del plan), M007 ni H3 ni ninguna prueba dinamica.",
   "misiones_completadas": [
     "M001 (H0+H1) — H1-CP02",
     "M002 (H2) — H2-CP01",
-    "M003 (auditoría)",
-    "M004/M004.1 (restauración)",
+    "M003 (auditoria)",
+    "M004/M004.1 (restauracion)",
     "M005/M005.1/M005.2 (splits + veredicto)",
     "M006 (Blutter) — M006-CP01",
-    "M006.1 (auditoría) — M0061-CP01",
-    "M006.2 (UI→comandos→telemetría) — M0062-CP01"
+    "M006.1 (auditoria) — M0061-CP01",
+    "M006.2 (UI->comandos->telemetria) — M0062-CP01",
+    "M006.2.1 (endurecimiento y reproducibilidad) — M00621-CP01"
   ]
 }

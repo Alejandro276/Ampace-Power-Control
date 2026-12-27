@@ -15,7 +15,7 @@ notificación GATT ff02 (List<int>)
  → Pp02Detail.changeData                               0x4ae614  (field_63=0x4d, field_5b=mapa, notifyListeners)
  → DeviceDetailScreenState3 (listener 0x6c9dbc):
      setCommandResult 0x6b389c (guarda eco p/ judgeCommandSuccess)
-     data2DevicePp02(mapa, modeloPP02)                 0x6c12f8  (DECODE: 146 ramas + 7 familias)
+     data2DevicePp02(mapa, modeloPP02)                 0x6c12f8  (DECODE: 146 ramas; 7 de ellas son disparadores de familia)
      checkOtaRequestFromDevice 0x6b217c / setDeviceValue 0x6b3800
  → ChangeNotifier.notifyListeners → widgets (Consumer/AnimatedBuilder)
 ```

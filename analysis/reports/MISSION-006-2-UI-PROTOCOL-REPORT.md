@@ -47,7 +47,8 @@ Andes 300 una vez que N2 valide la exposición real de GATT.
   verificación por muestreo propio.
 - Extractor determinista de las ramas del decodificador:
   `scripts/extract_m0062_branches.py` → `m0062_branches.json`
-  (146 ramas + 7 familias), re-ejecutable e idempotente (prueba en CI).
+  (146 ramas, de las que 7 son disparadores de familia y 2 son
+  marcadores OTA/MQTT), re-ejecutable e idempotente (prueba en CI).
 - Verificación por fuerza bruta de la alcanzabilidad de las 221 claves
   bajo cada hipótesis de codificación (script en el registro de la
   sesión; resultado: radix-2 decimal = 221/221 alcanzables; radix-4
@@ -188,6 +189,17 @@ unidades por intuición; escalas con operador no resoluble van marcadas).
 
 ## 11. Artefactos entregados por M006.2
 
+> **Errata corregida en M006.2.1** (ver
+> `MISSION-006-2-1-HARDENING-REPORT.md`): (i) este informe decía «12
+> pruebas documentales» cuando son 21; (ii) la lista de artefactos decía
+> «(+ JSON/TSV/MD)» sin nombrar las salidas exactas; (iii) la tabla
+> borrador `m0062_telelemetry_table.md` (nombre con errata,
+> «telelemetry») era redundante con la canónica `m0062_telemetry_tbl.md`
+> — misma 146 claves — y fue retirada; (iv) `m0062_tx_rx.json` estaba mal
+> etiquetado («tx» = referencias de interfaz, no transmisiones) y fue
+> sustituido por `m0062_keys_map.json` con esquema explícito.
+> El contenido técnico de este informe NO cambió.
+
 | Archivo | Contenido |
 |---|---|
 | `analysis/reports/MISSION-006-2-UI-PROTOCOL-REPORT.md` | este informe |
@@ -199,6 +211,7 @@ unidades por intuición; escalas con operador no resoluble van marcadas).
 | `analysis/flutter/callgraphs/ui-to-ble.md` | 4 diagramas Mermaid TX |
 | `analysis/flutter/callgraphs/telemetry-to-ui.md` | 3 diagramas Mermaid RX |
 | `analysis/flutter/evidence/evidencias-m0062.md` | E-030…E-042 |
-| `scripts/extract_m0062_branches.py` (+ JSON/TSV/MD) | extractor determinista |
-| `ampace-core/tests/test_m0062_protocol.py` | 12 pruebas documentales |
+| `scripts/extract_m0062_branches.py` → `m0062_branches.json` (146 ramas, incl. 2 marcadores y 7 disparadores de familia), `m0062_branch_summary.tsv`, `m0062_telemetry_tbl.md` (tabla canónica de las 146 ramas) | extractor determinista y sus salidas exactas |
+| `scripts/gen_m0062_keys_map.py` → `m0062_keys_map.json` | mapa de claves por USO (M006.2.1; sustituye a `m0062_tx_rx.json`, cuya colección «tx» eran referencias de interfaz, no transmisiones) |
+| `ampace-core/tests/test_m0062_protocol.py` | **21** pruebas documentales |
 | `ampace-core/src/ampace_knowledge/seed_m0062.py` | semilla Graphiti M006.2 |

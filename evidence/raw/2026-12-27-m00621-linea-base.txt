@@ -1,0 +1,99 @@
+=====================================================================
+MISIÓN 006.2.1 — LÍNEA BASE (recuperación + auditoría previa)
+Fecha: 2026-12-27 (America/Havana) · N0/N1 exclusivamente
+Punto de partida: HEAD remoto actual, verificado ANTES de modificar nada
+=====================================================================
+
+1) RECUPERACIÓN DEL REPOSITORIO
+--------------------------------
+$ git fetch origin            -> OK (sin salida de error)
+$ git rev-parse HEAD          -> 6a951541c4619501675824f40f2498a435eb0cfa
+$ git rev-parse origin/main   -> 6a951541c4619501675824f40f2498a435eb0cfa
+   => local == remoto, SIN divergencia; rama: main; árbol limpio
+   ("nothing to commit, working tree clean")
+
+Historial relevante (git log --oneline):
+  6a95154 Registro posterior: SHA del cierre de M006.2 (3556d17) verificado
+          en remoto; ci-lab #29 failure documentado (ruta absoluta del
+          extractor) y corregido en 1d0d426; ci-lab #30 success
+  1d0d426 Corrección post-cierre M006.2: rutas relativas en
+          extract_m0062_branches.py (portabilidad CI; JSON regenerada
+          bit-a-bit idéntica)
+  3556d17 M006.2: reconstrucción estática UI → comandos → telemetría (N0)
+          — checkpoint M0062-CP01
+
+2) ESTADO OPERACIONAL LEÍDO
+---------------------------
+CURRENT_STATE.md:    fase M006.2 COMPLETADA (pendiente de aprobación)
+ACTIVE_TASK.json:    M006.2 estado completada-pendiente-aprobacion
+CHECKPOINT.json:     M0062-CP01, commit 3556d17, sha_remoto_verificado=true
+RECOVERY_LOG.md:     registro posterior M006.2 + corrección 1d0d426 CI OK
+Autorizaciones: N0/N1 concedidas; N2/N3 PENDIENTES (sin cambios)
+
+3) INTEGRIDADES VERIFICADAS
+---------------------------
+Corpus M006 contra analysis/flutter/HASHES-M006.txt: 88/88 OK
+  (script ad-hoc sha256 re-implementando el formato del manifiesto;
+   rutas relativas a la raíz del repo)
+Memoria Graphiti (python -m ampace_knowledge.cli verify): OK
+  fingerprint f0115964cfbe37e7c98299e77332c4d800dfe1bae6c2aaa084c74312c678d928
+  == fingerprint_declarado
+Suite completa: 175 passed, 1 skipped in 6.79s (idéntica al cierre M006.2)
+
+4) AUDITORÍA PREVIA — DEFECTOS CONFIRMADOS CONTRRA EL ÁRBOL ACTUAL
+-------------------------------------------------------------------
+D1) scripts/m0062_branches.json línea 2: campo "fuente" con RUTA ABSOLUTA
+    del entorno del agente:
+    "/home/z/my-project/ampace-control-center/analysis/flutter/
+     blutter/asm-portable/src/functions/ble_data_convert.dart"
+    Causa: extract_m0062_branches.py emite str(ASM) (Path absoluta).
+    ÚNICA ruta absoluta en los artefactos M006.2 (barrido rg /home/z
+    sobre scripts/m0062_*, informe, docs UI/protocol/callgraphs,
+    evidencias, tests, semilla: solo este punto).
+
+D2) scripts/m0062_tx_rx.json — semántica de "tx" INCORRECTA:
+    - "tx" = 36 claves → {device_detail.dart, device_setting.dart}
+    - 23 de las 36 son 0401NN0001, clasificadas en COMMAND-CATALOG.md
+      como "RX + DATA-UI (señal de error)" — recibidas, NO transmitidas.
+    - 0710030001 en "tx" = "RX-solo (telemetría)" en el catálogo.
+    - Las transmisiones reales 0720160001/0720170001 (catálogo §2,
+      "sin rama de eco, fuera del catálogo 221") NO están en "tx".
+    => "tx" representa REFERENCIAS de literales en archivos de
+       interfaz (grep de "NNNNNNNNNN" en screens), no transmisiones.
+    - "rx" (144) = ramas del decodificador data2DevicePp02 (146) menos
+      los 2 marcadores 161616161616/161616161617 — semántica correcta
+      pero nombre implícito.
+    - Sin generador versionado (artefacto ad-hoc de la sesión M006.2).
+
+D3) scripts/m0062_telelemetry_table.md — NOMBRE CON ERRATA (hex dump):
+    74 65 6c 65 6c 65 6d 65 74 72 79 = "telelemetry" (11 letras:
+    t-e-l-e-l-e-m-e-t-r-y; la sílaba "le" está DUPLICADA respecto de
+    "telemetry", 9 letras). Nombre real en disco y en git (28 bytes):
+    m0062_telelemetry_table.md
+    (por eso la ruta 'm0062_telemetry_table.md' citada en el pliego no
+    se encontraba literalmente: difiere en 2 bytes). REDUNDANTE con
+    scripts/m0062_telemetry_tbl.md:
+    - ambas contienen EXACTAMENTE las mismas 146 claves (diff de
+      conjuntos vacío en ambos sentidos; 148 líneas cada una)
+    - difieren solo en cabeceras/formato (la tbl es la versión
+      refinada posterior: 13:41 vs 13:39)
+    - git ls-files confirma ambos versionados en HEAD
+      (blobs 4ef02409… y 45bc34b5…)
+
+D4) Informe MISSION-006-2-UI-PROTOCOL-REPORT.md:
+    - línea 203: "12 pruebas documentales" — REAL: 21
+      (rg -c '^def test_' test_m0062_protocol.py = 21)
+    - §11 lista artefactos como "(+ JSON/TSV/MD)" sin lista exacta
+    - la tabla con errata no está referenciada por ningún documento
+      técnico (solo CHECKPOINT M0062-CP01 la menciona con el nombre
+      normalizado)
+
+D5) Barrido de referencias antes de tocar artefactos:
+    - m0062_tx_rx.json: 0 referencias en docs/tests/informes
+      (solo CHECKPOINT.json archivos_modificados)
+    - tablas de telemetría: 0 referencias en docs/tests/informes
+    - TELEMETRY-MAP.md usa su propia tabla de 146 ramas (independiente)
+
+CONCLUSIÓN DE LÍNEA BASE: árbol íntegro y reproducible salvo los
+defectos D1-D4. Se procede con el endurecimiento SIN ampliar el
+alcance del análisis del protocolo.

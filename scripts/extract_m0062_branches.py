@@ -96,7 +96,9 @@ def main():
     branches = extract()
     branches = [b for b in branches if b["ops"]]
     doc = {
-        "fuente": str(ASM),
+        # Ruta RELATIVA canónica al repositorio (portable entre clones:
+        # nunca una ruta absoluta del entorno; ver M006.2.1 T1).
+        "fuente": ASM.relative_to(_REPO).as_posix(),
         "closure": "0x6c13a4",
         "total_claves": len(branches),
         "convenciones": {
