@@ -1,0 +1,913 @@
+{
+  "mision": "M005.1",
+  "paso": "apksigner-verificacion-criptografica",
+  "generado": {
+    "utc": "2026-12-27T02:23:01+00:00",
+    "habana": "2026-12-26T21:23:01-05:00"
+  },
+  "alcance": "verificación criptográfica OFICIAL con apksigner/apksig (M005.1); el parser propio de m005b_firmas.py queda como inspección estructural y contraste independiente, no como sustituto",
+  "tabla_algoritmos": {
+    "nota": "IDs decodificados de SignatureAlgorithm.class del jar apksig 35.0.2 (M005.1); las entradas de digests de signed_data usan el MISMO ID de algoritmo de firma como clave (V3SchemeVerifier.parseSigners, campo sigAlgorithmId del digest), no el id de ContentDigestAlgorithm.",
+    "fuente": "SignatureAlgorithm.class del jar apksig 35.0.2 (descompilación jadx 1.5.7, evidencia en el informe M005.1)"
+  },
+  "herramienta": {
+    "disponible": true,
+    "origen": "jar del laboratorio (tools/apksigner-35.0.2)",
+    "jar": "tools/apksigner-35.0.2/usr/share/java/apksigner-35.0.2.jar",
+    "jar_sha256": "d8519ce024b6b160aef9e48b11868752f346b62bd00b8f19331fb0d563059ad9",
+    "version_cli": "0.9",
+    "java": "/usr/bin/java",
+    "java_version": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "keytool": "/usr/bin/keytool"
+  },
+  "apks": [
+    {
+      "archivo": "base.apk",
+      "sha256_recalculado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "control_historico": false,
+      "inspeccion_estructural": {
+        "v2_presente": true,
+        "v3_presente": true,
+        "huellas_certificado_v2_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v3_minSDK": 24,
+        "v3_maxSDK": 2147483647,
+        "v3_sdk_coincide_signed_data": true,
+        "algoritmos_decodificados": {
+          "v2": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          },
+          "v3": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          }
+        },
+        "v1_presente": false,
+        "huellas_v1_keytool": []
+      },
+      "verificacion": {
+        "instalacion": {
+          "comando": "apksigner verify (rango del manifiesto)",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": false,
+            "v3": true,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v2_24_27": {
+          "comando": "apksigner verify --min-sdk-version 24 --max-sdk-version 27",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v1_le23": {
+          "estado": "NO_APLICABLE",
+          "nota": "sin firma v1 en este APK (META-INF sin *.SF+*.RSA|DSA|EC): la verificación v1 NO APLICA; con minSdk 29 (base) el instalador de Android jamás consulta v1"
+        }
+      },
+      "contraste": {
+        "huellas_apksigner": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_parser_propio_v2v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "apksigner_igual_parser_v2v3": true
+      },
+      "rango_sdk": {
+        "minSdk_manifiesto": 29,
+        "v3_minSDK_bloque": 24,
+        "v3_cubre_rango_manifiesto": true
+      }
+    },
+    {
+      "archivo": "split_config.arm64_v8a.apk",
+      "sha256_recalculado": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
+      "control_historico": false,
+      "inspeccion_estructural": {
+        "v2_presente": true,
+        "v3_presente": true,
+        "huellas_certificado_v2_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v3_minSDK": 24,
+        "v3_maxSDK": 2147483647,
+        "v3_sdk_coincide_signed_data": true,
+        "algoritmos_decodificados": {
+          "v2": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          },
+          "v3": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          }
+        },
+        "v1_presente": true,
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ]
+      },
+      "verificacion": {
+        "instalacion": {
+          "comando": "apksigner verify (rango del manifiesto)",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": true,
+            "v3": true,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v2_24_27": {
+          "comando": "apksigner verify --min-sdk-version 24 --max-sdk-version 27",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v1_le23": {
+          "comando": "apksigner verify --max-sdk-version 23",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": false,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        }
+      },
+      "contraste": {
+        "huellas_apksigner": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_parser_propio_v2v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "apksigner_igual_parser_v2v3": true,
+        "huellas_apksigner_v1": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "keytool_igual_apksigner_v1": true
+      },
+      "rango_sdk": {
+        "minSdk_manifiesto": null,
+        "v3_minSDK_bloque": 24,
+        "v3_cubre_rango_manifiesto": null,
+        "nota": "manifiesto del APK sin sdkInfo expuesto por apktool (splits config)"
+      }
+    },
+    {
+      "archivo": "split_config.en.apk",
+      "sha256_recalculado": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
+      "control_historico": false,
+      "inspeccion_estructural": {
+        "v2_presente": true,
+        "v3_presente": true,
+        "huellas_certificado_v2_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v3_minSDK": 24,
+        "v3_maxSDK": 2147483647,
+        "v3_sdk_coincide_signed_data": true,
+        "algoritmos_decodificados": {
+          "v2": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          },
+          "v3": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          }
+        },
+        "v1_presente": true,
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ]
+      },
+      "verificacion": {
+        "instalacion": {
+          "comando": "apksigner verify (rango del manifiesto)",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": true,
+            "v3": true,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v2_24_27": {
+          "comando": "apksigner verify --min-sdk-version 24 --max-sdk-version 27",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v1_le23": {
+          "comando": "apksigner verify --max-sdk-version 23",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": false,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        }
+      },
+      "contraste": {
+        "huellas_apksigner": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_parser_propio_v2v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "apksigner_igual_parser_v2v3": true,
+        "huellas_apksigner_v1": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "keytool_igual_apksigner_v1": true
+      },
+      "rango_sdk": {
+        "minSdk_manifiesto": null,
+        "v3_minSDK_bloque": 24,
+        "v3_cubre_rango_manifiesto": null,
+        "nota": "manifiesto del APK sin sdkInfo expuesto por apktool (splits config)"
+      }
+    },
+    {
+      "archivo": "split_config.es.apk",
+      "sha256_recalculado": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
+      "control_historico": false,
+      "inspeccion_estructural": {
+        "v2_presente": true,
+        "v3_presente": true,
+        "huellas_certificado_v2_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v3_minSDK": 24,
+        "v3_maxSDK": 2147483647,
+        "v3_sdk_coincide_signed_data": true,
+        "algoritmos_decodificados": {
+          "v2": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          },
+          "v3": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          }
+        },
+        "v1_presente": true,
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ]
+      },
+      "verificacion": {
+        "instalacion": {
+          "comando": "apksigner verify (rango del manifiesto)",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": true,
+            "v3": true,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v2_24_27": {
+          "comando": "apksigner verify --min-sdk-version 24 --max-sdk-version 27",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v1_le23": {
+          "comando": "apksigner verify --max-sdk-version 23",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": false,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        }
+      },
+      "contraste": {
+        "huellas_apksigner": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_parser_propio_v2v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "apksigner_igual_parser_v2v3": true,
+        "huellas_apksigner_v1": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "keytool_igual_apksigner_v1": true
+      },
+      "rango_sdk": {
+        "minSdk_manifiesto": null,
+        "v3_minSDK_bloque": 24,
+        "v3_cubre_rango_manifiesto": null,
+        "nota": "manifiesto del APK sin sdkInfo expuesto por apktool (splits config)"
+      }
+    },
+    {
+      "archivo": "split_config.xhdpi.apk",
+      "sha256_recalculado": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed",
+      "control_historico": false,
+      "inspeccion_estructural": {
+        "v2_presente": true,
+        "v3_presente": true,
+        "huellas_certificado_v2_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v3_minSDK": 24,
+        "v3_maxSDK": 2147483647,
+        "v3_sdk_coincide_signed_data": true,
+        "algoritmos_decodificados": {
+          "v2": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          },
+          "v3": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          }
+        },
+        "v1_presente": true,
+        "huellas_v1_keytool": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ]
+      },
+      "verificacion": {
+        "instalacion": {
+          "comando": "apksigner verify (rango del manifiesto)",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": true,
+            "v3": true,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v2_24_27": {
+          "comando": "apksigner verify --min-sdk-version 24 --max-sdk-version 27",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v1_le23": {
+          "comando": "apksigner verify --max-sdk-version 23",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": true,
+            "v2": false,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        }
+      },
+      "contraste": {
+        "huellas_apksigner": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_parser_propio_v2v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "apksigner_igual_parser_v2v3": true,
+        "huellas_apksigner_v1": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "keytool_igual_apksigner_v1": true
+      },
+      "rango_sdk": {
+        "minSdk_manifiesto": null,
+        "v3_minSDK_bloque": 24,
+        "v3_cubre_rango_manifiesto": null,
+        "nota": "manifiesto del APK sin sdkInfo expuesto por apktool (splits config)"
+      }
+    },
+    {
+      "archivo": "Ampace Andes.apk",
+      "sha256_recalculado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "control_historico": true,
+      "inspeccion_estructural": {
+        "v2_presente": true,
+        "v3_presente": true,
+        "huellas_certificado_v2_v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "v3_minSDK": 24,
+        "v3_maxSDK": 2147483647,
+        "v3_sdk_coincide_signed_data": true,
+        "algoritmos_decodificados": {
+          "v2": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          },
+          "v3": {
+            "algoritmos_firma": [
+              {
+                "id": "0x00000104",
+                "nombre": "RSA_PKCS1_V1_5_WITH_SHA512",
+                "descripcion": "RSASSA-PKCS1-v1_5 con SHA2-512",
+                "digest_contenido": "CHUNKED_SHA512",
+                "min_sdk_soportado": 24
+              }
+            ],
+            "digests": [
+              {
+                "algoritmo_firma_id": "0x00000104",
+                "longitud_resumen": 64,
+                "digest_contenido": "CHUNKED_SHA512",
+                "nota": "entrada de digests codificada con el ID de algoritmo de firma (verificado en el bytecode de V3SchemeVerifier)"
+              }
+            ]
+          }
+        },
+        "v1_presente": false,
+        "huellas_v1_keytool": []
+      },
+      "verificacion": {
+        "instalacion": {
+          "comando": "apksigner verify (rango del manifiesto)",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": false,
+            "v3": true,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v2_24_27": {
+          "comando": "apksigner verify --min-sdk-version 24 --max-sdk-version 27",
+          "codigo_salida": 0,
+          "verifica": true,
+          "esquemas": {
+            "v1": false,
+            "v2": true,
+            "v3": false,
+            "v3.1": false,
+            "v4": false
+          },
+          "source_stamp": true,
+          "numero_firmantes": 1,
+          "firmantes": [
+            {
+              "indice": 1,
+              "dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+              "cert_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
+              "algoritmo_clave": "RSA",
+              "bits_clave": 4096
+            }
+          ],
+          "estado": "VERIFICADO"
+        },
+        "rango_v1_le23": {
+          "estado": "NO_APLICABLE",
+          "nota": "sin firma v1 en este APK (META-INF sin *.SF+*.RSA|DSA|EC): la verificación v1 NO APLICA; con minSdk 29 (base) el instalador de Android jamás consulta v1"
+        }
+      },
+      "contraste": {
+        "huellas_apksigner": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "huellas_parser_propio_v2v3": [
+          "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+        ],
+        "apksigner_igual_parser_v2v3": true
+      },
+      "rango_sdk": {
+        "minSdk_manifiesto": null,
+        "v3_minSDK_bloque": 24,
+        "v3_cubre_rango_manifiesto": null,
+        "nota": "manifiesto del APK sin sdkInfo expuesto por apktool (splits config)"
+      }
+    }
+  ],
+  "coherencia_apksigner": {
+    "huella_por_apk": {
+      "base.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.arm64_v8a.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.en.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.es.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "split_config.xhdpi.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ],
+      "Ampace Andes.apk": [
+        "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+      ]
+    },
+    "huellas_distintas": [
+      "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae"
+    ],
+    "mismo_certificado_en_todo_el_conjunto": true
+  },
+  "resultado_global": "VERIFICADO",
+  "detalles_fallidos": [],
+  "detalles_no_verificados": []
+}

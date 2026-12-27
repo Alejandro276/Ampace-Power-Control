@@ -2,8 +2,8 @@
   "mision": "M005-B",
   "paso": "informe-consolidado",
   "generado": {
-    "utc": "2026-12-27T01:26:45+00:00",
-    "habana": "2026-12-26T20:26:45-05:00"
+    "utc": "2026-12-27T02:24:54+00:00",
+    "habana": "2026-12-26T21:24:54-05:00"
   },
   "zip": {
     "nombre": "Ampace Andes-1.3.16-split-apks.zip",
@@ -295,32 +295,133 @@
       "analysis/splits/m005b_metadatos.py",
       "analysis/splits/m005b_firmas.py",
       "analysis/splits/m005b_nativas.py",
-      "analysis/splits/m005b_informe.py"
+      "analysis/splits/m005b_informe.py",
+      "analysis/splits/m0051_apksigner.py",
+      "analysis/splits/m0051_veredicto.py"
     ],
     "resultados_versionados": [
       "m005b-recepcion.json",
       "m005b-metadatos.json",
       "m005b-firmas.json",
       "m005b-nativas.json",
+      "m0051-apksigner.json",
       "m005b-informe-consolidado.json"
     ],
-    "dependencias": "Python >= 3.11 (solo stdlib) + JDK (apktool/keytool, versionado en bootstrap)",
+    "dependencias": "Python >= 3.11 (solo stdlib) + JDK (apktool/keytool, versionado en bootstrap) + apksigner/apksig 35.0.2 (fijado en M005.1)",
     "nota": "Todos los scripts usan rutas relativas a la raíz del repositorio; el ZIP se pasa como argumento."
   },
   "veredicto": {
-    "condiciones": {
-      "zip_preservado_con_hash": true,
-      "inventario_completo": true,
-      "paquete_version_identificados": true,
-      "firmas_coherentes": true,
-      "discrepancias_explicadas": true,
-      "abis_identificadas": true,
-      "libapp_so_verificado": true,
-      "libflutter_so_verificado": true,
-      "hashes_independientes_ok": true
-    },
+    "schema": "veredicto/2 (endurecido en M005.1)",
+    "condiciones": [
+      {
+        "id": "apks_esperadas_presentes",
+        "titulo": "Las cinco APK esperadas están presentes",
+        "estado": "VERIFICADO",
+        "detalle": "5/5 presentes: base.apk, split_config.arm64_v8a.apk, split_config.en.apk, split_config.es.apk, split_config.xhdpi.apk"
+      },
+      {
+        "id": "sin_apks_inesperadas",
+        "titulo": "No hay APK inesperadas ni duplicadas",
+        "estado": "VERIFICADO",
+        "detalle": "conjunto exacto = esperado + manifest.json del extractor"
+      },
+      {
+        "id": "manifiesto_extractor_valido",
+        "titulo": "Manifiesto del extractor presente y válido",
+        "estado": "VERIFICADO",
+        "detalle": "formatVersion 1, com.ampacepower.portable 1.3.16/1116, 5 apks con sha256, exportedAt 2026-12-27T00:42:14.511321Z"
+      },
+      {
+        "id": "hashes_declarados_ok",
+        "titulo": "Cada hash declarado está presente y coincide",
+        "estado": "VERIFICADO",
+        "detalle": "5/5 declarados presentes y coincidentes"
+      },
+      {
+        "id": "paquete_version_coherentes",
+        "titulo": "Paquete y versionCode coherentes en todo el conjunto",
+        "estado": "VERIFICADO",
+        "detalle": "5/5 con mismo paquete (com.ampacepower.portable) y versionCode 1116"
+      },
+      {
+        "id": "base_coincide_historico",
+        "titulo": "La base coincide con el SHA-256 histórico",
+        "estado": "VERIFICADO",
+        "detalle": "coincidencia byte a byte con ec4c6f8d860f95e7…"
+      },
+      {
+        "id": "verificacion_criptografica",
+        "titulo": "Todos los APK superan la verificación criptográfica (apksigner)",
+        "estado": "VERIFICADO",
+        "detalle": "14/14 verificaciones aplicables superadas; 1 NO_APLICABLE (rango_v1 donde no existe firma v1)"
+      },
+      {
+        "id": "certificados_coherentes",
+        "titulo": "Certificados de los firmantes coherentes en todo el conjunto",
+        "estado": "VERIFICADO",
+        "detalle": "única huella b96e6ea141f3592d… en todo el conjunto; apksigner y parser de acuerdo"
+      },
+      {
+        "id": "contraste_v1_v2",
+        "titulo": "Contraste v1-v2 exigido cuando ambos esquemas están presentes",
+        "estado": "VERIFICADO",
+        "detalle": "contraste v1==v2 (y keytool==apksigner en v1) OK en 4 APK; base sin v1: NO_APLICABLE legítimo"
+      },
+      {
+        "id": "librerias_criticas",
+        "titulo": "libapp.so y libflutter.so localizadas y con hashes válidos",
+        "estado": "VERIFICADO",
+        "detalle": "ambas ENCONTRADAS con sha256 de 64 hex y tamaño > 0 en el split ABI"
+      },
+      {
+        "id": "required_split_types",
+        "titulo": "Los requiredSplitTypes de la base quedan cubiertos",
+        "estado": "VERIFICADO",
+        "detalle": "requisitos ['base__abi', 'base__density']: {'base__abi': ['arm64_v8a'], 'base__density': ['xhdpi']}"
+      }
+    ],
     "veredicto_tecnico": "ACEPTADA",
+    "resumen_estados": {
+      "VERIFICADO": 11,
+      "NO_APLICABLE": 0,
+      "NO_VERIFICADO": 0,
+      "FALLIDO": 0
+    },
     "condiciones_fallidas": [],
-    "pendiente_cierre": "commit + push + verificación de SHA remoto + CI (fuera de este script)"
+    "condiciones_no_verificadas": [],
+    "regla": "cualquier FALLIDO -> BLOQUEADA; cualquier NO_VERIFICADO -> a lo sumo PARCIAL; solo VERIFICADO/NO_APLICABLE -> ACEPTADA (ningún None se trata como éxito)",
+    "pendiente_cierre": "commit + push + verificación de SHA remoto + CI (fuera de este script)",
+    "sintesis_m005b": {
+      "zip_preservado_con_hash": true,
+      "firmas_v2_vs_v3_iguales": {
+        "base.apk": {
+          "v2_vs_v3": true,
+          "v1_vs_v2": null
+        },
+        "split_config.arm64_v8a.apk": {
+          "v2_vs_v3": true,
+          "v1_vs_v2": true
+        },
+        "split_config.en.apk": {
+          "v2_vs_v3": true,
+          "v1_vs_v2": true
+        },
+        "split_config.es.apk": {
+          "v2_vs_v3": true,
+          "v1_vs_v2": true
+        },
+        "split_config.xhdpi.apk": {
+          "v2_vs_v3": true,
+          "v1_vs_v2": true
+        },
+        "Ampace Andes.apk": {
+          "v2_vs_v3": true,
+          "v1_vs_v2": null
+        }
+      },
+      "abis_presentes": [
+        "arm64-v8a"
+      ]
+    }
   }
 }

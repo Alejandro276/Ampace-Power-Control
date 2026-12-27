@@ -1,0 +1,8 @@
+=== LÍNEA BASE M005.1 (2026-12-27T02:22:49Z) ===
+HEAD local: b15d3e6a2904bc288dd06b162c4d2ba2c792467f
+origin/main: b15d3e6a2904bc288dd06b162c4d2ba2c792467f
+estado árbol: 4 cambios (firmas.py alcance + m0051_apksigner.py nuevos, aún sin commit)
+
+--- suite previa a los cambios de M005.1 ---
+.................................s............................           [100%]
+61 passed, 1 skipped in 4.61s

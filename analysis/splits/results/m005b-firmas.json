@@ -2,8 +2,12 @@
   "mision": "M005-B",
   "paso": "firmas",
   "generado": {
-    "utc": "2026-12-27T01:25:32+00:00",
-    "habana": "2026-12-26T20:25:32-05:00"
+    "utc": "2026-12-27T02:23:06+00:00",
+    "habana": "2026-12-26T21:23:06-05:00"
+  },
+  "alcance": {
+    "tipo": "inspeccion_estructural_y_contraste_de_certificados",
+    "verificacion_criptografica": "NO realizada por este script; ver m0051_apksigner.py (M005.1, apksigner/apksig oficial)"
   },
   "apks": [
     {

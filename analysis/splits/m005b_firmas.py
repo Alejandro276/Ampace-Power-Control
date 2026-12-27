@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""M005-B §4 — Firmas de cada APK del conjunto de splits (v1 + v2 + v3).
+"""M005-B §4 — Inspección estructural de firmas (v1 + v2 + v3) y contraste.
+
+ALCANCE (aclarado en M005.1): este script es INSPECCIÓN ESTRUCTURAL del APK
+Signing Block e IDENTIFICACIÓN/CONTRASTE de certificados. NO es una
+verificación criptográfica completa: extrae certificados y compara huellas,
+pero no valida los digests del contenido ni la firma RSA del signed_data.
+La verificación criptográfica oficial (apksigner/apksig) se ejecuta desde
+M005.1 en ``m0051_apksigner.py``; este parser permanece como herramienta
+de inspección estructural y contraste independiente, tal como exige el
+pliego M005.1 §2.
 
 Uso:
 
@@ -36,6 +45,9 @@ APK base histórica source/official-apk/Ampace Andes.apk como control):
    v2/v3, y límites en toda lectura con prefijo de longitud.
 3. Contrastación triple e independiente: huellas v1 (keytool) vs v2 (parser)
    vs v3 (parser) por APK; y coherencia de la huella en todo el conjunto.
+   IMPORTANTE: esta contrastación confirma que los tres esquemas exponen EL
+   MISMO certificado; NO equivale a que las firmas verifiquen
+   criptográficamente (eso lo hace apksigner en M005.1).
 
 Si keytool no está disponible, las huellas v2/v3 del parser propio siguen
 siendo válidas y la limitación se documenta explícitamente.
@@ -425,7 +437,18 @@ def huellas_de(registro: dict, esquema: str) -> set[str]:
 
 
 def main() -> int:
-    generador = {"mision": "M005-B", "paso": "firmas", "generado": ahora()}
+    generador = {
+        "mision": "M005-B",
+        "paso": "firmas",
+        "generado": ahora(),
+        "alcance": {
+            "tipo": "inspeccion_estructural_y_contraste_de_certificados",
+            "verificacion_criptografica": (
+                "NO realizada por este script; ver m0051_apksigner.py (M005.1, "
+                "apksigner/apksig oficial)"
+            ),
+        },
+    }
     keytool = shutil.which("keytool")
     if keytool is None:
         print("AVISO: keytool (JDK) no disponible; v1 no se decodificará (limitación documentada).", file=sys.stderr)

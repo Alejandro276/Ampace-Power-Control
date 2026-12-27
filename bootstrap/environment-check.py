@@ -167,6 +167,19 @@ def _check_tools() -> None:
         out if rc == 0 else f"no ejecutable ({out[:60]})",
         "OK" if rc == 0 and out == atl["version"] else "FAIL",
     )
+    aps = DEPENDENCIES["tools"].get("apksigner")
+    if aps:
+        jar_apks = ROOT / aps["jar"]
+        jar_sha = _sha256(jar_apks) if jar_apks.is_file() else "ausente"
+        rc, out = _run(["java", "-jar", str(jar_apks), "--version"])
+        ok = rc == 0 and jar_sha == aps["sha256_jar"] and out.strip() == aps["cli_version"]
+        check(
+            "apksigner",
+            f"{aps['version']} (jar sha256 {aps['sha256_jar'][:16]}...)",
+            f"{out.strip() if rc == 0 else 'no ejecutable'} | jar {jar_sha[:16]}..."
+            if jar_sha != "ausente" else "ausente (bootstrap paso 6 lo instala)",
+            "OK" if ok else "FAIL",
+        )
 
 
 def _check_apk() -> None:

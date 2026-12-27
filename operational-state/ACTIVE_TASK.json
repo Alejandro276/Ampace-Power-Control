@@ -1,7 +1,7 @@
 {
-  "id": "M005-B",
-  "titulo": "Recepcion, validacion y analisis del paquete de splits (M005-B)",
-  "fase_activa": "m005b-split-acquisition",
+  "id": "M005.1",
+  "titulo": "Hardening de verificacion criptografica y criterios de aceptacion (M005.1)",
+  "fase_activa": "m0051-signature-verification-hardening",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -11,37 +11,32 @@
   },
   "restricciones_activas": [
     "Sin BLE, sin escaneos, sin comandos al dispositivo",
-    "Sin Frida, sin analisis dinamico, sin Blutter (M006 solo preparado, NO ejecutado)",
-    "Sin modificar la APK ni combinar versiones",
-    "Sin descargas de terceros ni APK de procedencia desconocida",
+    "Sin Frida, sin analisis dinamico, sin Blutter (M006 CERRADO hasta orden explicita)",
+    "Sin modificar la APK ni bibliotecas ni combinar versiones",
+    "Sin descargas de APK de terceros (apksigner es herramienta publica con hash verificado)",
     "Sin publicar binarios originales en GitHub (ZIP, APK, .so)",
     "Sin desarrollo de la aplicacion Android",
     "Sin abrir H3 (requiere autorizacion N2/N3 por separado)",
     "Sin cambiar visibilidad ni permisos del repositorio",
-    "La memoria Graphiti no se altera en esta mision (fuera del pliego)"
+    "Memoria Graphiti: solo restauracion estandar del bootstrap, sin alteraciones de contenido"
   ],
   "artefactos_clave": {
-    "zip_original": {
-      "nombre": "Ampace Andes-1.3.16-split-apks.zip",
-      "tamano_bytes": 42101978,
-      "sha256": "fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40",
-      "ubicacion": "canal privado del propietario, fuera del repositorio",
-      "procedencia": "APK Extractor desde la instalacion oficial (Samsung del propietario)"
+    "herramienta_apksigner": {
+      "paquete": "apksigner 35.0.2-1 (Debian, fuente android-platform-tools-apksig = apksig oficial de Google)",
+      "sha256_deb": "5525a18d6a4cbb5025c2f74def51fa170b9eefdb98e3be18bb3d5207ed857797 (verificado contra el indice oficial de Debian)",
+      "jar": "tools/apksigner-35.0.2/usr/share/java/apksigner-35.0.2.jar",
+      "sha256_jar": "d8519ce024b6b160aef9e48b11868752f346b62bd00b8f19331fb0d563059ad9",
+      "version_cli": "0.9"
     },
-    "apks": {
-      "base.apk": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2 (identico al historico)",
-      "split_config.arm64_v8a.apk": "ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290",
-      "split_config.en.apk": "51ef0658e97addc3361d04ea44599adad5f1d7611d1cd66a01204fb2d8fa901a",
-      "split_config.es.apk": "c418de56ee79cde1f8ddea7e6d77a12064a14bc1c42abfd9a40af7d8efdc0717",
-      "split_config.xhdpi.apk": "583935a92e0b046b0277611c9aff2758231ae7b52863d0f3d887d0c7289083ed"
-    },
-    "certificado_comun_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae",
-    "libapp_so": "ENCONTRADO en split_config.arm64_v8a.apk -> lib/arm64-v8a/libapp.so (10486688 bytes, sha256 689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372)",
-    "libflutter_so": "ENCONTRADO en split_config.arm64_v8a.apk -> lib/arm64-v8a/libflutter.so (11057968 bytes, sha256 ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b)"
+    "verificacion_criptografica": "14/14 verificaciones aplicables VERIFICADO (3 modalidades x 5 APK) + 1 NO_APLICABLE legitimo (base sin v1) + control historico identico; resultado global VERIFICADO",
+    "certificado_conjunto_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae (apksigner == parser propio == keytool)",
+    "algoritmo_firma": "0x0104 = RSA_PKCS1_V1_5_WITH_SHA512 (RSASSA-PKCS1-v1_5 con SHA2-512), RSA-4096; tabla decodificada del jar apksig compilado",
+    "veredicto_estricto": "m0051_veredicto.py: 11 condiciones, estados VERIFICADO/NO_APLICABLE/NO_VERIFICADO/FALLIDO; datos reales -> ACEPTADA 11/11",
+    "informe": "analysis/reports/MISSION-005-1-SIGNATURE-VERIFICATION-REPORT.md"
   },
   "pendiente_propietario": [
-    "Revision y aprobacion explicita de M005-B (informe: analysis/reports/MISSION-005-SPLIT-ACQUISITION-REPORT.md)",
-    "Decision humana independiente para la siguiente etapa: (1) M006 / H3-pre (Blutter sobre libapp.so, N0, plan preparado); (2) autorizacion N2 -> H3 con dispositivo"
+    "Revision y aprobacion explicita de M005.1 (informe: analysis/reports/MISSION-005-1-SIGNATURE-VERIFICATION-REPORT.md)",
+    "Decision humana independiente para la siguiente etapa: (1) autorizar M006 / H3-pre (Blutter sobre libapp.so, N0, plan preparado en el informe M005-B); (2) autorizacion N2 -> H3 con dispositivo"
   ],
   "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia M006 ni H3.",
   "misiones_completadas": [
@@ -49,9 +44,10 @@
     "M002 (H2) — checkpoint H2-CP01",
     "M003 (auditoria H1/H2) — checkpoint M003-CP01",
     "M004 (integridad de la restauracion) — checkpoint M004-CP01",
-    "M004.1 (validacion directa del rollback compensatorio post-commit) — checkpoint M0041-CP01",
-    "M005-B (recepcion, validacion y analisis del paquete de splits) — checkpoint M005B-CP01"
+    "M004.1 (rollback compensatorio post-commit) — checkpoint M0041-CP01",
+    "M005-B (recepcion, validacion y analisis del paquete de splits) — checkpoint M005B-CP01",
+    "M005.1 (hardening de verificacion criptografica y criterios de aceptacion) — checkpoint M0051-CP01"
   ],
-  "actualizado": "2026-12-26T20:29:28-05:00",
+  "actualizado": "2026-12-26T21:35:00-05:00",
   "zona_horaria": "America/Havana"
 }

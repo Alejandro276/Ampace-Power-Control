@@ -14,15 +14,15 @@ analysis/splits/results/) y produce:
    (ABI, libapp.so, libflutter.so, flutter_assets) y veredicto técnico.
 2. Un resumen en Markdown (stdout) que se incorpora al informe de misión.
 
-El veredicto se CALCULA desde los datos, no se declara a mano:
-- ACEPTADA: ZIP preservado y con hash, inventario completo, paquete/versión
-  identificados, firmas coherentes (mismo certificado y triple contraste),
-  discrepancias con lo histórico explicadas, ABI identificadas y
-  libapp.so/libflutter.so localizados.
-- PARCIAL: conclusiones principales alcanzadas con limitaciones relevantes.
-- BLOQUEADA: imposibilidad de validar la distribución (incoherencia de
-  paquete/versión/firma, hashes que no cuadran, ausencia de componentes
-  requeridos).
+VEREDICTO ESTRICTO (endurecido en M005.1, pliego §3): el veredicto se
+CALCULA desde los datos con el motor puro ``m0051_veredicto``, que exige las
+ONCE condiciones del pliego y clasifica cada una como VERIFICADO /
+NO_APLICABLE / NO_VERIFICADO / FALLIDO. Regla dura: cualquier FALLIDO →
+BLOQUEADA; cualquier NO_VERIFICADO → a lo sumo PARCIAL; solo con todo
+VERIFICADO o NO_APLICABLE → ACEPTADA. Ningún valor ausente (None) se
+convierte en éxito mediante filtros o condiciones permisivas. La condición
+criptográfica (7) requiere los resultados de apksigner de M005.1
+(m0051_apksigner.py): sin ellos el veredicto NUNCA es ACEPTADA.
 
 La persistencia en GitHub (commit + CI) queda como pendiente del cierre y se
 comprueba fuera de este script (ver RECOVERY_LOG del cierre).
@@ -41,6 +41,7 @@ from m005b_common import (  # noqa: E402
     ahora,
     write_json,
 )
+from m0051_veredicto import calcular_veredicto, evaluar_condiciones  # noqa: E402
 
 PASOS = ["m005b-recepcion.json", "m005b-metadatos.json", "m005b-firmas.json", "m005b-nativas.json"]
 
@@ -53,11 +54,25 @@ def cargar(nombre: str) -> dict:
     return json.loads(ruta.read_text(encoding="utf-8"))
 
 
+def cargar_opcional(nombre: str) -> dict | None:
+    """Carga un resultado opcional: None si no existe (los datos ausentes se
+    clasifican luego como NO_VERIFICADO, jamás como éxito)."""
+    ruta = RESULTS_DIR / nombre
+    if not ruta.is_file():
+        return None
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
 def main() -> int:
     recepcion = cargar("m005b-recepcion.json")
     metadatos = cargar("m005b-metadatos.json")
     firmas = cargar("m005b-firmas.json")
     nativas = cargar("m005b-nativas.json")
+    apksigner = cargar_opcional("m0051-apksigner.json")
+    if apksigner is None:
+        print("AVISO: falta m0051-apksigner.json (M005.1); la verificación criptográfica "
+              "quedará NO_VERIFICADO y el veredicto no será ACEPTADA. Ejecutar "
+              "analysis/splits/m0051_apksigner.py antes.", file=sys.stderr)
 
     zip_info = recepcion["zip_original"]
     inspeccion = recepcion["chequeos"]
@@ -156,27 +171,25 @@ def main() -> int:
         ),
     }
 
-    # ---- veredicto calculado ----
-    condiciones = {
-        "zip_preservado_con_hash": bool(zip_info.get("sha256")) and inspeccion["crc_ok"] and not inspeccion["hallazgos_criticos"],
-        "inventario_completo": len(inventario) == 5 and not faltantes,
-        "paquete_version_identificados": coherencia["paquete"] is not None and coherencia["versionCode"] is not None,
-        "firmas_coherentes": coherencia["misma_huella_firma_en_todo_el_conjunto"] is True
-        and all(v["v2_vs_v3"] for v in coherencia["contraste_triple_por_apk"].values()),
-        "discrepancias_explicadas": comparacion_historica["coinciden"],
-        "abis_identificadas": len(completitud["abis_presentes"]) >= 1,
-        "libapp_so_verificado": completitud["libapp_so"]["estado"] == "ENCONTRADO",
-        "libflutter_so_verificado": completitud["libflutter_so"]["estado"] == "ENCONTRADO",
-        "hashes_independientes_ok": all(
-            i["coincide_con_declarado"] for i in inventario if i["coincide_con_declarado"] is not None
-        ),
-    }
-    fallas = [k for k, v in condiciones.items() if not v]
+    # ---- veredicto calculado (motor estricto M005.1: 11 condiciones, sin
+    # filtros permisivos; valores ausentes JAMÁS cuentan como éxito) ----
+    condiciones_lista = evaluar_condiciones(recepcion, metadatos, firmas, nativas, apksigner)
+    veredicto_motor = calcular_veredicto(condiciones_lista)
     veredicto = {
-        "condiciones": condiciones,
-        "veredicto_tecnico": "ACEPTADA" if not fallas else ("PARCIAL" if sum(condiciones.values()) >= 5 else "BLOQUEADA"),
-        "condiciones_fallidas": fallas,
+        "schema": "veredicto/2 (endurecido en M005.1)",
+        "condiciones": condiciones_lista,
+        "veredicto_tecnico": veredicto_motor["veredicto_tecnico"],
+        "resumen_estados": veredicto_motor["resumen_estados"],
+        "condiciones_fallidas": veredicto_motor["condiciones_fallidas"],
+        "condiciones_no_verificadas": veredicto_motor["condiciones_no_verificadas"],
+        "regla": veredicto_motor["regla"],
         "pendiente_cierre": "commit + push + verificación de SHA remoto + CI (fuera de este script)",
+    }
+    # datos previos de síntesis conservados (compatibilidad con M005-B):
+    veredicto["sintesis_m005b"] = {
+        "zip_preservado_con_hash": bool(zip_info.get("sha256")) and bool(inspeccion.get("crc_ok")) and not inspeccion.get("hallazgos_criticos"),
+        "firmas_v2_vs_v3_iguales": coherencia["contraste_triple_por_apk"],
+        "abis_presentes": completitud["abis_presentes"],
     }
 
     consolidado = {
@@ -209,9 +222,11 @@ def main() -> int:
                 "analysis/splits/m005b_firmas.py",
                 "analysis/splits/m005b_nativas.py",
                 "analysis/splits/m005b_informe.py",
+                "analysis/splits/m0051_apksigner.py",
+                "analysis/splits/m0051_veredicto.py",
             ],
-            "resultados_versionados": PASOS + ["m005b-informe-consolidado.json"],
-            "dependencias": "Python >= 3.11 (solo stdlib) + JDK (apktool/keytool, versionado en bootstrap)",
+            "resultados_versionados": PASOS + ["m0051-apksigner.json", "m005b-informe-consolidado.json"],
+            "dependencias": "Python >= 3.11 (solo stdlib) + JDK (apktool/keytool, versionado en bootstrap) + apksigner/apksig 35.0.2 (fijado en M005.1)",
             "nota": "Todos los scripts usan rutas relativas a la raíz del repositorio; el ZIP se pasa como argumento.",
         },
         "veredicto": veredicto,
@@ -249,9 +264,20 @@ def main() -> int:
     print(f"- libflutter.so: {completitud['libflutter_so']['estado']}"
           + (f" — {fu['archivo']} → `{fu['ruta_interna']}` ({fu['tamano']} bytes, sha256 `{fu['sha256'][:16]}…`)" if fu else ""))
     print()
+    print("--- Veredicto (motor estricto M005.1: 11 condiciones del pliego) ---")
+    print()
+    print("| # | Condición | Estado | Detalle |")
+    print("|---|---|---|---|")
+    for indice, c in enumerate(condiciones_lista, start=1):
+        print(f"| {indice} | {c['titulo']} | **{c['estado']}** | {c['detalle']} |")
+    print()
+    resumen = veredicto["resumen_estados"]
     print(f"**Veredicto técnico: {veredicto['veredicto_tecnico']}** "
-          f"({sum(condiciones.values())}/{len(condiciones)} condiciones cumplidas; "
-          f"fallidas: {fallas or 'ninguna'}; pendiente de cierre: {veredicto['pendiente_cierre']})")
+          f"(VERIFICADO={resumen['VERIFICADO']}, NO_APLICABLE={resumen['NO_APLICABLE']}, "
+          f"NO_VERIFICADO={resumen['NO_VERIFICADO']}, FALLIDO={resumen['FALLIDO']}; "
+          f"fallidas: {veredicto['condiciones_fallidas'] or 'ninguna'}; "
+          f"no verificadas: {veredicto['condiciones_no_verificadas'] or 'ninguna'}; "
+          f"pendiente de cierre: {veredicto['pendiente_cierre']})")
     print()
     print(f"Resultado JSON: {destino.relative_to(ROOT)}")
     return 0

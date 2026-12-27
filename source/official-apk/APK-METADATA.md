@@ -80,6 +80,22 @@ splits): certificado común SHA-256
 `689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372`) junto a
 `libflutter.so` y 6 bibliotecas nativas más.
 
+### Verificación criptográfica real (M005.1, 2026-12-27)
+
+La identificación de certificados de M005-B quedó completada con la
+**verificación criptográfica oficial** (apksigner/apksig 35.0.2, Debian
+35.0.2-1, jar SHA-256 `d8519ce0…`, fijado en `bootstrap/dependencies.json`):
+las 5 APK + la base histórica (control) superan `apksigner verify` en el
+rango de instalación (v3; base con minSdk 29), en el rango 24–27 (v2) y,
+donde existe firma v1 (los 4 splits), en el rango ≤23 (v1) — 14 verificaciones
+aplicables VERIFICADO + 1 NO_APLICABLE (la base carece legítimamente de v1).
+Contraste independiente: apksigner = parser propio v2/v3 = keytool v1 en
+todas las comparaciones. El veredicto consolidado (esquema `veredicto/2`,
+11 condiciones estrictas, sin filtros permisivos) es **ACEPTADA 11/11
+VERIFICADO**. Detalles y evidencia:
+`analysis/reports/MISSION-005-1-SIGNATURE-VERIFICATION-REPORT.md`,
+`analysis/splits/results/m0051-apksigner.json`.
+
 ## Pendiente del propietario (desde H2)
 
 > **RESUELTO EN M005-B**: la exportación completa solicitada abajo fue

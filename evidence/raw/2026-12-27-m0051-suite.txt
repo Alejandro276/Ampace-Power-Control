@@ -1,0 +1,10 @@
+=== M005.1 — SUITE COMPLETA EN ENTORNO LIMPIO (2026-12-27T02:27:29Z) ===
+venv nuevo (/tmp/venv-limpio-m0051), dependencias de requirements.txt + ampace-core editable; simula la CI (ubuntu-latest, Python 3.12)
+
+.........................................................s.............. [ 83%]
+..............                                                           [100%]
+85 passed, 1 skipped in 3.69s
+EXIT=0
+
+--- perfil core de environment-check con el venv limpio ---
+resumen: {'ok': 7, 'warn': 0, 'fail': 0}

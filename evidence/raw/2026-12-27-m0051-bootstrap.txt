@@ -1,0 +1,131 @@
+[bootstrap] Paso 1: ejecutando desde el clon existente: /home/z/my-project/ampace-control-center
+[bootstrap] Paso 2: rama=main sha_local=b15d3e6a2904bc288dd06b162c4d2ba2c792467f sha_remoto=b15d3e6a2904bc288dd06b162c4d2ba2c792467f
+[bootstrap] ADVERTENCIA: cambios locales detectados (NO se sincronizará destructivamente):
+ M analysis/splits/m005b_firmas.py
+ M analysis/splits/m005b_informe.py
+ M analysis/splits/results/m005b-firmas.json
+ M analysis/splits/results/m005b-informe-consolidado.json
+ M bootstrap/bootstrap.sh
+[bootstrap] ADVERTENCIA: verificación de integridad parcial: hay cambios locales; 'git status' debe ser revisado por el operador
+[bootstrap] Paso 5: dependencias Python satisfechas (requirements.txt + ampace-core editable)
+[bootstrap] Paso 6: jadx 1.5.7 ya presente y verificado
+[bootstrap] Paso 6: apktool 3.0.3 ya presente y verificado
+[bootstrap] Paso 6: apksigner 35.0.2-1 ya presente y verificado
+[bootstrap] Paso 7: memoria Graphiti verificada/restaurada desde knowledge/graphiti/exports/
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-27T02:27:04.047264+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "full",
+  "host": "c-6b305975-1463cd94-e474948b3e51",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/2\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apksigner",
+      "esperado": "35.0.2-1 (jar sha256 d8519ce024b6b160...)",
+      "actual": "0.9 | jar d8519ce024b6b160...",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "actual": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "estado": "OK",
+      "nota": "discrepancia DETIENE el análisis (ver APK-METADATA.md)"
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
+    }
+  ],
+  "resumen": {
+    "ok": 13,
+    "warn": 0,
+    "fail": 0
+  }
+}
+[bootstrap] Paso 8: validación de entorno OK (detalles en operational-state/LAST_VALIDATION.json)
+=== ESTADO OPERATIVO RECUPERADO ===
+fase activa       : m005b-split-acquisition
+tarea             : M005-B -> completada-pendiente-aprobacion
+último checkpoint : M005B-CP01 (commit 5b1fa819d36a)
+SHA remoto        : True
+autorizaciones    : N0=True N1=True N2=False N3=False
+siguiente acción  : ESPERAR revision del propietario. La siguiente etapa (M006 / H3-pre con Blutter en N0, o autorizacion N2 para H3) requiere decision humana independiente.
+[bootstrap] Bootstrap completado (10/10 pasos). Reglas del agente: AGENTS.md | Recuperación: docs/recovery-protocol.md
+BOOTSTRAP_EXIT=0

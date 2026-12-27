@@ -215,8 +215,53 @@ ensure_apktool() {
   _log "Paso 6: apktool ${ATL_VER} instalado y verificado"
 }
 
+ensure_apksigner() {
+  # M005.1: verificación criptográfica real de firmas APK con la librería
+  # oficial apksig empaquetada por Debian (35.0.2-1). Instalación SIN root:
+  # el .deb se descarga, se verifica su SHA-256 (coincidente con el índice
+  # oficial de Debian) y se extrae localmente con dpkg-deb -x. El wrapper del
+  # paquete asume /usr/share/java del sistema, así que los scripts del
+  # laboratorio invocan 'java -jar' sobre el jar directamente.
+  APKS_VER="$(_dep "d['tools']['apksigner']['version']")"
+  APKS_URL="$(_dep "d['tools']['apksigner']['url']")"
+  APKS_SHA="$(_dep "d['tools']['apksigner']['sha256']")"
+  APKS_JAR_SHA="$(_dep "d['tools']['apksigner']['sha256_jar']")"
+  local jar="tools/apksigner-${APKS_VER%-*}/usr/share/java/apksigner-${APKS_VER%-*}.jar"
+  local deb="tools/apksigner_${APKS_VER}_all.deb"
+  if [ -f "$jar" ] && java -jar "$jar" --version >/dev/null 2>&1; then
+    _log "Paso 6: apksigner ${APKS_VER} ya presente y verificado"
+    return 0
+  fi
+  mkdir -p tools
+  _log "Paso 6: descargando apksigner ${APKS_VER} (.deb Debian, hash verificable)..."
+  curl -sSL -o "$deb" "$APKS_URL" || _fail "descarga de apksigner falló"
+  echo "${APKS_SHA}  $deb" | sha256sum -c - >/dev/null 2>&1 \
+    || _fail "SHA-256 del .deb de apksigner NO coincide (artefacto corrupto o alterado)"
+  if command -v dpkg-deb >/dev/null 2>&1; then
+    rm -rf "tools/apksigner-${APKS_VER%-*}"
+    dpkg-deb -x "$deb" "tools/apksigner-${APKS_VER%-*}" || _fail "extracción dpkg-deb falló"
+  elif command -v ar >/dev/null 2>&1; then
+    # alternativa sin dpkg-deb (p. ej. macOS con binutils): ar + tar
+    rm -rf "tools/apksigner-${APKS_VER%-*}"; mkdir -p "tools/apksigner-${APKS_VER%-*}"
+    tar_member="$(ar t "$deb" | grep '^data\.tar' | head -1)"
+    [ -n "$tar_member" ] || _fail "el .deb no contiene data.tar"
+    (cd "tools/apksigner-${APKS_VER%-*}" && ar p "../../$deb" "$tar_member" | tar -xpf -) \
+      || _fail "extracción ar+tar falló"
+  else
+    _fail "ni dpkg-deb ni ar disponibles: no se puede extraer el .deb de apksigner"
+  fi
+  [ -f "$jar" ] || _fail "jar de apksigner ausente tras la extracción ($jar)"
+  echo "${APKS_JAR_SHA}  $jar" | sha256sum -c - >/dev/null 2>&1 \
+    || _fail "SHA-256 del jar apksig NO coincide"
+  java -jar "$jar" --version >/dev/null 2>&1 \
+    || _fail "apksigner no ejecuta (¿Java >= 17?)"
+  rm -f "$deb"
+  _log "Paso 6: apksigner ${APKS_VER} instalado y verificado (jar sha256 OK)"
+}
+
 ensure_jadx
 ensure_apktool
+ensure_apksigner
 
 # ---------------- PASO 7: restaurar memoria Graphiti desde exportaciones ----------------
 # M003 (auditoría B): restauración transaccional y verificada. M004: prevuelo
