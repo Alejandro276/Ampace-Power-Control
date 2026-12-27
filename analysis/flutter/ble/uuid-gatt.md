@@ -1,9 +1,14 @@
-# UUID GATT del Ampace 300 — verificados estáticamente (M006)
+# UUID GATT en el código de la app Ampace — verificados estáticamente (M006)
 
-> HECHO en todos los casos: valores extraídos del código Dart AOT de `libapp.so`
-> (paquete `portable`), con dirección del snapshot. El pliego M006 exigía
-> ubicar los UUID en el split ABI correcto con verificación de identidad
-> (SHA-256 coincidente). El archivo asm versionado es
+> **Alcance exacto de lo verificado (corrección M006.1, punto B)**: los UUID
+> de la tabla §1 están recuperados del **código Dart AOT de la aplicación**
+> (`libapp.so`, paquete `portable`), con dirección del snapshot. Son HECHO
+> como constantes y como lógica de uso de la app. **NO están confirmados en
+> el hardware Andes 300** (ver §4 al final). El título anterior decía
+> "UUID GATT del Ampace 300"; se corrige para no atribuir al hardware lo solo
+> probado en el código.
+> El pliego M006 exigía ubicar los UUID en el split ABI correcto con
+> verificación de identidad (SHA-256 coincidente). El archivo asm versionado es
 > `../blutter/asm-portable/src/settings/ble_settings.dart`.
 
 ## 1. UUID de aplicación (ble_settings.dart)
@@ -25,8 +30,11 @@ características **0xFF01** (escritura) y **0xFF02** (lectura/notificación).
 
 - `CHARACTERISTIC_WRITE_UUID` (0xff01): usada en `BleDeviceInteractor.writeCharacterisiticWithResponse`
   (0x60907c) — carga `[pp+0x10618] Field <::.CHARACTERISTIC_WRITE_UUID>` al
-  construir `QualifiedCharacteristic`; también referenciada por
-  `sendPushData`/`sendSetMqttConf` (0x6ca1e4/0x6ca7c0) al llamar al interactor.
+  construir `QualifiedCharacteristic`; el mismo campo estático también se carga
+  en las pantallas que arman escrituras (`device_detail.dart` 0x6ca130 — cadena
+  con `sendPushData` 0x6ca190 — y 0x6ca6e8 — cadena de configuración MQTT
+  `sendSetMqttConfig`/`sendSetMqttConf`, ver E-029 —, `wifi_setting.dart`
+  0x6e3114, `device_pin_input.dart` 0x6d2d80/0x60e74c).
 - `CHARACTERISTIC_READ_UUID` (0xff02): misma mecánica en
   `BleDeviceInteractor.subScribeToCharacteristic` (0x60b1a0) — suscripción de
   notificaciones (CCCD estándar 0x2902 por debajo, verificado en H2 en el
@@ -43,10 +51,12 @@ características **0xFF01** (escritura) y **0xFF02** (lectura/notificación).
 - GUID WebSocket `258EAFA5-E914-47DA-95CA-C5AB0DC85B11` — en el object pool
   (`pp.txt`), uso de la capa nube (NO BLE).
 
-## 4. Conclusión respecto de H2
+## 4. Conclusión respecto de H2 (y qué queda pendiente)
 
-El "bloqueo GATT" de H2 queda **resuelto**: los UUID propios del Andes 300 NO
-estaban en el dex base porque se construyen en runtime desde constantes de
-4 dígitos en el código Dart. El servicio 0xFFFF con ff01/ff02 es un patrón de
-perfil serial genérico (similar al de otros PPS del mercado); cualquier
-validación con el dispositivo real sigue requiriendo N2 (PENDIENTE).
+El "bloqueo GATT" de H2 queda **resuelto en el plano del análisis estático**:
+los UUID propios que la app usa NO estaban en el dex base porque se construyen
+en runtime desde constantes de 4 dígitos en el código Dart. El servicio 0xFFFF
+con ff01/ff02 es un patrón de perfil serial genérico (similar al de otros PPS
+del mercado). **Pendiente de confirmación en el hardware (N2)**: que el Andes
+300 exponga exactamente el servicio 0000ffff con ff01/ff02; la enumeración
+GATT real y la captura pasiva de telemetría requieren autorización N2.

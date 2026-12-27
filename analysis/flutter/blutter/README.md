@@ -22,22 +22,39 @@ Re-verificación tras TODO el análisis:
 
 | Herramienta | Versión | Procedencia verificada |
 |---|---|---|
-| Blutter | commit `4a60ac648bf448c5a7596437243bcd0b9376fdf0` (HEAD de `worawit/blutter` al 2026-12-27) | `git clone https://github.com/worawit/blutter.git` (upstream auténtico, MIT, 113 commits); `git ls-remote` comparado antes de clonar |
-| Dart SDK (runtime compilado) | tag `3.7.2` de `dart-lang/sdk` | clon sparse (`runtime`, `tools`, `third_party/double-conversion`) realizado por el propio `dartvm_fetch_build.py` de Blutter |
-| capstone | **5.0.9**, commit `022575848782a4801fd150fdbc927effcbca0864` (peel del tag) | `git clone -b 5.0.9 --depth 1 https://github.com/capstone-engine/capstone.git`, compilado desde fuente |
-| cmake | 4.5.1 (wheel PyPI) | `pip install cmake` en venv dedicado |
-| ninja | 1.13.2 (wheel PyPI) | ídem |
-| pyelftools | 0.33 (PyPI) | ídem |
-| requests | 2.34.2 (PyPI) | ídem |
+| Blutter | commit `4a60ac648bf448c5a7596437243bcd0b9376fdf0` (verificado con `git ls-remote` y `git checkout --detach` tras el clon) | `git clone https://github.com/worawit/blutter.git` (upstream auténtico, MIT, 113 commits); **el checkout explícito es OBLIGATORIO**: un `git clone` sin fijar tomaría el HEAD del momento (coincidió con `4a60ac6` el 2026-12-27, pero eso es coincidencia, no fijado) |
+| Dart SDK (runtime compilado) | tag `3.7.2` de `dart-lang/sdk` (tag anotado `45fb5fd96b10a96e0a90225097d65ecd93f3a9f2` → commit `9594995093f642957b780603c6435d9e7a61b923`; verificado con `git ls-remote` en M006.1) | clon sparse (`runtime`, `tools`, `third_party/double-conversion`) realizado por el propio `dartvm_fetch_build.py` de Blutter (detecta la versión desde libflutter.so) |
+| capstone | **5.0.9**, commit `022575848782a4801fd150fdbc927effcbca0864` (peel del tag; verificado con `git rev-parse HEAD` tras el clon `-b 5.0.9`) | `git clone -b 5.0.9 --depth 1 https://github.com/capstone-engine/capstone.git`, compilado desde fuente |
+| cmake | 4.5.1 (wheel PyPI) | `pip install cmake==4.5.1` en venv dedicado (M006.1: fijado explícitamente) |
+| ninja | 1.13.2 (wheel PyPI) | `pip install ninja==1.13.2` ídem |
+| pyelftools | 0.33 (PyPI) | `pip install pyelftools==0.33` ídem |
+| requests | 2.34.2 (PyPI) | `pip install requests==2.34.2` ídem (transitivas no fijadas: certifi 2026.11.20, charset-normalizer 3.5.3, idna 3.22, urllib3 2.8.1 — LIMITACIÓN documentada) |
 | g++ | 14.2.0 (Debian, sistema) | cumple C++20 (`<format>`) requerido por Blutter |
 | ICU | 76.1 (sistema Debian) | headers y `libicuuc` del sistema |
 
-**Binarios construidos** (bajo `tools/`, ignorado por git):
+**Binarios construidos** (bajo `tools/`, ignorado por git) — registro por
+sesión (M006.1 verificó que la recompilación con las mismas fuentes/versión
+fijadas NO es bit-a-bit reproducible; verificado 2026-12-27 con evidencia
+`evidence/raw/2026-12-27-m0061-blutter-reinstalacion.txt`):
 
-| Artefacto | SHA-256 |
-|---|---|
-| `tools/blutter/packages/lib/libdartvm3.7.2_android_arm64.a` | `23b01553ceed142cbc4e890fd320fb8970fa1225ef8fcce11ee41788ef642951` |
-| `tools/blutter/bin/blutter_dartvm3.7.2_android_arm64` | `53bcbfdd0638acbb015e0323811482a615ee542e48e9c308fa554e1e9d1c4500` |
+| Artefacto | SHA-256 (sesión M006, 2026-12-27 mañana) | SHA-256 (sesión M006.1, 2026-12-27 re-ejecución verificada) |
+|---|---|---|
+| `tools/blutter/packages/lib/libdartvm3.7.2_android_arm64.a` | `23b01553ceed142cbc4e890fd320fb8970fa1225ef8fcce11ee41788ef642951` | `dc25dcd67ed699df2dc6839f4b5a1bf34d4fb17f4beaf773a0a6cec35ad6d23c` |
+| `tools/blutter/bin/blutter_dartvm3.7.2_android_arm64` | `53bcbfdd0638acbb015e0323811482a615ee542e48e9c308fa554e1e9d1c4500` | `da7985854dae547e6272d44a7b851a2f5ac1959e5e2c627f92c4b42872e96a3c` |
+
+La reproducibilidad REAL se garantiza en el nivel que importa al análisis:
+re-ejecutando Blutter con las versiones fijadas sobre el mismo material, los
+**artefactos derivados versionados salen idénticos** (M006.1):
+`portable-functions.txt`, `portable-classes.txt` y `comandos-pp02.txt`
+**bit-a-bit idénticos**; el asm del paquete portable **idéntico salvo 39
+líneas en 15 archivos que solo difieren en anotaciones de dirección de heap
+del propio proceso de Blutter** (p. ej. `(0x7f51ea130048)` → `(0x7f208fc4c048)`;
+verificación con enmascaramiento: 0 líneas residuales). Ninguna dirección
+estática del snapshot cambió. La causa exacta de la variación de los binarios
+compilados no se determinó (misma fuente/versión/toolchain; los archivos .a
+usan modo determinista de `ar`) — se registra como LIMITACIÓN: confiar en las
+versiones fijadas + comparación de artefactos derivados, no en hashes de
+binarios.
 
 ## 3. Auditoría de seguridad previa (requisito del pliego M006 §4)
 
@@ -65,8 +82,10 @@ Re-verificación tras TODO el análisis:
 # 0) material verificado en source/official-apk/work-m006/ (§1)
 
 # 1) venv dedicado para Blutter (NO se toca el venv del laboratorio)
+#    M006.1: versiones PINNED explícitamente (antes: sin fijar; hoy coinciden
+#    con lo documentado, pero "latest" no es reproducible)
 python3 -m venv tools/blutter-venv
-tools/blutter-venv/bin/pip install cmake ninja pyelftools requests
+tools/blutter-venv/bin/pip install cmake==4.5.1 ninja==1.13.2 pyelftools==0.33 requests==2.34.2
 
 # 2) capstone 5.0.9 desde fuente
 git clone -b 5.0.9 --depth 1 https://github.com/capstone-engine/capstone.git tools/capstone-src
@@ -93,9 +112,19 @@ Libs: -L${libdir} -lcapstone
 Cflags: -I${includedir}
 EOF
 
-# 4) Blutter (compila el runtime Dart 3.7.2 y el binario, y ejecuta el análisis)
+# 4) Blutter (fijado al commit verificado; compila el runtime Dart 3.7.2 y el
+#    binario, y ejecuta el análisis)
 git clone https://github.com/worawit/blutter.git tools/blutter
-( cd tools/blutter && git rev-parse HEAD )   # = 4a60ac648bf448c5a7596437243bcd0b9376fdf0
+( cd tools/blutter && git checkout --detach 4a60ac648bf448c5a7596437243bcd0b9376fdf0 \
+  && git rev-parse HEAD )   # DEBE imprimir: 4a60ac648bf448c5a7596437243bcd0b9376fdf0
+
+# 4b) directorio de salida pre-creado (incidencia M006: sin él, el binario
+#     falla con "Failed to create output directory")
+mkdir -p tools/blutter-out/m006
+
+# 4c) ejecución (comando exacto usado en M006 y verificado de nuevo en M006.1;
+#     stdout/stderr completos, versiones, fecha y código de salida en
+#     evidence/raw/2026-12-27-m0061-blutter-reinstalacion.txt)
 env PATH=<REPO>/tools/blutter-venv/bin:$PATH \
     PKG_CONFIG_PATH=<REPO>/tools/pkgconfig-capstone:<REPO>/tools/capstone-5.0.9/lib/pkgconfig \
     tools/blutter-venv/bin/python tools/blutter/blutter.py \
@@ -103,6 +132,9 @@ env PATH=<REPO>/tools/blutter-venv/bin:$PATH \
 
 # 5) artefactos derivados versionados
 python3 analysis/flutter/blutter/extract_m006_artifacts.py
+
+# 6) manifiesto de hashes de los artefactos versionados (integridad)
+python3 analysis/flutter/blutter/hash_m006_artifacts.py
 ```
 
 Notas de la ejecución real (2026-12-27):
@@ -111,12 +143,19 @@ Notas de la ejecución real (2026-12-27):
   con el `.pc` ajustado (paso 3) + borrando el caché de CMake
   (`rm -rf tools/blutter/build`). Sin parches al código upstream.
 - La segunda falló con "Failed to create output directory" porque el directorio
-  padre de salida no existía; se creó con `mkdir -p` y se ejecutó el binario
-  directamente. Logs completos: `evidence/raw/2026-12-27-m006-blutter-{build,ejecucion,analisis}.txt`.
+  padre de salida no existía; el registro de ese intento fallido se conserva
+  como evidencia histórica (`evidence/raw/2026-12-27-m006-blutter-ejecucion.txt`);
+  la solución (paso 4b `mkdir -p`) se integra ahora a los comandos. La
+  ejecución exitosa original quedó registrada parcialmente en
+  `2026-12-27-m006-blutter-analisis.txt` (6 líneas de stdout, sin comando/fecha/
+  código de salida) — **laguna de evidencia corregida en M006.1**: la
+  re-ejecución completa con versiones fijadas, comando exacto, stdout/stderr,
+  fechas y código de salida 0 está en
+  `evidence/raw/2026-12-27-m0061-blutter-reinstalacion.txt`.
 - Detección automática de Blutter: `Dart version: 3.7.2, Snapshot:
   d91c0e6f35f0eb2e44124e8f42aa44a7, Target: android arm64; flags: product
   no-code_comments no-dwarf_stack_traces_mode dedup_instructions no-tsan no-msan
-  arm64 android compressed-pointers`.
+  arm64 android compressed-pointers` (idéntica en ambas sesiones).
 
 ## 5. Salida de Blutter y artefactos versionados
 

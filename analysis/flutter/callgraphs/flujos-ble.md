@@ -5,6 +5,13 @@
 > respuesta → actualización de estado".
 > Direcciones = offsets del snapshot en `libapp.so` (asm versionado).
 
+> **Alcance de "DEMOSTRADO estáticamente" (corrección M006.1)**: significa que
+> existe una cadena de evidencia estática completa (llamadas y datos con
+> dirección en el asm versionado) del punto de entrada a la actualización de
+> estado. NO implica ejecución real: ningún byte fue observado en el
+> dispositivo ni en la radio (eso requiere N2/N3). Cada flujo marca lo que la
+> cadena cubre y lo que no.
+
 ## Flujo 1 — Descubrimiento e identificación (DEMOSTRADO estáticamente)
 
 ```
@@ -92,14 +99,30 @@ device_ble_ota_widget.dart / device_ota_widget.dart
  → sendOtaFileResult_assign [0x6c96ac] (resultado en el modelo)
 ```
 
-## Flujo 7 — Nube (contexto, NO BLE)
+## Flujo 7 — Nube (contexto, NO BLE; solo la rama `sendSetMqttConf` toca BLE)
 
 `functions/common.getApiUrl*` (0x46b0dc/0x6d16cc/0x6d18a4) + `http/api.dart` +
 `WebSocketClient` (0x1855 líneas de asm) + captcha AES
-(`slider_captcha_dialog.dart` 0x7dde2c–0x7ddf74) + `sendSetMqttConf` BLE
-(0x6ca7c0, la app configura el MQTT del dispositivo por BLE). La existencia de
-`sendSetMqttConf` DEMUESTRA que el dispositivo publica telemetría a la nube por
-MQTT una vez provisionado el WiFi.
+(`slider_captcha_dialog.dart` 0x7dde2c–0x7ddf74).
+
+Rama BLE del flujo: `DeviceDetailScreenState3::sendSetMqttConfig`
+(async, 0x6ca658, device_detail.dart) carga `SEVICE_UUID` (0x6ca6c4,
+[pp+0x10610]) y `CHARACTERISTIC_WRITE_UUID` (0x6ca6e8, [pp+0x10618]),
+construye un `QualifiedCharacteristic` (0x6ca738), obtiene el payload de
+`::sendSetMqttConf` (0x6ca76c → cuerpo 0x6ca7c0: lista de enteros con
+`int2TwoByte` y tres `Utf8Encoder::convert` — cadenas embebidas) y lo pasa
+con la característica a una clausura asíncrona (ClosureCall 0x6ca790 + Await).
+HECHO: la cadena de envío de configuración existe y usa la característica de
+escritura ff01; INFERENCIA (un salto de despacho dinámico): que la clausura sea
+la escritura del interactor. Además `loopWaitSendMqttResult` (0x6cad80,
+`Timer.periodic`) sondea el resultado (`sendMqttResult` del modelo `PP02`).
+**La consecuencia de esa configuración en el dispositivo (publicación de
+telemetría por MQTT una vez provisionado el WiFi) NO está demostrada**: es una
+HIPÓTESIS razonable a partir del nombre y del contexto, sin captura de tráfico
+MQTT ni confirmación del contenido de la trama. La corrección M006.1 sustituye
+aquí la afirmación anterior sobre `sendSetMqttConf`, que excedía la evidencia
+(el texto íntegro de la afirmación original consta en el informe de auditoría
+M006.1, sección Punto A).
 
 ## Qué NO está demostrado (regla §5)
 

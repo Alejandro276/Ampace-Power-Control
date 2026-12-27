@@ -22,15 +22,18 @@ totalidad de la capa BLE de la app.
 **0xFF02** (lectura/notificaciones). (ii) Códec propio: `receivedBleData`
 (telemetría con **fragmentación**, tramas de 73/77/5 bytes y extracción a
 nivel de bits) y `data2DevicePp02` con un catálogo de **221 cadenas de comando**
-de la forma `CCCFFSSNNL`; comandos cortos `[cmd, 0, seq, params…]` con un
+de la forma `CCCFFSSNNL` (cadenas de despacho encontradas; ningún efecto físico
+confirmado — corrección M006.1 punto E); comandos cortos `[cmd, 0, seq, params…]` con un
 contador global de escrituras. (iii) Modelo de dominio completo: clase `PP02`
 con ~60 campos (SOC, potencias AC/DC, temperaturas, botones, límites, errores
 BMS/MPPT/PCS/USB…) y `powerUpPacket` para el paquete de arranque. (iv)
 Identificación de dispositivo por **SN UTF-8 en los datos de fabricante del
 ADV**; modelos `PP01-C`/`PP02-A`/`P300`/`P2000`. (v) Aprovisionamiento WiFi
-por BLE (familia Blufi) y OTA por BLE. (vi) El único uso cripto de la app
-(`encrypt`, AES) está en el **captcha del login en la nube**, no en el enlace
-BLE — reevalúa la hipótesis H-H2-03.
+por BLE (familia Blufi) y OTA por BLE. (vi) El único uso cripto localizado de
+la app (`encrypt`, AES) está en el **captcha del login en la nube**; en el flujo
+Dart BLE analizado no se localizaron llamadas criptográficas — delimitación
+M006.1 punto D: esto NO descarta cifrado en firmware, transporte (capa de
+enlace BLE) ni capas inferiores; reevalúa la hipótesis H-H2-03 con ese alcance.
 
 **Qué flujos están demostrados** (estáticamente, con cadena de evidencia):
 escaneo→identificación, conexión→descubrimiento→MTU→suscripción ff02,
@@ -137,8 +140,9 @@ Desarrollo completo en `analysis/flutter/ble/BLE-DART-M006.md` y
 5. **Lectura/escritura/notificaciones**: ff01 ← comandos con contador de
    secuencia; ff02 → notificaciones con fragmentación y despacho por
    longitud (73/77/5 bytes; acumulación bit a bit).
-6. **Serialización/deserialización**: `data2DevicePp02` (221 comandos
-   `CCCFFSSNNL`; utilidades `int2TwoByte`/`int2FourByte`/`getButtonValue`) y
+6. **Serialización/deserialización**: `data2DevicePp02` (221 cadenas de
+   despacho `CCCFFSSNNL`, efecto físico no confirmado; utilidades
+   `int2TwoByte`/`int2FourByte`/`getButtonValue`) y
    `receivedBleData` (bit-strings + `int.parse(…, radix:4)`).
 7. **Estructuras de paquetes**: telemetría `PP02` (~60 campos),
    `powerUpPacket` de arranque, paquetes WiFi/OTA/MQTT.
@@ -261,3 +265,28 @@ individual por operación).
 - Estado operativo, checkpoint, evidencia cruda y conocimiento Graphiti
   actualizados; commit + push verificados en el remoto (SHA y CI consignados
   en el registro posterior del RECOVERY_LOG).
+
+## 13. Errata aplicada por la auditoría M006.1
+
+La auditoría de reproducibilidad, evidencia y precisión (M006.1,
+`analysis/reports/MISSION-006-1-REPRODUCIBILITY-AUDIT.md`) corrigió en este
+informe y en los documentos M006 las afirmaciones que excedían la evidencia,
+sin alterar los descubrimientos válidos ni las clasificaciones justificadas:
+
+1. **Punto A**: la existencia de `sendSetMqttConf`/`sendSetMqttConfig` no
+   "demuestra" tráfico MQTT de telemetría; la publicación del dispositivo por
+   MQTT queda como HIPÓTESIS (correcciones en flujos-ble.md flujo 7 y
+   BLE-DART-M006.md §8; nueva evidencia E-029 con la cadena completa del
+   envío de configuración por BLE).
+2. **Punto B**: los UUID GATT están recuperados del código de la app y NO
+   confirmados en el hardware Andes 300 (uuid-gatt.md retitulado y §4
+   delimitado).
+3. **Punto C**: la asociación P300/PP02-A ↔ Andes 300 se mantiene como
+   HIPÓTESIS (H-H2-05), degradada desde "INFERENCIA (alta)".
+4. **Punto D**: la conclusión cripto se limita a "ausencia de llamadas
+   criptográficas identificadas en el flujo Dart BLE analizado"; no descarta
+   cifrado en firmware, transporte o capas inferiores.
+5. **Punto E**: las 221 cadenas son "cadenas de despacho encontradas"; ningún
+   efecto físico ha sido confirmado.
+6. **Punto F**: cada flujo de flujos-ble.md lleva ahora la delimitación de lo
+   que la cadena estática cubre y lo que no (nota general y notas por flujo).

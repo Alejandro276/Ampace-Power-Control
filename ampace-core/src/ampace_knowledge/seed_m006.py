@@ -55,19 +55,19 @@ _ENTITIES: list[dict[str, Any]] = [
     },
     {
         "key": "uuid-gatt-andes",
-        "name": "UUID GATT del Andes 300 (servicio ffff, ff01, ff02)",
-        "summary": "Servicio 0000ffff-0000-1000-8000-00805f9b34fb; escritura 0000ff01-… (con respuesta); lectura/notificación 0000ff02-…; construidos en runtime con Uuid.parse de 16 bits desde ble_settings.dart",
+        "name": "UUID GATT en el código de la app (servicio ffff, ff01, ff02)",
+        "summary": "Servicio 0000ffff-0000-1000-8000-00805f9b34fb; escritura 0000ff01-… (con respuesta); lectura/notificación 0000ff02-…; construidos en runtime con Uuid.parse de 16 bits desde ble_settings.dart. Recuperados del CÓDIGO de la app (M006): su exposición real por el hardware Andes 300 NO está confirmada (requiere N2)",
         "attributes": {
             "tipo": "hallazgo",
-            "confianza": "HECHO",
-            "procedencia": "M006",
+            "confianza": "HECHO (como constantes del código); confirmación en hardware PENDIENTE",
+            "procedencia": "M006 (corregido M006.1 punto B)",
             "evidencia": "SEVICE_UUID=Uuid.parse('ffff') @0x4a7f80, CHARACTERISTIC_WRITE_UUID=Uuid.parse('ff01') @0x60b088, CHARACTERISTIC_READ_UUID=Uuid.parse('ff02') @0x60dfc8; expansión '0000'+s+'-0000-1000-8000-00805f9b34fb' verificada en reactive_ble_platform_interface (getter expanded @0x609b4c)",
         },
     },
     {
         "key": "codec-ble-pp02",
         "name": "Códec BLE de la app (ble_data_convert)",
-        "summary": "receivedBleData (@0x6cbdf0) decodifica notificaciones ff02 (bit-strings, fragmentación con longitud total del encabezado, tramas 73/77/5 B); data2DevicePp02 (@0x6c12f8) codifica con 221 cadenas de comando CCCFFSSNNL; comandos cortos [cmd,0,seq,params] con contador global de escrituras (static 0x1154)",
+        "summary": "receivedBleData (@0x6cbdf0) decodifica notificaciones ff02 (bit-strings, fragmentación con longitud total del encabezado, tramas 73/77/5 B); data2DevicePp02 (@0x6c12f8) codifica con 221 cadenas de despacho CCCFFSSNNL (presencia HECHO; ningún efecto físico confirmado — M006.1 punto E); comandos cortos [cmd,0,seq,params] con contador global de escrituras (static 0x1154)",
         "attributes": {
             "tipo": "hallazgo",
             "confianza": "HECHO (mecánica); semántica fina PENDIENTE",
@@ -110,12 +110,12 @@ _ENTITIES: list[dict[str, Any]] = [
     },
     {
         "key": "cripto-captcha-no-ble",
-        "name": "Cripto: AES solo en el captcha de la nube (reevalúa H-H2-03)",
-        "summary": "El único uso de encrypt (AES) en el paquete portable es el captcha deslizante del login con la nube (slider_captcha_dialog.dart); el códec BLE no llama a bibliotecas cripto: se degrada H-H2-03 para el enlace Dart (sin cifrado de tramas observable); el firmware del dispositivo queda fuera del alcance",
+        "name": "Cripto: AES solo en el captcha de la nube (delimita H-H2-03)",
+        "summary": "El único uso localizado de encrypt (AES) en el paquete portable es el captcha deslizante del login con la nube (slider_captcha_dialog.dart); en el flujo Dart BLE analizado no se localizaron llamadas criptográficas. Delimitación M006.1 punto D: esto NO descarta cifrado en firmware del dispositivo, transporte (capa de enlace BLE) ni capas inferiores",
         "attributes": {
             "tipo": "cambio_interpretacion",
-            "confianza": "HECHO (uso localizado) + INFERENCIA (conclusión sobre el enlace)",
-            "procedencia": "M006",
+            "confianza": "HECHO (uso localizado); ausencia de llamadas cripto delimitada al flujo Dart BLE analizado",
+            "procedencia": "M006 (delimitado M006.1 punto D)",
             "evidencia": "Encrypted.fromUtf8/AES/Encrypter.encrypt @0x7dde2c-0x7ddf74; búsqueda negativa en asm-portable (solo slider_captcha_dialog.dart referencia encrypt)",
         },
     },
@@ -160,7 +160,7 @@ _RELATIONS: list[tuple[str, str, str, str]] = [
     ("mision006", "identificacion-dispositivo-sn", "descubre", "M006 determinó cómo se identifica la app a los dispositivos"),
     ("mision006", "wifi-ota-ble", "descubre", "M006 localizó el aprovisionamiento WiFi y el OTA sobre BLE"),
     ("mision006", "cripto-captcha-no-ble", "decide", "M006 reevaluó H-H2-03 localizando el único uso cripto de la app"),
-    ("cripto-captcha-no-ble", "H2:hipotesis-h3", "ajusta", "La evidencia de M006 degrada H-H2-03 para el enlace BLE (AES está en el captcha de la nube)"),
+    ("cripto-captcha-no-ble", "H2:hipotesis-h3", "ajusta", "M006 localizó el uso cripto de la app en el captcha de la nube y no halló llamadas criptográficas en el flujo Dart BLE analizado; H-H2-03 queda delimitada a ese alcance (cifrado en firmware/transporte/capas inferiores no descartado)"),
     ("mision006", "pendientes-m006", "deja", "M006 dejó registrados los pendientes y las condiciones N2/N3"),
 ]
 

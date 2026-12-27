@@ -57,11 +57,17 @@
   embebida en el advertising; `start` llega como parámetro del llamador.
 - **Modelos reconocidos por la app** (strings en
   `screens/device_create.dart`): `PP01-C`, `PP02-A`, `P300`, `P2000`.
-  → INFERENCIA (alta): "Andes 300" corresponde al perfil `P300`/`PP02-A`
-  (la telemetría de la app se modela con la clase `PP02`, y
+  → HIPÓTESIS (H-H2-05, corrección M006.1): "Andes 300" correspondería al
+  perfil `P300`/`PP02-A`. Indicios a favor: la app se distribuye como "Ampace
+  Andes", la telemetría se modela con la clase `PP02`, y
   `BlufiCommandType.ampaceBleList`/-2 y `PP02_MAX_RECEIVE_LENGTH` refuerzan el
-  prefijo PP02). No hay cadena "Andes" en el paquete portable: la asociación
-  P300↔Andes 300 sigue siendo la hipótesis H-H2-05.
+  prefijo PP02. Ninguna de estas cadenas nombra "Andes" en el paquete portable
+  y ninguna captura del dispositivo real la confirma: la asociación se
+  mantiene como HIPÓTESIS hasta evidencia suficiente (degradada desde su
+  clasificación previa; el nexo nominal depende de que el nombre comercial del
+  hardware coincida con el perfil interno, lo cual el análisis estático no
+  puede establecer por sí solo — el cambio de clasificación y su justificación
+  constan en el informe de auditoría M006.1).
 - Comparación de dispositivos por nombre en el escaneo (closure 0x4a7e00:
   comparación dinámica `==` sobre el campo String del `DiscoveredDevice`).
 
@@ -111,12 +117,17 @@ La escritura se hace con `writeCharacteristicWithResponse` hacia
 `CHARACTERISTIC_WRITE_UUID` (0xff01). Log del desarrollador:
 `"Write with response value : … to …"` (0x609114).
 
-## 6. Catálogo de 221 comandos del codificador `data2DevicePp02` (HECHO)
+## 6. Catálogo de 221 cadenas de despacho del codificador `data2DevicePp02` (HECHO de presencia; efecto físico NO confirmado)
 
 `data2DevicePp02` (0x6c12f8) despacha sobre cadenas de 10 dígitos
 `CCCFFSSNNL` (5 grupos de 2; los grupos parecen: clase/función/subfunción/número
 /longitud o variante). Catálogo completo con direcciones:
-`comandos-pp02.txt`. Familias observadas:
+`comandos-pp02.txt`. **Distinción exigida por la auditoría M006.1 (punto E)**:
+lo demostrado es la existencia de 221 cadenas de despacho y su selección por
+ramas del codificador; NINGÚN efecto físico de ninguna de ellas ha sido
+confirmado (ni estáticamente por mapeo UI→acción, ni dinámicamente en el
+dispositivo). Llamarlas "comandos" en sentido operativo es, por ahora, una
+convención de trabajo, no un hallazgo. Familias observadas:
 
 | Prefijo | Nº | Interpretación (INFERENCIA de estructura, HECHO de presencia) |
 |---|---|---|
@@ -187,9 +198,20 @@ después; los textos existen y están referenciados desde device_detail).
   `device_wifi_ota_widget.dart`, `device_ota_widget.dart`; estados
   `otaStatus`, `otaPercent`, `requestOta`, `allowOtaStatus` en `PP02`.
   Mecánica fina del volcado del firmware: PENDIENTE (análisis adicional).
-- Nube: `sendSetMqttConf` (0x6ca7c0) + `WebSocketClient`
-  (`src/web_socket/web_socket_client.dart`) + `http/api.dart` — el dispositivo
-  también habla con la nube Ampace por MQTT a través de su WiFi.
+- Nube: `sendSetMqttConf` (0x6ca7c0) construye un payload de **configuración
+  MQTT** (lista de enteros con `int2TwoByte` y tres `Utf8Encoder::convert`);
+  su llamador `DeviceDetailScreenState3::sendSetMqttConfig` (async 0x6ca658,
+  device_detail.dart) carga `SEVICE_UUID` y `CHARACTERISTIC_WRITE_UUID`
+  (0x6ca6c4/0x6ca6e8), construye el `QualifiedCharacteristic` (0x6ca738) y
+  pasa payload+característica a una clausura con `Await` (0x6ca790);
+  `loopWaitSendMqttResult` (0x6cad80, `Timer.periodic`) sondea `sendMqttResult`.
+  HECHO: cadena de envío de configuración por BLE hacia ff01 (con un salto de
+  clausura dinámica = INFERENCIA en el paso final). Que el dispositivo use esa
+  configuración para publicar telemetría a la nube Ampace por MQTT es una
+  HIPÓTESIS apoyada por el nombre y por `sendMqttResult`, pero sin tráfico MQTT
+  capturado (corrección M006.1, punto A). Separadamente, la app habla con la
+  nube por HTTP/WebSocket (`src/web_socket/web_socket_client.dart`,
+  `http/api.dart`).
 
 ## 9. Manejo de errores/reconexión (HECHO)
 
@@ -209,13 +231,22 @@ el ÚNICO punto de uso de `encrypt` dentro de `portable`:
 `src/widgets/slider_captcha_dialog.dart` (direcciones 0x7dde2c–0x7ddf74:
 `Encrypted.fromUtf8`, `AES`, `SecureRandom`, `Encrypter.encrypt`,
 `Encrypted.base64`) — es decir, **AES para el captcha deslizante del login en la
-nube** (`SliderCaptchaEntity` con `toJson/fromJson` contra la API Ampace). El
-códec BLE (`receivedBleData`/`data2DevicePp02`) NO llama a ninguna biblioteca
-criptográfica: procesa los bytes con aritmética de bits y de cadenas.
+nube** (`SliderCaptchaEntity` con `toJson/fromJson` contra la API Ampace). En
+el flujo Dart BLE analizado (`receivedBleData`/`data2DevicePp02` y los `send*`)
+no se localizó ninguna llamada a bibliotecas criptográficas: los bytes se
+procesan con aritmética de bits y de cadenas.
 
-Conclusión (INFERENCIA de alta confianza, base HECHO): H-H2-03 ("el protocolo
-BLE incorpora cifrado de tramas") queda **degradada para el enlace BLE** — no se
-observa cifrado de tramas en el código Dart; el uso cripto real de la app es el
-flujo captcha/login con la nube. No se puede descartar cifrado en el firmware
-del dispositivo (fuera del alcance estático del snapshot); la validación
-definitiva del tráfico real sigue siendo N2/N3.
+Conclusión ajustada por la auditoría M006.1 (punto D; antes "degradada para
+el enlace BLE" — se delimita al alcance analizado): en el **flujo Dart BLE
+analizado** (`receivedBleData`/`data2DevicePp02` y los `send*` del códec) no
+se localizó **ninguna llamada a bibliotecas criptográficas**. Esa es la única
+afirmación respaldada: **ausencia de llamadas criptográficas identificadas en
+el flujo Dart BLE analizado**, no una afirmación sobre el cifrado del enlace.
+Quedan EXPRESAMENTE fuera y NO descartados: (i) cifrado en el **firmware del
+dispositivo** (aplicación de la configuración, cifrado de tramas antes del
+GATT — fuera del alcance estático del snapshot), (ii) cifrado del
+**transporte** — p. ej. el cifrado estándar de la capa de enlace BLE que
+Android negocia al emparejar, invisible en el snapshot —, y (iii) cualquier
+capa inferior o ajena al paquete `portable`. El uso cripto localizado de la
+app (captcha de la nube) no cambia esta delimitación. La validación del
+tráfico real sigue siendo N2/N3.

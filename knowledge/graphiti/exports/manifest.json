@@ -4,21 +4,21 @@
   "graphiti_core_version": "1.0.1",
   "relate_db_version": "1.0.1",
   "group_id": "ampace",
-  "exported_at": "2026-12-27T03:30:24.568976+00:00",
+  "exported_at": "2026-12-27T11:51:40.545367+00:00",
   "checkpoint_id": null,
   "counts": {
     "entities": 54,
     "edges": 78
   },
-  "logical_fingerprint": "a3f9ae75f4a07d3c312ae7b5d3bbe007fcb38c9ccf5a2bfe070aa8aadb0181b1",
+  "logical_fingerprint": "e10169b3e3a15f8519804d82b276e0b361d38352429f73b8d497f0480bd29dd7",
   "files": {
     "entities.jsonl": {
-      "bytes": 33855,
-      "sha256": "fe8ae3eb223e55fb4d83b28457b04a1fd9746cfde009f9ebdaf467ab9b77bc5f"
+      "bytes": 34257,
+      "sha256": "558bb6cab34d87d3536e242db11152319ca61a61f541334b0d36e9751046f933"
     },
     "edges.jsonl": {
-      "bytes": 43526,
-      "sha256": "929ce34100569d2e4198b8f5af3ce3d9299330ca194ff6e54aeadb768ce5310c"
+      "bytes": 43669,
+      "sha256": "3b594d1508be0eb3575b354425c23bb433e8e3981de42f6607b1a6d597d1991d"
     }
   }
 }
