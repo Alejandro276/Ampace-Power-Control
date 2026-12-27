@@ -1,7 +1,7 @@
 {
-  "id": "M004",
-  "titulo": "Integridad de la restauracion de Graphiti (defectos B1/B2/B3)",
-  "fase_activa": "m004-restore-integrity",
+  "id": "M004.1",
+  "titulo": "Validacion directa del rollback compensatorio post-commit (M004.1)",
+  "fase_activa": "m0041-postcommit-rollback",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -10,25 +10,27 @@
     "N3": false
   },
   "restricciones_activas": [
-    "Sin conexion BLE real",
-    "Sin envio de comandos al dispositivo",
-    "Sin comenzar H3 ni analizar libapp.so",
-    "Sin reescribir informes historicos (M003 incluido) ni historial remoto",
-    "Sin modificar exportaciones historicas validas",
+    "Sin H3, sin analisis de libapp.so",
+    "Sin conexion BLE real ni comandos al dispositivo",
+    "Sin desarrollo Android",
+    "Sin modificaciones de visibilidad del repositorio",
+    "Sin alterar exportaciones historicas ni sobrescribir M004 / ADR-010 (solo nota complementaria)",
+    "Sin cambios de diseño en store.py salvo defecto reproducible (no hubo ninguno)",
     "La APK oficial no se publica en GitHub",
-    "Alcance cerrado: solo B1/B2/B3"
+    "Alcance cerrado: solo prueba post-commit + prueba H"
   ],
   "pendiente_propietario": [
-    "Revision y aprobacion explicita de M004 (informe: analysis/reports/MISSION-004-RESTORE-INTEGRITY-REPORT.md)",
-    "Decision humana independiente para la siguiente etapa: (1) exportar splits completos -> H3-pre (Blutter, N0); (2) autorizacion N2 -> H3 con dispositivo"
+    "Revision y aprobacion explicita de M004.1 (informe: analysis/reports/MISSION-004-1-POSTCOMMIT-ROLLBACK-REPORT.md)",
+    "Decision humana independiente para la siguiente etapa: (1) splits -> H3-pre (Blutter, N0); (2) autorizacion N2 -> H3 con dispositivo"
   ],
   "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia M005 ni H3.",
   "misiones_completadas": [
     "M001 (H0+H1) — checkpoint H1-CP02",
     "M002 (H2) — checkpoint H2-CP01",
     "M003 (auditoria H1/H2) — checkpoint M003-CP01",
-    "M004 (integridad de la restauracion) — checkpoint M004-CP01"
+    "M004 (integridad de la restauracion) — checkpoint M004-CP01",
+    "M004.1 (validacion directa del rollback compensatorio post-commit) — checkpoint M0041-CP01"
   ],
-  "actualizado": "2026-12-27T00:05:00-05:00",
+  "actualizado": "2026-12-27T00:20:00-05:00",
   "zona_horaria": "America/Havana"
 }

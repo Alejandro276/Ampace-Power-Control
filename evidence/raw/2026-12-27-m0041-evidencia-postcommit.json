@@ -1,0 +1,114 @@
+{
+  "mision": "M004.1 — evidencia del rollback compensatorio post-commit",
+  "estado_previo_capturado": {
+    "counts": {
+      "entities": 1,
+      "edges": 0
+    },
+    "fingerprint": "7e5f9573ba43f778fddd19d8ddb93b04b5de78b58346d0a4c06e4b7d222855d8"
+  },
+  "exportacion_esperada": {
+    "counts": {
+      "entities": 3,
+      "edges": 2
+    },
+    "logical_fingerprint": "224042e5fae278a76f221bb5b236327e677bf93f4dda157e6fd6993ca31e43d7"
+  },
+  "eventos": [
+    [
+      "tras_commit_original",
+      {
+        "entities": 3,
+        "edges": 2
+      },
+      "224042e5fae278a7…"
+    ],
+    [
+      "tras_alteracion_post_commit",
+      {
+        "entities": 4,
+        "edges": 2
+      },
+      "2a37f8417c36cea3…"
+    ]
+  ],
+  "espionaje_rollback": [
+    [
+      "rollback_invocado",
+      false
+    ]
+  ],
+  "resultado_restore": {
+    "status": "error",
+    "etapa": "verificacion_posterior",
+    "error": "verificación posterior detectó discrepancias: conteos almacenados {'entities': 4, 'edges': 2} != esperados {'entities': 3, 'edges': 2}; huella lógica almacenada 2a37f8417c36cea38c76d6813eebd3ac188bf00bbf473cb68fc6894e4e235b89 != esperada 224042e5fae278a76f221bb5b236327e677bf93f4dda157e6fd6993ca31e43d7",
+    "discrepancias": [
+      "conteos almacenados {'entities': 4, 'edges': 2} != esperados {'entities': 3, 'edges': 2}",
+      "huella lógica almacenada 2a37f8417c36cea38c76d6813eebd3ac188bf00bbf473cb68fc6894e4e235b89 != esperada 224042e5fae278a76f221bb5b236327e677bf93f4dda157e6fd6993ca31e43d7"
+    ],
+    "verificacion": {
+      "counts": {
+        "entities": 4,
+        "edges": 2
+      },
+      "fingerprint": "2a37f8417c36cea38c76d6813eebd3ac188bf00bbf473cb68fc6894e4e235b89",
+      "counts_expected": {
+        "entities": 3,
+        "edges": 2
+      },
+      "fingerprint_expected": "224042e5fae278a76f221bb5b236327e677bf93f4dda157e6fd6993ca31e43d7",
+      "outside_group": {
+        "entities": 0,
+        "edges": 0
+      }
+    },
+    "rollback": {
+      "status": "rollback_ok",
+      "counts_after_rollback": {
+        "entities": 1,
+        "edges": 0
+      },
+      "counts_expected": {
+        "entities": 1,
+        "edges": 0
+      },
+      "fingerprint_after_rollback": "7e5f9573ba43f778fddd19d8ddb93b04b5de78b58346d0a4c06e4b7d222855d8"
+    },
+    "estado_previo_intacto": true,
+    "counts": {
+      "entities": 1,
+      "edges": 0
+    },
+    "fingerprint": "7e5f9573ba43f778fddd19d8ddb93b04b5de78b58346d0a4c06e4b7d222855d8",
+    "ok": false,
+    "modo": "reemplazo_atomico_con_copia_de_seguridad",
+    "backup": "/tmp/m0041-evidencia-hnzlhri7/backups/restore-backup-20261226T235715Z.json",
+    "checkpoint_id": "M0041-EVIDENCIA"
+  },
+  "verificacion_independiente": {
+    "counts_finales": {
+      "entities": 1,
+      "edges": 0
+    },
+    "counts_previos": {
+      "entities": 1,
+      "edges": 0
+    },
+    "counts_iguales": true,
+    "fingerprint_final": "7e5f9573ba43f778fddd19d8ddb93b04b5de78b58346d0a4c06e4b7d222855d8",
+    "fingerprint_previo": "7e5f9573ba43f778fddd19d8ddb93b04b5de78b58346d0a4c06e4b7d222855d8",
+    "fingerprint_identicas": true,
+    "registro_previo_recuperado": true,
+    "entidad_intrusa_ausente": true,
+    "datos_del_reemplazo_fallido_ausentes": true,
+    "backup_previo_disponible": true
+  },
+  "veredicto": {
+    "commit_original_antes_de_la_discrepancia": true,
+    "discrepancia_detectada": true,
+    "rollback_ejecutado": true,
+    "rollback_ok": true,
+    "estado_previo_recuperado_exacto": true,
+    "sin_exito_falso": true
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema": "ampace-validation/1",
-  "generado": "2026-12-26T23:30:00.739903+00:00",
+  "generado": "2026-12-26T23:58:47.920342+00:00",
   "zona_horaria_referencia": "America/Havana",
   "perfil": "core",
   "host": "c-6b302967-1463cd94-7440436cb394",
@@ -54,7 +54,7 @@
       "esperado": "hashes y conteos del manifiesto OK",
       "actual": "ok=True",
       "estado": "OK",
-      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/1\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
+      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/2\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
     }
   ],
   "resumen": {

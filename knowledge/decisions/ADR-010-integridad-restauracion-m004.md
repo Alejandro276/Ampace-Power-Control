@@ -82,3 +82,43 @@ el commit `0f82c3b`** (worktree de solo lectura; evidencia:
   restauración nunca declara éxito sin commit confirmado.
 - La DB viva del proyecto (44/61) quedó intacta durante toda la misión
   (restore → omitido; huella `9f51a49b…` sin cambios).
+
+## Nota complementaria (M004.1 — 2026-12-27): validación directa de la ruta post-commit y prueba H
+
+La revisión externa de M004 identificó dos lagunas de cobertura en las
+pruebas, cerradas por la misión M004.1 **sin cambios en la decisión de
+diseño** (la API pública y la semántica de restore/verify/export siguen
+intactas, y `store.py` no se modifica):
+
+1. **La ruta de rollback compensatorio post-commit no se ejecutaba realmente
+   en la suite**: los casos E/F/G alteran la importación DENTRO de la
+   transacción, por lo que la verificación en transacción revertía ANTES del
+   commit. M004.1 añade
+   `ampace-core/tests/test_postcommit_rollback_m004_1.py` (4 pruebas): un
+   envoltorio de prueba sobre `_atomic_import()` ejecuta PRIMERO la
+   implementación original (transacción real + COMMIT confirmado, evidenciado
+   por lecturas externas de conteos y huella) y SOLO DESPUÉS introduce una
+   alteración controlada con una escritura independiente. `_verify_stored()` y
+   `_rollback_to()` reales se ejecutan después sin simulación alguna. Se
+   cubren: (a) entidad adicional post-commit con DB preexistente (rollback
+   compensatorio verificado por conteos + huella + registro previo + backup
+   conservado, con espía que prueba la invocación real de `_rollback_to()`),
+   (b) alteración de un registro confirmado con conteos idénticos (solo la
+   huella delata la discrepancia), (c) DB inicialmente vacía
+   (`previous=None`), y (d) fallo del propio rollback (`rollback_fallido` +
+   `estado_previo_intacto=false`, nunca una respuesta exitosa). La prueba (a)
+   fue meta-validada por mutaciones: falla si `_rollback_to()` no reimporta
+   (el código real reporta `rollback_discrepancia`) y falla si
+   `_verify_stored()` mintiera (evita el «éxito falso» de B3).
+2. **La prueba H contenía `assert True`** y se contabilizaba falsamente como
+   aprobada. M004.1 la convierte en una omisión explícita (`pytest.skip`) con
+   la razón técnica documentada en la propia prueba. La limitación del fallo
+   de commit del backend se MANTIENE como NO VERIFICADA (sección anterior);
+   la suite pasa de «58/58» a **61 aprobadas + 1 omitida explícita**.
+
+La revisión de diseño de M004.1 (§6 del pliego) no encontró defectos
+reproducibles en el diseño del rollback: un rollback que no recupera el
+estado se reporta como `rollback_discrepancia`, un rollback que falla como
+`rollback_fallido`, ambos con `estado_previo_intacto=false` y `ok=false`, y
+el backup previo permanece disponible en ambos casos. El informe completo:
+`analysis/reports/MISSION-004-1-POSTCOMMIT-ROLLBACK-REPORT.md`.

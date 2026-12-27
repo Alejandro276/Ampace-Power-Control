@@ -1,0 +1,33 @@
+=== M004.1: meta-validación por mutaciones (2026-12-26T23:57:34Z) ===
+SHA inicial: 1c4e591  (árbol: 0 cambios en src)
+
+-------------------------------------------------------------------
+MUTACIÓN 1: _rollback_to SIN reimportar el estado previo
+-------------------------------------------------------------------
+mutación aplicada
+E       AssertionError: {'status': 'rollback_discrepancia', 'counts_after_rollback': {'entities': 0, 'edges': 0}, 'counts_expected': {'entities': 1, 'edges': 0}, 'fingerprint_after_rollback': 'b7175c851e132213b37ed9256375902a7a2b38a588bf9a27100f6a0758f5f01d'}
+E       assert 'rollback_discrepancia' == 'rollback_ok'
+E         
+E         - rollback_ok
+E         + rollback_discrepancia
+FAILED ampace-core/tests/test_postcommit_rollback_m004_1.py::test_m0041_a_discrepancia_post_commit_rollback_compensatorio
+store.py restaurado: OK
+
+-------------------------------------------------------------------
+MUTACIÓN 2: _verify_stored siempre ok=True (verificación que miente)
+-------------------------------------------------------------------
+mutación aplicada
+E       AssertionError: {'status': 'restaurado', 'etapa': 'reemplazo_atomico', 'counts_before': {'entities': 1, 'edges': 0}, 'counts_after': {'entities': 4, 'edges': 2}, ...}
+E       assert 'restaurado' == 'error'
+E         
+E         - error
+E         + restaurado
+FAILED ampace-core/tests/test_postcommit_rollback_m004_1.py::test_m0041_a_discrepancia_post_commit_rollback_compensatorio
+store.py restaurado: OK
+
+=== Sin mutación (control): la prueba debe pasar ===
+1 passed in 1.62s
+=== integridad final del árbol ===
+ M ampace-core/tests/test_restore_integridad_m004.py
+ M operational-state/LAST_VALIDATION.json
+?? ampace-core/tests/test_postcommit_rollback_m004_1.py

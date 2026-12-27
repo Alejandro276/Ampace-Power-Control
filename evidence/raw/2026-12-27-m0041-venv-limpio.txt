@@ -1,0 +1,213 @@
+=== M004.1 — SUITE EN ENTORNO LIMPIO (venv nuevo desde cero) ===
+Fecha: 2026-12-26T23:59:02Z
+
+--- Creación del entorno (versiones fijadas de requirements.txt) ---
+$ uv venv /tmp/m0041-cleanenv --python 3.12
+$ uv pip install --python /tmp/m0041-cleanenv/bin/python -r requirements.txt -e ./ampace-core
+
+--- Suite completa en el venv limpio ---
+.................................s............................           [100%]
+=========================== short test summary info ============================
+SKIPPED [1] ampace-core/tests/test_restore_integridad_m004.py:730: Fallo de commit del backend Relate NO reproducible de forma segura: el driver lo reporta como TransactionOutcomeIndeterminateError (transacción envenenada, lease sin liberar, requiere cerrar el store). Reproducirlo envenenaría el almacén del proceso de pruebas y bloquearía el resto de la suite. Limitación documentada en ADR-010 e informe M004 §9: queda clasificada como NO VERIFICADA, no como aprobada.
+61 passed, 1 skipped in 4.41s
+
+--- Versiones del venv limpio ---
+python 3.12.16
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AttributeError: module 'graphiti_core' has no attribute '__version__'
+
+--- CLI sobre la memoria viva (venv limpio) ---
+$ ampace-knowledge status
+{
+  "db": "/home/z/my-project/ampace-control-center/knowledge/graphiti/db/ampace.relate",
+  "counts": {
+    "entities": 44,
+    "edges": 61
+  },
+  "fingerprint_db_viva": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+  "exports": "/home/z/my-project/ampace-control-center/knowledge/graphiti/exports",
+  "manifest": {
+    "schema": "ampace-knowledge/2",
+    "backend": "relate-embedded",
+    "graphiti_core_version": "1.0.1",
+    "relate_db_version": "1.0.1",
+    "group_id": "ampace",
+    "exported_at": "2026-12-26T23:35:54.331204+00:00",
+    "checkpoint_id": "M004-CP01",
+    "counts": {
+      "entities": 44,
+      "edges": 61
+    },
+    "logical_fingerprint": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+    "files": {
+      "entities.jsonl": {
+        "bytes": 26509,
+        "sha256": "ce45c7bcd7bd662bdf61f1bd425de65b7be8ca55c02cc5223f38e79c0c69d8b2"
+      },
+      "edges.jsonl": {
+        "bytes": 34710,
+        "sha256": "0da6fccc7a5ae4d3fa8d47e26d256ced38b86c4885d7a355766183dcf91dcdaa"
+      }
+    }
+  },
+  "verify": {
+    "ok": true,
+    "schema": "ampace-knowledge/2",
+    "checks": [
+      {
+        "check": "manifiesto_legible",
+        "status": "OK"
+      },
+      {
+        "check": "esquema",
+        "status": "OK",
+        "schema": "ampace-knowledge/2"
+      },
+      {
+        "check": "grupo_manifiesto",
+        "status": "OK",
+        "group_id": "ampace"
+      },
+      {
+        "check": "versiones",
+        "status": "OK"
+      },
+      {
+        "check": "files",
+        "status": "OK",
+        "archivos": [
+          "entities.jsonl",
+          "edges.jsonl"
+        ]
+      },
+      {
+        "check": "conteos_declarados",
+        "status": "OK",
+        "counts": {
+          "entities": 44,
+          "edges": 61
+        }
+      },
+      {
+        "check": "registros_validos",
+        "status": "OK",
+        "entities": 44,
+        "edges": 61
+      },
+      {
+        "check": "conteos_reales",
+        "status": "OK"
+      },
+      {
+        "check": "integridad_referencial",
+        "status": "OK"
+      },
+      {
+        "check": "grupo_registros",
+        "status": "OK",
+        "entities": 44,
+        "edges": 61
+      },
+      {
+        "check": "huella",
+        "status": "OK",
+        "declarada": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+        "reconstruida": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439"
+      }
+    ],
+    "counts": {
+      "entities": 44,
+      "edges": 61
+    },
+    "fingerprint": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+    "fingerprint_declarado": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439"
+  }
+}
+
+$ ampace-knowledge verify
+{
+  "ok": true,
+  "schema": "ampace-knowledge/2",
+  "checks": [
+    {
+      "check": "manifiesto_legible",
+      "status": "OK"
+    },
+    {
+      "check": "esquema",
+      "status": "OK",
+      "schema": "ampace-knowledge/2"
+    },
+    {
+      "check": "grupo_manifiesto",
+      "status": "OK",
+      "group_id": "ampace"
+    },
+    {
+      "check": "versiones",
+      "status": "OK"
+    },
+    {
+      "check": "files",
+      "status": "OK",
+      "archivos": [
+        "entities.jsonl",
+        "edges.jsonl"
+      ]
+    },
+    {
+      "check": "conteos_declarados",
+      "status": "OK",
+      "counts": {
+        "entities": 44,
+        "edges": 61
+      }
+    },
+    {
+      "check": "registros_validos",
+      "status": "OK",
+      "entities": 44,
+      "edges": 61
+    },
+    {
+      "check": "conteos_reales",
+      "status": "OK"
+    },
+    {
+      "check": "integridad_referencial",
+      "status": "OK"
+    },
+    {
+      "check": "grupo_registros",
+      "status": "OK",
+      "entities": 44,
+      "edges": 61
+    },
+    {
+      "check": "huella",
+      "status": "OK",
+      "declarada": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+      "reconstruida": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439"
+    }
+  ],
+  "counts": {
+    "entities": 44,
+    "edges": 61
+  },
+  "fingerprint": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+  "fingerprint_declarado": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439"
+}
+
+$ ampace-knowledge restore (idempotencia: debe salir 'omitido')
+{
+  "status": "omitido",
+  "motivo": "db_ya_coincide_con_las_exportaciones",
+  "checkpoint_id": "M004-CP01",
+  "counts": {
+    "entities": 44,
+    "edges": 61
+  },
+  "fingerprint": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+  "ok": true
+}

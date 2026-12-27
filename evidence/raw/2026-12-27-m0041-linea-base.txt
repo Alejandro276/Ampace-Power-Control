@@ -1,0 +1,30 @@
+=== M004.1 — LÍNEA BASE (antes de los cambios de M004.1) =====================
+Fecha: 2026-12-26T23:58Z | SHA: 1c4e59128477d188dccddf2ca5e004e1af191761
+Rama: main | Estado: local == remoto (origin/main), árbol limpio.
+
+MÉTODO (reproducible):
+  git worktree add --detach /tmp/m0041-baseline 1c4e591
+  cd /tmp/m0041-baseline/ampace-core
+  PYTHONPATH=/tmp/m0041-baseline/ampace-core/src \
+      <repo>/.venv/bin/python -m pytest tests -q
+  git worktree remove --force /tmp/m0041-baseline
+
+  PYTHONPATH garantiza que ampace_knowledge se importa DESDE el worktree
+  (no desde el checkout editable):
+  ampace_knowledge.__file__ =
+  /tmp/m0041-baseline/ampace-core/src/ampace_knowledge/__init__.py
+
+SALIDA REAL DE LA EJECUCIÓN (worktree en 1c4e591):
+
+  ..........................................................               [100%]
+  58 passed in 4.26s
+
+INTERPRETACIÓN:
+  - 58 aprobadas EN 1c4e591, de las cuales 1 (test_b3_h) era una aprobación
+    FALSA: su cuerpo era «assert True». La misión M004.1 la elimina.
+  - El archivo de pruebas M004.1 (test_postcommit_rollback_m004_1.py) aún no
+    existía en la línea base.
+  - La ruta post-commit (commit -> _verify_stored -> _rollback_to) no tenía
+    ninguna prueba que la ejecutara realmente (laguna identificada por la
+    revisión externa).
+=============================================================================

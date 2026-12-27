@@ -1,0 +1,82 @@
+=== M004.1 — REGRESIÓN COMPLETA TRAS LOS CAMBIOS (código real, sin mutaciones) ===
+Fecha: 2026-12-26T23:58:25Z
+
+--- Suite completa (pytest -q -ra) ---
+.................................s............................           [100%]
+=========================== short test summary info ============================
+SKIPPED [1] ampace-core/tests/test_restore_integridad_m004.py:730: Fallo de commit del backend Relate NO reproducible de forma segura: el driver lo reporta como TransactionOutcomeIndeterminateError (transacción envenenada, lease sin liberar, requiere cerrar el store). Reproducirlo envenenaría el almacén del proceso de pruebas y bloquearía el resto de la suite. Limitación documentada en ADR-010 e informe M004 §9: queda clasificada como NO VERIFICADA, no como aprobada.
+61 passed, 1 skipped in 4.60s
+
+--- Desglose por archivo ---
+test_knowledge_store.py: 5 passed in 1.70s
+test_postcommit_rollback_m004_1.py: 4 passed in 1.79s
+test_restore_integridad_m004.py: 29 passed, 1 skipped in 2.77s
+test_restore_seguro.py: 14 passed in 2.07s
+test_seeds_idempotencia.py: 9 passed in 2.49s
+
+--- environment-check (perfil core) ---
+{
+  "schema": "ampace-validation/1",
+  "generado": "2026-12-26T23:58:47.920342+00:00",
+  "zona_horaria_referencia": "America/Havana",
+  "perfil": "core",
+  "host": "c-6b302967-1463cd94-7440436cb394",
+  "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "nombre": "python",
+      "esperado": ">= 3.11",
+      "actual": "3.12.16",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "git",
+      "esperado": ">= 2.40",
+      "actual": "2.47.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:graphiti-core (+relate-db)",
+      "esperado": "1.0.1",
+      "actual": "1.0.1 / relate-db 1.0.1",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:pytest",
+      "esperado": "9.2.0",
+      "actual": "9.2.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:frida-tools",
+      "esperado": "14.13.2",
+      "actual": "14.13.2",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "paquete:ampace-knowledge",
+      "esperado": "instalado (editable)",
+      "actual": "0.1.0",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "exportaciones-conocimiento",
+      "esperado": "hashes y conteos del manifiesto OK",
+      "actual": "ok=True",
+      "estado": "OK",
+      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/2\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
+    }
+  ],
+  "resumen": {
+    "ok": 7,
+    "warn": 0,
+    "fail": 0
+  }
+}

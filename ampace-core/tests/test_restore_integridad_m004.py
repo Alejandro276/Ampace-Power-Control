@@ -20,8 +20,12 @@ B3 (restauración y rollback):
   D. reemplazo autorizado con ``--force``; E. importación incompleta
   silenciosa (prueba crítica); F. excepción durante la importación;
   G. discrepancia detectada en la verificación posterior (prueba crítica);
-  H. fallo de commit (no reproducible sin envenenar el store: documentado);
+  H. fallo de commit — OMITIDO EXPLÍCITAMENTE con ``pytest.skip`` (M004.1:
+  ver la razón técnica en la propia prueba; NO VERIFICADO);
   I. datos preexistentes + exportación incompatible.
+
+M004.1: la ruta post-commit real (commit confirmado -> ``_verify_stored`` ->
+``_rollback_to``) se ejercita en ``test_postcommit_rollback_m004_1.py``.
 
 Compatibilidad histórica: manifiestos ``ampace-knowledge/1`` sin huella
 (H1/H2) siguen siendo recuperables; el esquema ``/2`` exige huella.
@@ -702,21 +706,36 @@ def test_b3_g_discrepancia_verificacion_posterior(store, monkeypatch):
     _close(target)
 
 
-def test_b3_h_fallo_de_commit_no_reproducible_sin_envenar_store(store):
-    """Caso H: fallo de commit.
+def test_b3_h_fallo_de_commit_no_reproducible_sin_envenar_store():
+    """Caso H: fallo del commit del backend — OMITIDO EXPLÍCITAMENTE (M004.1).
 
-    El backend Relate trata un fallo de commit como resultado INDETERMINADO:
-    envenena la transacción, no libera el lease y exige cerrar el store (no se
-    puede reintentar automáticamente). Reproducirlo en el mismo proceso dejaría
-    el store inutilizable y bloquearía las lecturas posteriores, por lo que no
-    se ejecuta como prueba de integración. Se documenta como NO VERIFICADO en
-    el informe de M004. Esta prueba verifica el contrato de diseño: la
-    restauración nunca declara éxito si la transacción no se confirma.
+    Antes de M004.1 esta prueba contenía un ``assert True`` y se contabilizaba
+    falsamente como aprobada. La revisión externa exigió eliminar esa falsa
+    contabilización: el fallo del commit NO PUEDE reproducirse de forma segura
+    con el backend embebido, y manipular internamente el backend para forzarlo
+    produciría un resultado artificial. La limitación real se mantiene
+    documentada y clasificada como NO VERIFICADA (ADR-010; informe M004 §9):
+
+    - El driver Relate reporta un fallo de commit como
+      ``TransactionOutcomeIndeterminateError`` (resultado INDETERMINADO):
+      envenena la transacción, no libera el lease y exige cerrar el store;
+      no admite reintento automático.
+    - Reproducirlo en el mismo proceso dejaría el almacén de pruebas
+      inutilizable y bloquearía las verificaciones posteriores de la suite.
+    - El contrato de diseño (la restauración nunca declara éxito sin commit
+      confirmado) se verifica indirectamente con los fallos reproducibles de
+      la ruta de importación (casos E/F/G) y con la verificación posterior
+      real de M004.1 (``test_postcommit_rollback_m004_1.py``).
     """
-    # El contrato se verifica indirectamente: cualquier excepción en la ruta de
-    # importación se captura y se informa como error (casos E/F/G). Un fallo de
-    # commit real no puede simularse sin alterar el backend.
-    assert True
+    pytest.skip(
+        "Fallo de commit del backend Relate NO reproducible de forma segura: "
+        "el driver lo reporta como TransactionOutcomeIndeterminateError "
+        "(transacción envenenada, lease sin liberar, requiere cerrar el "
+        "store). Reproducirlo envenenaría el almacén del proceso de pruebas "
+        "y bloquearía el resto de la suite. Limitación documentada en "
+        "ADR-010 e informe M004 §9: queda clasificada como NO VERIFICADA, "
+        "no como aprobada."
+    )
 
 
 def test_b3_i_datos_preexistentes_export_incompatible(store):
