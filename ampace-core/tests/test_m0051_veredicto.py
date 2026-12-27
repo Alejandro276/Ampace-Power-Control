@@ -28,7 +28,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "analysis" / "splits"))
 
-from m0051_veredicto import calcular_veredicto, evaluar_condiciones  # noqa: E402
+from m0051_veredicto import CONDICIONES_ESPERADAS, calcular_veredicto, evaluar_condiciones  # noqa: E402
 from m005b_common import APKS_ESPERADOS, CANONICAL_SHA256  # noqa: E402
 
 SHA_BASE = CANONICAL_SHA256
@@ -125,14 +125,18 @@ def fixture_firmas() -> dict:
 
 
 def fixture_nativas() -> dict:
-    def bloque(estado: str = "ENCONTRADO", sha: str | None = None, tamano: int = 10486688) -> dict:
+    # Corrección M005.2: la fixture original registraba para libflutter_so la
+    # ruta interna de libapp.so; el motor endurecido exige que la ruta interna
+    # identifique la biblioteca correcta y detectaba esa inconsistencia. El
+    # dato de la fixture se corrige (el motor estaba en lo cierto).
+    def bloque(estado: str = "ENCONTRADO", sha: str | None = None, tamano: int = 10486688, lib: str = "libapp.so") -> dict:
         if estado != "ENCONTRADO":
             return {"estado": estado, "ubicaciones": []}
         return {
             "estado": estado,
             "ubicaciones": [{
                 "archivo": "split_config.arm64_v8a.apk",
-                "ruta_interna": "lib/arm64-v8a/libapp.so",
+                "ruta_interna": f"lib/arm64-v8a/{lib}",
                 "tamano": tamano,
                 "sha256": sha or ("6" * 64),
             }],
@@ -141,7 +145,7 @@ def fixture_nativas() -> dict:
     return {
         "sintesis": {
             "libapp_so": bloque(),
-            "libflutter_so": bloque(sha="c" * 64, tamano=11057968),
+            "libflutter_so": bloque(sha="c" * 64, tamano=11057968, lib="libflutter.so"),
             "abis_presentes_en_el_conjunto": ["arm64-v8a"],
         }
     }
@@ -451,13 +455,33 @@ def test_cobertura_falsa_es_fallido() -> None:
 # ---------------------------------------------------------------- regla del veredicto
 
 def test_regla_de_veredicto_unitaria() -> None:
-    def cond(estado: str) -> dict:
-        return {"id": "x", "titulo": "x", "estado": estado, "detalle": ""}
+    """Regla global endurecida en M005.2: se ejercita con los ONCE
+    identificadores reales (una lista con IDs arbitrarios ya no puede ser
+    ACEPTADA). La versión anterior de esta prueba codificaba el defecto A
+    ("vacío inofensivo" -> ACEPTADA); corregida junto al motor."""
+    def cond(cid: str, estado: str) -> dict:
+        return {"id": cid, "titulo": cid, "estado": estado, "detalle": ""}
 
-    assert calcular_veredicto([cond("VERIFICADO"), cond("NO_APLICABLE")])["veredicto_tecnico"] == "ACEPTADA"
-    assert calcular_veredicto([cond("VERIFICADO"), cond("NO_VERIFICADO")])["veredicto_tecnico"] == "PARCIAL"
-    assert calcular_veredicto([cond("VERIFICADO"), cond("NO_VERIFICADO"), cond("FALLIDO")])["veredicto_tecnico"] == "BLOQUEADA"
-    assert calcular_veredicto([])["veredicto_tecnico"] == "ACEPTADA"  # sin condiciones no hay fallos (vacío inofensivo)
+    def once(estados: dict[str, str]) -> list[dict]:
+        assert set(estados) == set(CONDICIONES_ESPERADAS)
+        return [cond(cid, estados[cid]) for cid in CONDICIONES_ESPERADAS]
+
+    todo_ok = {cid: "VERIFICADO" for cid in CONDICIONES_ESPERADAS}
+    assert calcular_veredicto(once(todo_ok))["veredicto_tecnico"] == "ACEPTADA"
+
+    parcial = dict(todo_ok, verificacion_criptografica="NO_VERIFICADO")
+    assert calcular_veredicto(once(parcial))["veredicto_tecnico"] == "PARCIAL"
+
+    bloqueada = dict(todo_ok, hashes_declarados_ok="FALLIDO")
+    assert calcular_veredicto(once(bloqueada))["veredicto_tecnico"] == "BLOQUEADA"
+
+    na = dict(todo_ok, contraste_v1_v2="NO_APLICABLE")
+    assert calcular_veredicto(once(na))["veredicto_tecnico"] == "ACEPTADA"
+
+    # M005.2 defecto A: vacío e incompleto NUNCA son ACEPTADA
+    assert calcular_veredicto([])["veredicto_tecnico"] == "BLOQUEADA"
+    assert calcular_veredicto(once(todo_ok)[:10])["veredicto_tecnico"] == "BLOQUEADA"
+    assert calcular_veredicto([cond("x", "VERIFICADO"), cond("x", "VERIFICADO")])["veredicto_tecnico"] == "BLOQUEADA"
 
 
 # ---------------------------------------------------------------- datos reales versionados

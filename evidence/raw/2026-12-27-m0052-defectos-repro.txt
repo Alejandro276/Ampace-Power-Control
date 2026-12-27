@@ -1,0 +1,41 @@
+======================================================================
+DEFECTO A: lista vacía / incompleta / duplicada / estado desconocido
+[REPRODUCIDO] A :: lista vacía -> ACEPTADA
+[REPRODUCIDO] A :: solo 5 condiciones (faltan 6) -> ACEPTADA
+[REPRODUCIDO] A :: ID duplicado (una obligatoria sustituida) -> ACEPTADA
+[REPRODUCIDO] A :: estado desconocido 'OK_BIEN' -> ACEPTADA
+[REPRODUCIDO] A :: 10 reales + 1 fantasma sustituye a la 11 obligatoria -> ACEPTADA
+======================================================================
+DEFECTO B: modos criptográficos incompletos en verificacion_criptografica
+[REPRODUCIDO] B :: solo modo instalacion (sin v2, sin v1) -> VERIFICADO
+[REPRODUCIDO] B :: clave desconocida 'modo_verificacion_total' sustituye a rango_v2_24_27 -> VERIFICADO
+[REPRODUCIDO] B :: NO_APLICABLE injustificado en split con v1 -> VERIFICADO
+======================================================================
+DEFECTO C: biblioteca ENCONTRADO sin ubicaciones
+[REPRODUCIDO] C :: libapp.so ENCONTRADO con ubicaciones=[] -> VERIFICADO
+[REPRODUCIDO] C :: ubicación sin ruta_interna ni archivo de procedencia -> VERIFICADO
+======================================================================
+TOTAL bloques reproducidos: 10
+
+=== MISMA REPRODUCCIÓN DESPUÉS DE LA CORRECCIÓN (motor M005.2) ===
+Fecha: 2026-12-27T02:50:58Z
+
+======================================================================
+DEFECTO A: lista vacía / incompleta / duplicada / estado desconocido
+[NO REPRODUCIDO] A :: lista vacía -> BLOQUEADA
+[NO REPRODUCIDO] A :: solo 5 condiciones (faltan 6) -> BLOQUEADA
+[NO REPRODUCIDO] A :: ID duplicado (una obligatoria sustituida) -> BLOQUEADA
+[NO REPRODUCIDO] A :: estado desconocido 'OK_BIEN' -> BLOQUEADA
+[NO REPRODUCIDO] A :: 10 reales + 1 fantasma sustituye a la 11 obligatoria -> BLOQUEADA
+======================================================================
+DEFECTO B: modos criptográficos incompletos en verificacion_criptografica
+[NO REPRODUCIDO] B :: solo modo instalacion (sin v2, sin v1) -> NO_VERIFICADO
+[NO REPRODUCIDO] B :: clave desconocida 'modo_verificacion_total' sustituye a rango_v2_24_27 -> NO_VERIFICADO
+[NO REPRODUCIDO] B :: NO_APLICABLE injustificado en split con v1 -> FALLIDO
+======================================================================
+DEFECTO C: biblioteca ENCONTRADO sin ubicaciones
+[NO REPRODUCIDO] C :: libapp.so ENCONTRADO con ubicaciones=[] -> FALLIDO
+[NO REPRODUCIDO] C :: ubicación sin ruta_interna ni archivo de procedencia -> FALLIDO
+======================================================================
+Resumen por defecto: ver líneas [REPRODUCIDO]/[NO REPRODUCIDO] arriba.
+Bloques evaluados: 10; en esta ejecución deben ser todos NO REPRODUCIDO (corregidos) o todos REPRODUCIDO (motor antiguo).

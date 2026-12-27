@@ -14,14 +14,18 @@ analysis/splits/results/) y produce:
    (ABI, libapp.so, libflutter.so, flutter_assets) y veredicto técnico.
 2. Un resumen en Markdown (stdout) que se incorpora al informe de misión.
 
-VEREDICTO ESTRICTO (endurecido en M005.1, pliego §3): el veredicto se
+VEREDICTO ESTRICTO (endurecido en M005.1 y M005.2): el veredicto se
 CALCULA desde los datos con el motor puro ``m0051_veredicto``, que exige las
 ONCE condiciones del pliego y clasifica cada una como VERIFICADO /
-NO_APLICABLE / NO_VERIFICADO / FALLIDO. Regla dura: cualquier FALLIDO →
-BLOQUEADA; cualquier NO_VERIFICADO → a lo sumo PARCIAL; solo con todo
-VERIFICADO o NO_APLICABLE → ACEPTADA. Ningún valor ausente (None) se
-convierte en éxito mediante filtros o condiciones permisivas. La condición
-criptográfica (7) requiere los resultados de apksigner de M005.1
+NO_APLICABLE / NO_VERIFICADO / FALLIDO. Desde M005.2 el motor además
+rechaza conjuntos vacíos o incompletos (solo las 11 condiciones exactas, sin
+duplicados ni desconocidos, pueden producir ACEPTADA), exige TODOS los
+modos criptográficos aplicables por APK y exige ubicaciones verificables
+para libapp.so y libflutter.so. Regla dura: cualquier FALLIDO o defecto
+estructural → BLOQUEADA; cualquier NO_VERIFICADO → a lo sumo PARCIAL; solo
+con todo VERIFICADO o NO_APLICABLE → ACEPTADA. Ningún valor ausente (None)
+se convierte en éxito mediante filtros o condiciones permisivas. La
+condición criptográfica (7) requiere los resultados de apksigner de M005.1
 (m0051_apksigner.py): sin ellos el veredicto NUNCA es ACEPTADA.
 
 La persistencia en GitHub (commit + CI) queda como pendiente del cierre y se
@@ -171,17 +175,19 @@ def main() -> int:
         ),
     }
 
-    # ---- veredicto calculado (motor estricto M005.1: 11 condiciones, sin
-    # filtros permisivos; valores ausentes JAMÁS cuentan como éxito) ----
+    # ---- veredicto calculado (motor estricto M005.1/M005.2: 11 condiciones
+    # exactas, modos criptográficos completos, ubicaciones verificables;
+    # sin filtros permisivos; valores ausentes JAMÁS cuentan como éxito) ----
     condiciones_lista = evaluar_condiciones(recepcion, metadatos, firmas, nativas, apksigner)
     veredicto_motor = calcular_veredicto(condiciones_lista)
     veredicto = {
-        "schema": "veredicto/2 (endurecido en M005.1)",
+        "schema": "veredicto/3 (endurecido en M005.1 y M005.2)",
         "condiciones": condiciones_lista,
         "veredicto_tecnico": veredicto_motor["veredicto_tecnico"],
         "resumen_estados": veredicto_motor["resumen_estados"],
         "condiciones_fallidas": veredicto_motor["condiciones_fallidas"],
         "condiciones_no_verificadas": veredicto_motor["condiciones_no_verificadas"],
+        "problemas_estructura": veredicto_motor["problemas_estructura"],
         "regla": veredicto_motor["regla"],
         "pendiente_cierre": "commit + push + verificación de SHA remoto + CI (fuera de este script)",
     }
@@ -264,7 +270,7 @@ def main() -> int:
     print(f"- libflutter.so: {completitud['libflutter_so']['estado']}"
           + (f" — {fu['archivo']} → `{fu['ruta_interna']}` ({fu['tamano']} bytes, sha256 `{fu['sha256'][:16]}…`)" if fu else ""))
     print()
-    print("--- Veredicto (motor estricto M005.1: 11 condiciones del pliego) ---")
+    print("--- Veredicto (motor estricto M005.1/M005.2: 11 condiciones exactas del pliego) ---")
     print()
     print("| # | Condición | Estado | Detalle |")
     print("|---|---|---|---|")

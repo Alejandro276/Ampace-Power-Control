@@ -1,0 +1,42 @@
+### Resumen consolidado M005-B (generado por m005b_informe.py)
+
+- ZIP original: `Ampace Andes-1.3.16-split-apks.zip` (42101978 bytes)
+- SHA-256 del ZIP: `fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40`
+- Recepción: 2026-12-26T20:11:00-05:00 (America/Havana)
+- Inspección de seguridad: ACEPTADA (CRC íntegro, sin rutas peligrosas)
+
+| APK | SHA-256 (primeros 16) | Tamaño | Split | Tipo | v1 | v2 | v3 | ABI |
+|---|---|---|---|---|---|---|---|---|
+| `base.apk` | `ec4c6f8d860f95e7…` | 31885316 | — | base/base de la distribucion | no | sí | sí | — |
+| `split_config.arm64_v8a.apk` | `ebc4faffd667af00…` | 28808119 | config.arm64_v8a | abi/arm64_v8a | sí | sí | sí | arm64-v8a |
+| `split_config.en.apk` | `51ef0658e97addc3…` | 33177 | config.en | idioma/en | sí | sí | sí | — |
+| `split_config.es.apk` | `c418de56ee79cde1…` | 24985 | config.es | idioma/es | sí | sí | sí | — |
+| `split_config.xhdpi.apk` | `583935a92e0b046b…` | 49009 | config.xhdpi | densidad/xhdpi | sí | sí | sí | — |
+
+- Paquete: `com.ampacepower.portable` | versionName `1.3.16` | versionCode `1116`
+- Comparación histórica: base recibida COINCIDE con el hash canónico
+- Firma: misma huella en todo el conjunto = True (b96e6ea141f3592d…)
+- requiredSplitTypes: ['base__abi', 'base__density'] cubiertos = True
+- ABI presentes: ['arm64-v8a']
+- libapp.so: ENCONTRADO — split_config.arm64_v8a.apk → `lib/arm64-v8a/libapp.so` (10486688 bytes, sha256 `689de60a199bffd2…`)
+- libflutter.so: ENCONTRADO — split_config.arm64_v8a.apk → `lib/arm64-v8a/libflutter.so` (11057968 bytes, sha256 `ccc767447963a345…`)
+
+--- Veredicto (motor estricto M005.1/M005.2: 11 condiciones exactas del pliego) ---
+
+| # | Condición | Estado | Detalle |
+|---|---|---|---|
+| 1 | Las cinco APK esperadas están presentes | **VERIFICADO** | 5/5 presentes: base.apk, split_config.arm64_v8a.apk, split_config.en.apk, split_config.es.apk, split_config.xhdpi.apk |
+| 2 | No hay APK inesperadas ni duplicadas | **VERIFICADO** | conjunto exacto = esperado + manifest.json del extractor |
+| 3 | Manifiesto del extractor presente y válido | **VERIFICADO** | formatVersion 1, com.ampacepower.portable 1.3.16/1116, 5 apks con sha256, exportedAt 2026-12-27T00:42:14.511321Z |
+| 4 | Cada hash declarado está presente y coincide | **VERIFICADO** | 5/5 declarados presentes y coincidentes |
+| 5 | Paquete y versionCode coherentes en todo el conjunto | **VERIFICADO** | 5/5 con mismo paquete (com.ampacepower.portable) y versionCode 1116 |
+| 6 | La base coincide con el SHA-256 histórico | **VERIFICADO** | coincidencia byte a byte con ec4c6f8d860f95e7… |
+| 7 | Todos los APK superan la verificación criptográfica (apksigner) | **VERIFICADO** | 14/14 verificaciones aplicables superadas (instalacion + rango_v2_24_27 en los 5 APK, mas rango_v1_le23 en los que tienen firma v1); 1 NO_APLICABLE legitimo (rango_v1_le23 con evidencia de ausencia de v1) |
+| 8 | Certificados de los firmantes coherentes en todo el conjunto | **VERIFICADO** | única huella b96e6ea141f3592d… en todo el conjunto; apksigner y parser de acuerdo |
+| 9 | Contraste v1-v2 exigido cuando ambos esquemas están presentes | **VERIFICADO** | contraste v1==v2 (y keytool==apksigner en v1) OK en 4 APK; base sin v1: NO_APLICABLE legítimo |
+| 10 | libapp.so y libflutter.so localizadas y con hashes válidos | **VERIFICADO** | ambas ENCONTRADAS con al menos una ubicacion verificable por biblioteca (APK de procedencia, ruta interna, tamano > 0 y sha256 de FORMATO valido); el hash se valida aqui de forma SINTACTICA — la coincidencia de los BYTES reales se comprobo al calcularse desde el APK extraido (m005b_nativas.py) |
+| 11 | Los requiredSplitTypes de la base quedan cubiertos | **VERIFICADO** | requisitos ['base__abi', 'base__density']: {'base__abi': ['arm64_v8a'], 'base__density': ['xhdpi']} |
+
+**Veredicto técnico: ACEPTADA** (VERIFICADO=11, NO_APLICABLE=0, NO_VERIFICADO=0, FALLIDO=0; fallidas: ninguna; no verificadas: ninguna; pendiente de cierre: commit + push + verificación de SHA remoto + CI (fuera de este script))
+
+Resultado JSON: analysis/splits/results/m005b-informe-consolidado.json

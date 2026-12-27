@@ -2,8 +2,8 @@
   "mision": "M005.1",
   "paso": "apksigner-verificacion-criptografica",
   "generado": {
-    "utc": "2026-12-27T02:23:01+00:00",
-    "habana": "2026-12-26T21:23:01-05:00"
+    "utc": "2026-12-27T02:49:02+00:00",
+    "habana": "2026-12-26T21:49:02-05:00"
   },
   "alcance": "verificación criptográfica OFICIAL con apksigner/apksig (M005.1); el parser propio de m005b_firmas.py queda como inspección estructural y contraste independiente, no como sustituto",
   "tabla_algoritmos": {

@@ -1,10 +1,11 @@
-# M005-B + M005.1 — Recepción, validación y análisis del paquete de splits
+# M005-B + M005.1 + M005.2 — Recepción, validación y análisis del paquete de splits
 
 Scripts reproducibles de la misión M005-B (recepción del ZIP de splits exportado
-con APK Extractor desde la instalación oficial del propietario) y del
+con APK Extractor desde la instalación oficial del propietario), del
 endurecimiento M005.1 (verificación criptográfica real con apksigner y
-veredicto automático estricto). Nivel N0/N1: análisis estático puro; nada se
-ejecuta, nada se modifica, nada propietario se publica en GitHub.
+veredicto automático estricto) y del endurecimiento final M005.2 del motor
+de veredicto. Nivel N0/N1: análisis estático puro; nada se ejecuta, nada se
+modifica, nada propietario se publica en GitHub.
 
 ## Orden de ejecución (desde la raíz del repositorio)
 
@@ -37,7 +38,35 @@ M005.1: .deb Debian 35.0.2-1 con SHA-256 verificado contra el índice oficial;
 el bootstrap lo instala sin root con `dpkg-deb -x`). Sin apksigner, la
 condición criptográfica del veredicto queda NO_VERIFICADO y el veredicto
 NUNCA es ACEPTADA (la omisión jamás es éxito; ver pruebas
-`ampace-core/tests/test_m0051_veredicto.py`).
+`ampace-core/tests/test_m0051_veredicto.py` y `test_m0052_veredicto.py`).
+
+## Endurecimiento del motor de veredicto (M005.2)
+
+`m0051_veredicto.py` fue endurecido en M005.2 tras la revisión independiente
+de M005.1 (informe:
+`analysis/reports/MISSION-005-2-VERDICT-ENGINE-HARDENING-REPORT.md`):
+
+- `calcular_veredicto()` rechaza conjuntos vacíos o incompletos: exige
+  EXACTAMENTE los 11 identificadores de `CONDICIONES_ESPERADAS`, sin
+  duplicados, sin desconocidos y con estados válidos (cualquier defecto
+  estructural → BLOQUEADA; solo las 11 completas y válidas pueden producir
+  ACEPTADA).
+- La condición 7 exige TODOS los modos criptográficos aplicables por APK
+  (`instalacion`, `rango_v2_24_27` siempre; `rango_v1_le23` según evidencia
+  de presencia de firma v1): modo ausente → NO_VERIFICADO; fallido →
+  FALLIDO; NO_APLICABLE solo con justificación técnica demostrable (la base
+  sin v1 sigue siendo legítima); claves desconocidas no sustituyen a los
+  modos esperados.
+- La condición 10 exige ubicaciones VERIFICABLES para libapp.so y
+  libflutter.so: ENCONTRADO con lista vacía → FALLIDO; cada ubicación debe
+  identificar APK de procedencia, ruta interna, tamaño entero positivo y
+  SHA-256 de formato válido (validación SINTÁCTICA; los bytes reales se
+  verifican al calcularlos desde el APK extraído).
+
+Pruebas: `ampace-core/tests/test_m0052_veredicto.py` (44, fixtures
+sintéticos) más la regresión sobre los datos reales versionados
+(ACEPTADA 11/11, 14/14 verificaciones criptográficas aplicables + 1
+NO_APLICABLE legítimo).
 
 El ZIP original vive FUERA del repositorio (canal del propietario) y se pasa
 como argumento; nunca se modifica ni se publica. La copia de trabajo se extrae
@@ -50,10 +79,11 @@ en `source/official-apk/splits/` (ignorada por git, igual que toda `*.apk`).
 - `analysis/splits/results/m005b-firmas.json`
 - `analysis/splits/results/m0051-apksigner.json` (M005.1)
 - `analysis/splits/results/m005b-nativas.json`
-- `analysis/splits/results/m005b-informe-consolidado.json` (veredicto/2)
+- `analysis/splits/results/m005b-informe-consolidado.json` (veredicto/3, endurecido M005.1+M005.2)
 
 Evidencia cruda de la ejecución real: `evidence/raw/2026-12-27-m005b-*.txt`
-(M005-B) y `evidence/raw/2026-12-27-m0051-*.txt` (M005.1).
+(M005-B), `evidence/raw/2026-12-27-m0051-*.txt` (M005.1) y
+`evidence/raw/2026-12-27-m0052-*.txt` (M005.2).
 
 ## Dependencias
 

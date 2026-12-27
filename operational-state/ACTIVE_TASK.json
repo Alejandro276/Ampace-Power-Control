@@ -1,7 +1,7 @@
 {
-  "id": "M005.1",
-  "titulo": "Hardening de verificacion criptografica y criterios de aceptacion (M005.1)",
-  "fase_activa": "m0051-signature-verification-hardening",
+  "id": "M005.2",
+  "titulo": "Hardening final del motor de veredicto (M005.2)",
+  "fase_activa": "m0052-verdict-engine-hardening",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -12,8 +12,8 @@
   "restricciones_activas": [
     "Sin BLE, sin escaneos, sin comandos al dispositivo",
     "Sin Frida, sin analisis dinamico, sin Blutter (M006 CERRADO hasta orden explicita)",
-    "Sin modificar la APK ni bibliotecas ni combinar versiones",
-    "Sin descargas de APK de terceros (apksigner es herramienta publica con hash verificado)",
+    "Sin modificar la APK ni bibliotecas ni combinar versiones (binarios re-hashados intactos en cada paso)",
+    "Sin descargas de APK de terceros",
     "Sin publicar binarios originales en GitHub (ZIP, APK, .so)",
     "Sin desarrollo de la aplicacion Android",
     "Sin abrir H3 (requiere autorizacion N2/N3 por separado)",
@@ -21,21 +21,15 @@
     "Memoria Graphiti: solo restauracion estandar del bootstrap, sin alteraciones de contenido"
   ],
   "artefactos_clave": {
-    "herramienta_apksigner": {
-      "paquete": "apksigner 35.0.2-1 (Debian, fuente android-platform-tools-apksig = apksig oficial de Google)",
-      "sha256_deb": "5525a18d6a4cbb5025c2f74def51fa170b9eefdb98e3be18bb3d5207ed857797 (verificado contra el indice oficial de Debian)",
-      "jar": "tools/apksigner-35.0.2/usr/share/java/apksigner-35.0.2.jar",
-      "sha256_jar": "d8519ce024b6b160aef9e48b11868752f346b62bd00b8f19331fb0d563059ad9",
-      "version_cli": "0.9"
-    },
-    "verificacion_criptografica": "14/14 verificaciones aplicables VERIFICADO (3 modalidades x 5 APK) + 1 NO_APLICABLE legitimo (base sin v1) + control historico identico; resultado global VERIFICADO",
-    "certificado_conjunto_sha256": "b96e6ea141f3592d60a2dc61e8544ef98c6f7986f4265f1b6e14b42e2da253ae (apksigner == parser propio == keytool)",
-    "algoritmo_firma": "0x0104 = RSA_PKCS1_V1_5_WITH_SHA512 (RSASSA-PKCS1-v1_5 con SHA2-512), RSA-4096; tabla decodificada del jar apksig compilado",
-    "veredicto_estricto": "m0051_veredicto.py: 11 condiciones, estados VERIFICADO/NO_APLICABLE/NO_VERIFICADO/FALLIDO; datos reales -> ACEPTADA 11/11",
-    "informe": "analysis/reports/MISSION-005-1-SIGNATURE-VERIFICATION-REPORT.md"
+    "motor_veredicto": "analysis/splits/m0051_veredicto.py — endurecido M005.2: (A) CONDICIONES_ESPERADAS explicita de 11 IDs; calcular_veredicto exige identidad, unicidad y validez de estados (vacio/incompleto/duplicado/desconocido -> BLOQUEADA, con clave problemas_estructura); (B) condicion 7 exige todos los modos criptograficos aplicables por APK (instalacion y rango_v2_24_27 siempre; rango_v1_le23 segun evidencia de presencia de firma v1 de dos fuentes: inspeccion estructural apksigner + parser de firmas; evidencia contradictoria/ausente -> NO_VERIFICADO; NO_APLICABLE solo con justificacion demostrable; claves desconocidas no sustituyen); (C) condicion 10 exige ubicaciones verificables (ENCONTRADO sin ubicaciones -> FALLIDO; APK de procedencia, ruta interna, tamano entero >0, sha256 sintactico; distincion sintactico/bytes explicita)",
+    "consumidor": "analysis/splits/m005b_informe.py — esquema veredicto/3 + problemas_estructura; datos reales: ACEPTADA 11/11, condicion criptografica 14/14 aplicables + 1 NO_APLICABLE legitimo (base sin v1)",
+    "pruebas": "ampace-core/tests/test_m0052_veredicto.py (44 nuevas: A/B/C del pliego + regresion real); dos correcciones documentadas en test_m0051_veredicto.py (fixture nativas con ruta incoherente de libflutter; prueba unitaria que codificaba el defecto A 'vacio inofensivo')",
+    "suite": "129 aprobadas + 1 omitida (85+1 previas + 44 nuevas), tambien en venv limpio de cero; environment-check core 7 OK / 0 WARN / 0 FAIL",
+    "cripto_sin_cambios": "m0051_apksigner.py re-ejecutado sobre los binarios reales: secciones de datos del JSON identicas a las versionadas en M005.1; resultado global VERIFICADO; misma huella b96e6ea1...",
+    "informe": "analysis/reports/MISSION-005-2-VERDICT-ENGINE-HARDENING-REPORT.md (defectos, reproduccion pre/post, correcciones, pruebas, limitaciones)"
   },
   "pendiente_propietario": [
-    "Revision y aprobacion explicita de M005.1 (informe: analysis/reports/MISSION-005-1-SIGNATURE-VERIFICATION-REPORT.md)",
+    "Revision y aprobacion explicita de M005.2 (informe: analysis/reports/MISSION-005-2-VERDICT-ENGINE-HARDENING-REPORT.md)",
     "Decision humana independiente para la siguiente etapa: (1) autorizar M006 / H3-pre (Blutter sobre libapp.so, N0, plan preparado en el informe M005-B); (2) autorizacion N2 -> H3 con dispositivo"
   ],
   "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia M006 ni H3.",
@@ -46,8 +40,9 @@
     "M004 (integridad de la restauracion) — checkpoint M004-CP01",
     "M004.1 (rollback compensatorio post-commit) — checkpoint M0041-CP01",
     "M005-B (recepcion, validacion y analisis del paquete de splits) — checkpoint M005B-CP01",
-    "M005.1 (hardening de verificacion criptografica y criterios de aceptacion) — checkpoint M0051-CP01"
+    "M005.1 (hardening de verificacion criptografica y criterios de aceptacion) — checkpoint M0051-CP01",
+    "M005.2 (hardening final del motor de veredicto) — checkpoint M0052-CP01"
   ],
-  "actualizado": "2026-12-26T21:35:00-05:00",
+  "actualizado": "2026-12-27T04:05:00-05:00",
   "zona_horaria": "America/Havana"
 }
