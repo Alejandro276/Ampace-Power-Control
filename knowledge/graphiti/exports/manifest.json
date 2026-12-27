@@ -4,21 +4,21 @@
   "graphiti_core_version": "1.0.1",
   "relate_db_version": "1.0.1",
   "group_id": "ampace",
-  "exported_at": "2026-12-26T23:35:54.331204+00:00",
-  "checkpoint_id": "M004-CP01",
+  "exported_at": "2026-12-27T03:30:24.568976+00:00",
+  "checkpoint_id": null,
   "counts": {
-    "entities": 44,
-    "edges": 61
+    "entities": 54,
+    "edges": 78
   },
-  "logical_fingerprint": "9f51a49bd4a1f61e299f0f163576747275109a20cabfe73fea1dea5cddedd439",
+  "logical_fingerprint": "a3f9ae75f4a07d3c312ae7b5d3bbe007fcb38c9ccf5a2bfe070aa8aadb0181b1",
   "files": {
     "entities.jsonl": {
-      "bytes": 26509,
-      "sha256": "ce45c7bcd7bd662bdf61f1bd425de65b7be8ca55c02cc5223f38e79c0c69d8b2"
+      "bytes": 33855,
+      "sha256": "fe8ae3eb223e55fb4d83b28457b04a1fd9746cfde009f9ebdaf467ab9b77bc5f"
     },
     "edges.jsonl": {
-      "bytes": 34710,
-      "sha256": "0da6fccc7a5ae4d3fa8d47e26d256ced38b86c4885d7a355766183dcf91dcdaa"
+      "bytes": 43526,
+      "sha256": "929ce34100569d2e4198b8f5af3ce3d9299330ca194ff6e54aeadb768ce5310c"
     }
   }
 }

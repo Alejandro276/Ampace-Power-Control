@@ -1,0 +1,12 @@
+=== Hashes tras el análisis (2026-12-27, M006) ===
+689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372  source/official-apk/work-m006/libapp.so
+ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b  source/official-apk/work-m006/libflutter.so
+ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290  source/official-apk/splits/split_config.arm64_v8a.apk
+ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2  source/official-apk/splits/base.apk
+
+=== Esperados (pliego M006 / APK-METADATA.md) ===
+libapp.so   689de60a199bffd253aaf59a9f12df2ca23925b8e915dd04eb04110311272372 (10486688 B)
+libflutter  ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b
+split arm64  ebc4faffd667af00cf393ffa9f9b571ab992fe2e18bdee920ed3f94bb591c290
+base        ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2
+ZIP propietario: fa103c74e5350071e521e9ad5e324d185a38e9ac2bd89f7dd4a73bc408a25e40 (42101978 B)

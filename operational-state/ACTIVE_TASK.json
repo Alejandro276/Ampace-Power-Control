@@ -1,7 +1,7 @@
 {
-  "id": "M005.2",
-  "titulo": "Hardening final del motor de veredicto (M005.2)",
-  "fase_activa": "m0052-verdict-engine-hardening",
+  "id": "M006",
+  "titulo": "Ingenieria inversa estatica Flutter/Dart AOT con Blutter (M006)",
+  "fase_activa": "m006-flutter-aot-blutter",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -10,29 +10,33 @@
     "N3": false
   },
   "restricciones_activas": [
-    "Sin BLE, sin escaneos, sin comandos al dispositivo",
-    "Sin Frida, sin analisis dinamico, sin Blutter (M006 CERRADO hasta orden explicita)",
-    "Sin modificar la APK ni bibliotecas ni combinar versiones (binarios re-hashados intactos en cada paso)",
-    "Sin descargas de APK de terceros",
+    "Sin BLE real: sin escaneos, sin conexiones GATT, sin lecturas/escrituras al dispositivo",
+    "Sin Frida ni instrumentacion dinamica (el script frida de Blutter NO se ejecuto NI se versiono)",
+    "Sin modificar APK, ZIP ni bibliotecas (re-hashados antes/despues: intactos)",
     "Sin publicar binarios originales en GitHub (ZIP, APK, .so)",
     "Sin desarrollo de la aplicacion Android",
-    "Sin abrir H3 (requiere autorizacion N2/N3 por separado)",
+    "Sin abrir H3/N2/N3 (requieren autorizacion independiente; AGENTS.md 5)",
     "Sin cambiar visibilidad ni permisos del repositorio",
-    "Memoria Graphiti: solo restauracion estandar del bootstrap, sin alteraciones de contenido"
+    "Sin descargas de APK de terceros ni reconstruccion de binarios"
   ],
   "artefactos_clave": {
-    "motor_veredicto": "analysis/splits/m0051_veredicto.py — endurecido M005.2: (A) CONDICIONES_ESPERADAS explicita de 11 IDs; calcular_veredicto exige identidad, unicidad y validez de estados (vacio/incompleto/duplicado/desconocido -> BLOQUEADA, con clave problemas_estructura); (B) condicion 7 exige todos los modos criptograficos aplicables por APK (instalacion y rango_v2_24_27 siempre; rango_v1_le23 segun evidencia de presencia de firma v1 de dos fuentes: inspeccion estructural apksigner + parser de firmas; evidencia contradictoria/ausente -> NO_VERIFICADO; NO_APLICABLE solo con justificacion demostrable; claves desconocidas no sustituyen); (C) condicion 10 exige ubicaciones verificables (ENCONTRADO sin ubicaciones -> FALLIDO; APK de procedencia, ruta interna, tamano entero >0, sha256 sintactico; distincion sintactico/bytes explicita)",
-    "consumidor": "analysis/splits/m005b_informe.py — esquema veredicto/3 + problemas_estructura; datos reales: ACEPTADA 11/11, condicion criptografica 14/14 aplicables + 1 NO_APLICABLE legitimo (base sin v1)",
-    "pruebas": "ampace-core/tests/test_m0052_veredicto.py (44 nuevas: A/B/C del pliego + regresion real); dos correcciones documentadas en test_m0051_veredicto.py (fixture nativas con ruta incoherente de libflutter; prueba unitaria que codificaba el defecto A 'vacio inofensivo')",
-    "suite": "129 aprobadas + 1 omitida (85+1 previas + 44 nuevas), tambien en venv limpio de cero; environment-check core 7 OK / 0 WARN / 0 FAIL",
-    "cripto_sin_cambios": "m0051_apksigner.py re-ejecutado sobre los binarios reales: secciones de datos del JSON identicas a las versionadas en M005.1; resultado global VERIFICADO; misma huella b96e6ea1...",
-    "informe": "analysis/reports/MISSION-005-2-VERDICT-ENGINE-HARDENING-REPORT.md (defectos, reproduccion pre/post, correcciones, pruebas, limitaciones)"
+    "informe": "analysis/reports/MISSION-006-FLUTTER-AOT-REPORT.md",
+    "instalacion_blutter": "analysis/flutter/blutter/README.md — upstream worawit/blutter commit 4a60ac6 (MIT, auditado), Dart SDK 3.7.2 compilado desde dart-lang/sdk, capstone 5.0.9 (commit 0225758) desde fuente, venv dedicado, comandos reproducibles, 2 incidencias documentadas y resueltas sin parchear upstream",
+    "asm_portable": "analysis/flutter/blutter/asm-portable/ — 72 archivos del paquete propio 'portable' (15 MB) con direcciones del snapshot; regenerable con extract_m006_artifacts.py",
+    "inventarios": "analysis/flutter/functions/portable-functions.txt (1473 funciones con direccion) y analysis/flutter/classes/portable-classes.txt (106 clases)",
+    "ble": "analysis/flutter/ble/ — BLE-DART-M006.md (catalogo), uuid-gatt.md (servicio 0000ffff, write 0000ff01, read/notify 0000ff02 con direcciones y expansion verificada), comandos-pp02.txt (221 comandos CCCFFSSNNL con direccion)",
+    "flujos": "analysis/flutter/callgraphs/flujos-ble.md — 7 flujos entrada->funcion->plugin->operacion->procesamiento->estado; separacion explicita API disponible/invocada/alcanzable/demostrada/hipotesis",
+    "evidencias": "analysis/flutter/evidence/evidencias-m006.md — 28 evidencias (E-001..E-028) clasificadas HECHO/INFERENCIA/HIPOTESIS/PENDIENTE con direccion, confianza y limitaciones",
+    "metadata": "analysis/flutter/metadata/ — runtime Dart 3.7.2 (snapshot d91c0e6f..., product, compressed-pointers, android_arm64), paquetes compilados (87)",
+    "hallazgos_ble": "UUID GATT verificados a nivel de instrucciones; codec receivedBleData (fragmentacion, tramas 73/77/5 B, bit-strings, int.parse radix-4 con semantica PENDIENTE) y data2DevicePp02 (221 comandos; utilidades int2TwoByte/int2FourByte/getButtonValue); comandos cortos [cmd,0,seq,params] con contador global de escrituras (static 0x1154); SN del dispositivo = UTF-8 en manufacturer data del ADV; modelos PP01-C/PP02-A/P300/P2000; WiFi por BLE (patron Blufi, BlufiCommandType.ampaceBleList=-2) y OTA por BLE (sendOtaFile); modelo PP02 ~60 campos (soc, potencias AC/DC, temperaturas, botones, limites, errores usb/mppt/pcs/bms); powerUpPacket de arranque; cripto: unica llamada encrypt (AES) en el captcha del login nube -> H-H2-03 degradada para el enlace Dart",
+    "pruebas": "ampace-core/tests/test_m006_artefactos.py (8: regresion de artefactos versionados con direcciones + idempotencia y determinismo de la semilla M006)",
+    "grafiti": "ampace-core/src/ampace_knowledge/seed_m006.py — 10 entidades + 17 relaciones UUID5 deterministas; exportacion 54/78 verificada con huella a3f9ae75f4a07d3c312ae7b5d3bbe007fcb38c9ccf5a2bfe070aa8aadb0181b1"
   },
   "pendiente_propietario": [
-    "Revision y aprobacion explicita de M005.2 (informe: analysis/reports/MISSION-005-2-VERDICT-ENGINE-HARDENING-REPORT.md)",
-    "Decision humana independiente para la siguiente etapa: (1) autorizar M006 / H3-pre (Blutter sobre libapp.so, N0, plan preparado en el informe M005-B); (2) autorizacion N2 -> H3 con dispositivo"
+    "Revision y aprobacion explicita de M006 (informe: analysis/reports/MISSION-006-FLUTTER-AOT-REPORT.md)",
+    "Decision humana independiente para la siguiente etapa: (1) analisis N0 complementario sobre el material versionado (mapeo UI->comando de las 221 cadenas, bloque OTA, sendSetMqttConf, semantica radix-4, checksum, reconexion); (2) autorizacion N2 -> H3 con dispositivo (enumeracion GATT real + captura pasiva de telemetria de 73 B para validar el formato estatico)"
   ],
-  "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia M006 ni H3.",
+  "proxima_accion": "ESPERAR la revision del propietario. Sin nueva autorizacion no se inicia M007 ni H3 ni ninguna prueba dinamica.",
   "misiones_completadas": [
     "M001 (H0+H1) — checkpoint H1-CP02",
     "M002 (H2) — checkpoint H2-CP01",
@@ -41,8 +45,9 @@
     "M004.1 (rollback compensatorio post-commit) — checkpoint M0041-CP01",
     "M005-B (recepcion, validacion y analisis del paquete de splits) — checkpoint M005B-CP01",
     "M005.1 (hardening de verificacion criptografica y criterios de aceptacion) — checkpoint M0051-CP01",
-    "M005.2 (hardening final del motor de veredicto) — checkpoint M0052-CP01"
+    "M005.2 (hardening final del motor de veredicto) — checkpoint M0052-CP01",
+    "M006 (ingenieria inversa estatica Flutter/Dart AOT con Blutter) — checkpoint M006-CP01"
   ],
-  "actualizado": "2026-12-27T04:05:00-05:00",
+  "actualizado": "2026-12-27T05:30:00-05:00",
   "zona_horaria": "America/Havana"
 }

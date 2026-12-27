@@ -1,8 +1,8 @@
 {
   "schema": "ampace-validation/1",
-  "generado": "2026-12-27T02:50:38.909192+00:00",
+  "generado": "2026-12-27T03:33:30.995572+00:00",
   "zona_horaria_referencia": "America/Havana",
-  "perfil": "core",
+  "perfil": "full",
   "host": "c-6b305975-1463cd94-e474948b3e51",
   "sistema": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
   "python": "3.12.16",
@@ -54,11 +54,53 @@
       "esperado": "hashes y conteos del manifiesto OK",
       "actual": "ok=True",
       "estado": "OK",
-      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/2\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 44, \"edges\": 61}}"
+      "nota": "[{\"check\": \"manifiesto_legible\", \"status\": \"OK\"}, {\"check\": \"esquema\", \"status\": \"OK\", \"schema\": \"ampace-knowledge/2\"}, {\"check\": \"grupo_manifiesto\", \"status\": \"OK\", \"group_id\": \"ampace\"}, {\"check\": \"versiones\", \"status\": \"OK\"}, {\"check\": \"files\", \"status\": \"OK\", \"archivos\": [\"entities.jsonl\", \"edges.jsonl\"]}, {\"check\": \"conteos_declarados\", \"status\": \"OK\", \"counts\": {\"entities\": 54, \"edges\": 78}}"
+    },
+    {
+      "nombre": "java",
+      "esperado": ">= 17",
+      "actual": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "jadx",
+      "esperado": "1.5.7",
+      "actual": "1.5.7",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apktool",
+      "esperado": "3.0.3",
+      "actual": "3.0.3",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apksigner",
+      "esperado": "35.0.2-1 (jar sha256 d8519ce024b6b160...)",
+      "actual": "0.9 | jar d8519ce024b6b160...",
+      "estado": "OK",
+      "nota": ""
+    },
+    {
+      "nombre": "apk-oficial",
+      "esperado": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "actual": "ec4c6f8d860f95e7ef263784796cc773c2321afa67769ed2ec8eb012d35fa9f2",
+      "estado": "OK",
+      "nota": "discrepancia DETIENE el análisis (ver APK-METADATA.md)"
+    },
+    {
+      "nombre": "red-github",
+      "esperado": "HTTP 200/403 (403 anónimo es normal)",
+      "actual": "403",
+      "estado": "OK",
+      "nota": ""
     }
   ],
   "resumen": {
-    "ok": 7,
+    "ok": 13,
     "warn": 0,
     "fail": 0
   }
