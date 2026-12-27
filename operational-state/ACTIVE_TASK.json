@@ -1,7 +1,7 @@
 {
-  "id": "M006.1",
-  "titulo": "Auditoría de reproducibilidad, evidencias y precisión técnica (cierre M006)",
-  "fase_activa": "m0061-auditoria-reproducibilidad",
+  "id": "M006.2",
+  "titulo": "Reconstrucción estática UI → comandos → telemetría (pantalla→control→trama→respuesta→modelo→widget)",
+  "fase_activa": "m0062-ui-protocolo",
   "estado": "completada-pendiente-aprobacion",
   "autorizaciones": {
     "N0": true,
@@ -11,42 +11,38 @@
   },
   "restricciones_activas": [
     "N0 exclusivamente; sin BLE real, sin escaneos, sin GATT, sin lecturas/escrituras al dispositivo",
-    "Sin Frida ni instrumentación dinámica (blutter_frida.js generado NO ejecutado NI versionado)",
+    "Sin Frida ni instrumentación dinámica",
     "Sin modificar APK, ZIP ni bibliotecas (re-hashados antes/después: intactos)",
-    "Sin publicar binarios originales en GitHub (ZIP, APK, .so)",
-    "Sin eliminar artefactos existentes ni reescribir historial ni cambiar visibilidad del repositorio",
-    "Sin simular en las pruebas una ejecución real de Blutter (pruebas documentales con fixture sintético)",
-    "Sin inicio de M007/H3 (requieren orden explícita; AGENTS.md 5)"
+    "Sin publicar binarios originales en GitHub",
+    "Sin eliminar artefactos históricos de M006/M006.1 (las correcciones van en documentos NUEVOS)",
+    "Sin presentar ninguna clave como 'comando físicamente confirmado'",
+    "Sin inicio de M007/H3 (orden explícita del propietario)"
   ],
   "artefactos_clave": {
-    "informe": "analysis/reports/MISSION-006-1-REPRODUCIBILITY-AUDIT.md",
-    "readme_blutter_corregido": "analysis/flutter/blutter/README.md — checkout explícito commit 4a60ac6, pins == (cmake 4.5.1/ninja 1.13.2/pyelftools 0.33/requests 2.34.2), mkdir de salida, tag Dart 3.7.2 con commit 95949950, hashes de binarios por sesión con limitación de reproducibilidad documentada",
-    "evidencia_re_ejecucion": "evidence/raw/2026-12-27-m0061-blutter-reinstalacion.txt — 1004 líneas: reinstalación desde sesión limpia + ejecución completa (comando exacto, versiones, fechas 11:41:20Z→11:45:19Z, stdout/stderr, exit 0); intento fallido original conservado como evidencia histórica",
-    "manifiesto": "analysis/flutter/HASHES-M006.txt — 88 ficheros del corpus M006 versionado con SHA-256 (generador: analysis/flutter/blutter/hash_m006_artifacts.py); auto-verificado 88/88",
-    "correcciones_precision": "flujos-ble.md (flujo 7 rehecho + alcance de DEMOSTRADO delimitado), BLE-DART-M006.md (§3 HIPÓTESIS H-H2-05, §6 cadenas de despacho, §8 configuración MQTT por BLE con cadena completa, §10 cripto delimitada), uuid-gatt.md (código de la app, hardware PENDIENTE), evidencias-m006.md (E-014/E-024 delimitadas + nueva E-029), informe M006 (errata §13), seed_m006.py (delimitaciones B/D/E; 10 entidades/17 relaciones)",
-    "verificacion_derivados": "extract_m006_artifacts.py re-ejecutado: portable-functions.txt/portable-classes.txt/comandos-pp02.txt bit-a-bit idénticos; asm-portable idéntico salvo 39 líneas en 15 archivos de heap-annotations (0 residuales tras enmascarar); base asm versionada restaurada como canónica",
-    "exposicion": "0 hallazgos ALTA (sin tokens/claves/secretos); emails = falsos positivos (notación Clase@hash); URLs/endpoints del fabricante ya públicos en la APK (riesgo BAJO, minimización opcional §6.5 del informe); sin Frida ni binarios en git",
-    "pruebas": "ampace-core/tests/test_m0061_auditoria.py — 17 pruebas documentales (fijado, manifiesto, determinismo con fixture sintético, clasificaciones A-F, sin binarios/frida, delimitaciones de la semilla)",
-    "grafiti": "semilla M006 re-sembrada con las delimitaciones (idempotente, UUID5 idénticos) y re-exportada: 54 entidades / 78 relaciones, huella lógica e10169b3e3a15f8519804d82b276e0b361d38352429f73b8d497f0480bd29dd7, cli verify OK"
+    "informe": "analysis/reports/MISSION-006-2-UI-PROTOCOL-REPORT.md",
+    "catalogos": "analysis/flutter/protocol/COMMAND-CATALOG.md (221 claves clasificadas), TELEMETRY-MAP.md (146 ramas + 7 familias), PAYLOAD-STRUCTURES.md (todas las tramas)",
+    "ui": "analysis/flutter/ui/SCREEN-CATALOG.md, UI-CONTROL-MAP.md (controles→comandos con valores binarios y rangos de eco)",
+    "callgraphs": "analysis/flutter/callgraphs/ui-to-ble.md, telemetry-to-ui.md (7 diagramas Mermaid con direcciones)",
+    "evidencias": "analysis/flutter/evidence/evidencias-m0062.md (E-030..E-042)",
+    "extractor": "scripts/extract_m0062_branches.py + m0062_branches.json (determinista e idempotente, probado)",
+    "pruebas": "ampace-core/tests/test_m0062_protocol.py — 21 pruebas documentales (batería completa 175 pasadas + 1 skip)",
+    "grafiti": "seed_m0062.py re-sembrada (13 entidades/15 relaciones, idempotente) y re-exportada: 67 entidades / 93 relaciones, huella f0115964cfbe37e7c98299e77332c4d800dfe1bae6c2aaa084c74312c678d928, cli verify OK",
+    "correcciones_m006": "radix-4 = artefacto Smi (todo es binario); data2DevicePp02 = decodificador RX (corrige Flujo 3); bytes de tramas cortas Wi-Fi corregidos (E-034); PP02_MAX_RECEIVE_LENGTH nunca asignada (E-035); sin checksum (E-036); sin reconexión (E-037)"
   },
   "pendiente_propietario": [
-    "Revisión y aprobación explícita de M006.1 (informe: analysis/reports/MISSION-006-1-REPRODUCIBILITY-AUDIT.md) y con ella del cierre corregido de M006",
-    "Decisión sobre la siguiente etapa: (1) N0 complementario sobre lo versionado (mapeo UI→comando de las 221 cadenas, payload de sendSetMqttConf, bloque OTA, PP02_MAX_RECEIVE_LENGTH, checksum, reconexión, radix-4); (2) autorización N2 → H3 con dispositivo (enumeración GATT real + captura pasiva de telemetría 73 B)",
-    "Decisión opcional e independiente: minimización de endpoints del fabricante en el corpus versionado (informe §6.5)"
+    "Revisión y aprobación explícita de M006.2 (informe + 8 documentos + pruebas)",
+    "Decisión sobre la siguiente etapa: recomendación técnica = N2 (enumeración GATT real + captura PASIVA de telemetría ff02, sin escrituras) — cerraría 6 de las 8 preguntas abiertas; alternativa N0: volcado del pool de objetos",
+    "M007/H3 siguen cerrados hasta orden expresa"
   ],
-  "proxima_accion": "ESPERAR la revisión del propietario. Sin nueva autorización no se inicia M007 ni H3 ni ninguna prueba dinámica.",
+  "proxima_accion": "ESPERAR la revisión del propietario. Sin nueva autorización no se inicia N2, M007 ni H3 ni ninguna prueba dinámica.",
   "misiones_completadas": [
-    "M001 (H0+H1) — checkpoint H1-CP02",
-    "M002 (H2) — checkpoint H2-CP01",
-    "M003 (auditoria H1/H2) — checkpoint M003-CP01",
-    "M004 (integridad de la restauracion) — checkpoint M004-CP01",
-    "M004.1 (rollback compensatorio post-commit) — checkpoint M0041-CP01",
-    "M005-B (recepcion, validacion y analisis del paquete de splits) — checkpoint M005B-CP01",
-    "M005.1 (hardening de verificacion criptografica y criterios de aceptacion) — checkpoint M0051-CP01",
-    "M005.2 (hardening final del motor de veredicto) — checkpoint M0052-CP01",
-    "M006 (ingenieria inversa estatica Flutter/Dart AOT con Blutter) — checkpoint M006-CP01",
-    "M006.1 (auditoria de reproducibilidad, evidencias y precision) — checkpoint M0061-CP01"
-  ],
-  "actualizado": "2026-12-27T07:00:00-05:00",
-  "zona_horaria": "America/Havana"
+    "M001 (H0+H1) — H1-CP02",
+    "M002 (H2) — H2-CP01",
+    "M003 (auditoría)",
+    "M004/M004.1 (restauración)",
+    "M005/M005.1/M005.2 (splits + veredicto)",
+    "M006 (Blutter) — M006-CP01",
+    "M006.1 (auditoría) — M0061-CP01",
+    "M006.2 (UI→comandos→telemetría) — M0062-CP01"
+  ]
 }
